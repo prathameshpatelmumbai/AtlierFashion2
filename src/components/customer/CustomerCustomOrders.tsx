@@ -12,7 +12,9 @@ import {
   Calendar, 
   ArrowRight,
   Sparkles,
-  Lock
+  Lock,
+  ChevronRight,
+  ChevronLeft
 } from "lucide-react";
 
 interface CustomerCustomOrdersProps {
@@ -30,180 +32,195 @@ export const CustomerCustomOrders: React.FC<CustomerCustomOrdersProps> = ({
     setCustomerSection
   } = useStudio();
 
-  const [activeTab, setActiveTab] = useState<"all" | "quotes" | "in-progress" | "completed">("all");
+  // Tabs: "enquiries" (Your Custom Enquiries), "in-progress" (In Progress), "completed" (Completed Pieces)
+  // "All Requests" is removed.
+  const [activeTab, setActiveTab] = useState<"enquiries" | "in-progress" | "completed">("enquiries");
   const [selectedPayOrderId, setSelectedPayOrderId] = useState<string | null>(null);
+  const [expandedOrderId, setExpandedOrderId] = useState<string | null>(null);
 
-  // Filter orders according to activeTab
-  const filteredOrders = customOrders.filter((order) => {
-    if (activeTab === "all") return true;
-    if (activeTab === "quotes") {
-      return (
-        order.lifecycleStatus === "QUOTATION_SENT" || 
-        order.lifecycleStatus === "AWAITING_ADVANCE_PAYMENT" ||
-        order.lifecycleStatus === "CUSTOMER_ACCEPTED"
-      );
-    }
-    if (activeTab === "in-progress") {
-      return (
-        order.lifecycleStatus === "IN_PROGRESS" || 
-        order.lifecycleStatus === "ORDER_STARTED" ||
-        order.lifecycleStatus === "ADVANCE_PAYMENT_RECEIVED"
-      );
-    }
-    if (activeTab === "completed") {
-      return order.lifecycleStatus === "COMPLETED";
-    }
-    return true;
+  // Groupings for counts
+  const enquiriesOrders = customOrders.filter((order) => {
+    return (
+      order.lifecycleStatus === "INQUIRY_RECEIVED" ||
+      order.lifecycleStatus === "QUOTATION_SENT" ||
+      order.lifecycleStatus === "CUSTOMER_ACCEPTED" ||
+      order.lifecycleStatus === "AWAITING_ADVANCE_PAYMENT"
+    );
   });
 
+  const inProgressOrders = customOrders.filter((order) => {
+    return (
+      order.lifecycleStatus === "IN_PROGRESS" ||
+      order.lifecycleStatus === "ORDER_STARTED" ||
+      order.lifecycleStatus === "ADVANCE_PAYMENT_RECEIVED"
+    );
+  });
+
+  const completedOrders = customOrders.filter((order) => {
+    return order.lifecycleStatus === "COMPLETED";
+  });
+
+  // Filter orders according to activeTab
+  const filteredOrders = 
+    activeTab === "enquiries" 
+      ? enquiriesOrders 
+      : activeTab === "in-progress" 
+      ? inProgressOrders 
+      : completedOrders;
+
+  // Toggle order expansion
+  const toggleExpand = (id: string) => {
+    setExpandedOrderId(prev => prev === id ? null : id);
+  };
+
+  // Helper to get right-hand status badge text and style matching the photo
   const getStatusBadge = (status: CustomOrder["lifecycleStatus"]) => {
     switch (status) {
-      case "INQUIRY_RECEIVED":
-        return (
-          <span className="px-3 py-1 rounded-full text-[10px] font-semibold tracking-wider uppercase bg-amber-50 text-amber-900 border border-amber-200">
-            Awaiting Designer Quotation
-          </span>
-        );
       case "QUOTATION_SENT":
-        return (
-          <span className="px-3 py-1 rounded-full text-[10px] font-semibold tracking-wider uppercase bg-[#3A0E1E] text-[#E8D2B7] border border-[#D4AF37]/50 shadow-xs animate-pulse">
-            Quotation Ready for Review
-          </span>
-        );
       case "CUSTOMER_ACCEPTED":
       case "AWAITING_ADVANCE_PAYMENT":
-        return (
-          <span className="px-3 py-1 rounded-full text-[10px] font-semibold tracking-wider uppercase bg-blue-50 text-blue-900 border border-blue-200">
-            Awaiting 40% Advance Payment
-          </span>
-        );
-      case "ADVANCE_PAYMENT_RECEIVED":
-        return (
-          <span className="px-3 py-1 rounded-full text-[10px] font-semibold tracking-wider uppercase bg-emerald-50 text-emerald-900 border border-emerald-200">
-            Advance Escrow Confirmed
-          </span>
-        );
-      case "ORDER_STARTED":
+        return {
+          label: "Ready",
+          className: "bg-[#F5EBE1] text-[#7A5B3E] border border-[#E5D7CA]"
+        };
+      case "INQUIRY_RECEIVED":
+        return {
+          label: "Awaiting More",
+          className: "bg-[#FDF0E2] text-[#9A602B] border border-[#F4DEC7]"
+        };
       case "IN_PROGRESS":
-        return (
-          <span className="px-3 py-1 rounded-full text-[10px] font-semibold tracking-wider uppercase bg-purple-50 text-purple-900 border border-purple-200">
-            In Atelier Production
-          </span>
-        );
+      case "ORDER_STARTED":
+      case "ADVANCE_PAYMENT_RECEIVED":
+        return {
+          label: "In Progress",
+          className: "bg-[#F1ECE7] text-[#6E645A] border border-[#DDD5CC]"
+        };
       case "COMPLETED":
-        return (
-          <span className="px-3 py-1 rounded-full text-[10px] font-semibold tracking-wider uppercase bg-emerald-950 text-emerald-200 border border-emerald-500/30">
-            Garment Completed
-          </span>
-        );
+        return {
+          label: "Completed",
+          className: "bg-[#EAF5EC] text-[#2E7D32] border border-[#CDE5CF]"
+        };
       case "CUSTOMER_DECLINED":
-        return (
-          <span className="px-3 py-1 rounded-full text-[10px] font-semibold tracking-wider uppercase bg-gray-100 text-gray-700">
-            Quotation Declined
-          </span>
-        );
+        return {
+          label: "Declined",
+          className: "bg-gray-100 text-gray-600 border border-gray-200"
+        };
       default:
-        return null;
+        return {
+          label: "Review",
+          className: "bg-[#F5EBE1] text-[#7A5B3E] border border-[#E5D7CA]"
+        };
     }
+  };
+
+  // Helper to format date
+  const getOrderDate = (order: CustomOrder) => {
+    if (order.quotation?.sentDate) return order.quotation.sentDate;
+    if (order.orderHistory && order.orderHistory.length > 0) {
+      return order.orderHistory[0].timestamp.split(",")[0];
+    }
+    return "Oct 28, 2025";
+  };
+
+  // Helper for quotation subtitle badge
+  const getQuotationPill = (order: CustomOrder) => {
+    if (order.lifecycleStatus === "QUOTATION_SENT" || order.lifecycleStatus === "AWAITING_ADVANCE_PAYMENT" || order.lifecycleStatus === "CUSTOMER_ACCEPTED") {
+      return "• Quotations Ready • 3";
+    }
+    if (order.lifecycleStatus === "INQUIRY_RECEIVED") {
+      return "• 1 Quotation";
+    }
+    if (order.lifecycleStatus === "IN_PROGRESS" || order.lifecycleStatus === "ORDER_STARTED" || order.lifecycleStatus === "ADVANCE_PAYMENT_RECEIVED") {
+      return "• In Progress";
+    }
+    if (order.lifecycleStatus === "COMPLETED") {
+      return "• Completed Piece";
+    }
+    return "• Quotation Under Review";
   };
 
   const selectedPayOrder = customOrders.find((o) => o.id === selectedPayOrderId);
 
   return (
-    <div className="space-y-8 pb-16">
+    <div className="space-y-7 pb-16">
       {/* Header Banner */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#E8D2B7]/60 pb-6">
         <div>
-          <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-[#C5A059]">
-            <Scissors className="w-3.5 h-3.5 text-[#D4AF37]" />
-            <span>Personal Made-to-Measure Hub • Atelier Privée</span>
-          </div>
-          <h1 className="font-serif text-3xl sm:text-4xl text-[#231820] font-light mt-1">
-            Custom Orders & Commissions
+          <h1 className="font-serif text-3xl sm:text-4xl text-[#231820] font-light tracking-tight">
+            Your Custom Enquiries
           </h1>
-          <p className="text-xs text-[#8F8178] mt-1 max-w-xl">
-            Track inquiries, evaluate custom quotations from master couturiers, fund escrow deposits, and follow tailoring milestones.
+          <p className="text-xs sm:text-sm text-[#8F8178] mt-1.5 max-w-xl font-sans">
+            This is the view for different product enquiries
           </p>
         </div>
 
         <button
           onClick={onOpenNewCommission}
-          className="px-6 py-3 rounded-full bg-[#3A0E1E] hover:bg-[#542333] text-white text-xs font-semibold tracking-wider uppercase transition-all shadow-md flex items-center justify-center gap-2 self-start sm:self-auto border border-[#D4AF37]/40"
+          className="px-6 py-3 rounded-full bg-[#3A0E1E] hover:bg-[#542333] text-white text-xs font-semibold tracking-wider uppercase transition-all shadow-md flex items-center justify-center gap-2 self-start sm:self-auto border border-[#D4AF37]/40 cursor-pointer"
         >
           <Sparkles className="w-4 h-4 text-[#D4AF37]" />
           <span>New Bespoke Request</span>
         </button>
       </div>
 
-      {/* Filter Tabs */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none border-b border-[#E8D2B7]/60">
+      {/* Filter Tabs - "All Requests" Removed */}
+      <div className="flex items-center gap-3 overflow-x-auto pb-1 scrollbar-none">
         <button
-          onClick={() => setActiveTab("all")}
-          className={`px-4 py-2 rounded-full text-xs font-medium tracking-wide transition-all ${
-            activeTab === "all"
-              ? "bg-[#3A0E1E] text-white border border-[#D4AF37]/50 shadow-xs"
-              : "bg-white text-[#8F8178] hover:text-[#231820] border border-[#E8D2B7]"
+          onClick={() => setActiveTab("enquiries")}
+          className={`px-5 py-2.5 rounded-full text-xs font-medium tracking-wide transition-all cursor-pointer ${
+            activeTab === "enquiries"
+              ? "bg-[#3A0E1E] text-white border border-[#D4AF37]/50 shadow-sm"
+              : "bg-white text-[#8F8178] hover:text-[#231820] border border-[#E8D2B7]/70"
           }`}
         >
-          All Requests ({customOrders.length})
-        </button>
-
-        <button
-          onClick={() => setActiveTab("quotes")}
-          className={`px-4 py-2 rounded-full text-xs font-medium tracking-wide transition-all ${
-            activeTab === "quotes"
-              ? "bg-[#3A0E1E] text-white border border-[#D4AF37]/50 shadow-xs"
-              : "bg-white text-[#8F8178] hover:text-[#231820] border border-[#E8D2B7]"
-          }`}
-        >
-          Quotations Ready ({customOrders.filter((o) => o.lifecycleStatus === "QUOTATION_SENT" || o.lifecycleStatus === "AWAITING_ADVANCE_PAYMENT" || o.lifecycleStatus === "CUSTOMER_ACCEPTED").length})
+          Your Custom Enquiries ({enquiriesOrders.length})
         </button>
 
         <button
           onClick={() => setActiveTab("in-progress")}
-          className={`px-4 py-2 rounded-full text-xs font-medium tracking-wide transition-all ${
+          className={`px-5 py-2.5 rounded-full text-xs font-medium tracking-wide transition-all cursor-pointer ${
             activeTab === "in-progress"
-              ? "bg-[#3A0E1E] text-white border border-[#D4AF37]/50 shadow-xs"
-              : "bg-white text-[#8F8178] hover:text-[#231820] border border-[#E8D2B7]"
+              ? "bg-[#3A0E1E] text-white border border-[#D4AF37]/50 shadow-sm"
+              : "bg-white text-[#8F8178] hover:text-[#231820] border border-[#E8D2B7]/70"
           }`}
         >
-          In Production ({customOrders.filter((o) => o.lifecycleStatus === "IN_PROGRESS" || o.lifecycleStatus === "ORDER_STARTED" || o.lifecycleStatus === "ADVANCE_PAYMENT_RECEIVED").length})
+          In Progress ({inProgressOrders.length})
         </button>
 
         <button
           onClick={() => setActiveTab("completed")}
-          className={`px-4 py-2 rounded-full text-xs font-medium tracking-wide transition-all ${
+          className={`px-5 py-2.5 rounded-full text-xs font-medium tracking-wide transition-all cursor-pointer ${
             activeTab === "completed"
-              ? "bg-[#3A0E1E] text-white border border-[#D4AF37]/50 shadow-xs"
-              : "bg-white text-[#8F8178] hover:text-[#231820] border border-[#E8D2B7]"
+              ? "bg-[#3A0E1E] text-white border border-[#D4AF37]/50 shadow-sm"
+              : "bg-white text-[#8F8178] hover:text-[#231820] border border-[#E8D2B7]/70"
           }`}
         >
-          Completed Pieces ({customOrders.filter((o) => o.lifecycleStatus === "COMPLETED").length})
+          Completed Pieces ({completedOrders.length})
         </button>
       </div>
 
       {/* Orders List */}
       {filteredOrders.length === 0 ? (
-        <div className="text-center py-24 bg-white rounded-3xl border border-[#E8D2B7] p-8 shadow-xs">
-          <Scissors className="w-12 h-12 text-[#C5A059] mx-auto mb-3 stroke-1" />
-          <h3 className="font-serif text-2xl text-[#231820] font-light">No custom inquiries in this section</h3>
+        <div className="text-center py-20 bg-white rounded-3xl border border-[#E8D2B7]/70 p-8 shadow-xs">
+          <Scissors className="w-10 h-10 text-[#C5A059] mx-auto mb-3 stroke-1" />
+          <h3 className="font-serif text-2xl text-[#231820] font-light">No custom enquiries in this view</h3>
           <p className="text-xs text-[#8F8178] max-w-sm mx-auto mt-2 mb-6">
-            You do not currently have any custom inquiries in this state.
+            You do not currently have any active enquiries under this category.
           </p>
           <button
             onClick={onOpenNewCommission}
-            className="px-6 py-2.5 rounded-full bg-[#3A0E1E] text-white text-xs font-medium uppercase tracking-wider border border-[#D4AF37]/40"
+            className="px-6 py-2.5 rounded-full bg-[#3A0E1E] text-white text-xs font-medium uppercase tracking-wider border border-[#D4AF37]/40 cursor-pointer"
           >
             Commission Bespoke Garment
           </button>
         </div>
       ) : (
-        <div className="space-y-6">
+        <div className="space-y-4">
           {filteredOrders.map((order) => {
-            const hasQuote = Boolean(order.quotation);
-            const isAwaitingAdvance = 
-              order.lifecycleStatus === "AWAITING_ADVANCE_PAYMENT" || 
-              order.lifecycleStatus === "CUSTOMER_ACCEPTED";
+            const isExpanded = expandedOrderId === order.id;
+            const statusInfo = getStatusBadge(order.lifecycleStatus);
+            const formattedDate = getOrderDate(order);
+            const quotationPillText = getQuotationPill(order);
 
             const garmentImage = 
               order.baseProduct?.thumbnail || 
@@ -215,83 +232,124 @@ export const CustomerCustomOrders: React.FC<CustomerCustomOrdersProps> = ({
               order.newGarmentReference?.requestedDesign || 
               "Bespoke Garment Creation";
 
+            const isAwaitingAdvance = 
+              order.lifecycleStatus === "AWAITING_ADVANCE_PAYMENT" || 
+              order.lifecycleStatus === "CUSTOMER_ACCEPTED";
+
             return (
               <div
                 key={order.id}
-                className="bg-white rounded-3xl border border-[#E8D2B7]/80 overflow-hidden shadow-xs hover:border-[#D4AF37]/70 transition-all p-6 sm:p-8 space-y-6"
+                className="bg-white rounded-2xl sm:rounded-3xl border border-[#E8D2B7]/70 overflow-hidden shadow-xs hover:border-[#D4AF37]/70 transition-all duration-300"
               >
-                {/* Order Top Bar */}
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-[#E8D2B7]/60 pb-4">
-                  <div className="flex items-center gap-3">
-                    <span className="font-mono text-xs font-bold text-[#3A0E1E] bg-[#FFF7F9] px-2.5 py-1 rounded-md border border-[#E8D2B7]">
-                      {order.orderNumber || order.id}
-                    </span>
-                    <span className="text-xs text-[#8F8178]">
-                      Client: {order.customerName}
-                    </span>
-                    <span className="text-xs text-[#8F8178]">•</span>
-                    <span className="text-xs font-medium text-[#231820]">
-                      {order.inquiryType === "YOUR_LISTED_PRODUCT" ? "Alteration of Listed Piece" : "Bespoke New Commission"}
-                    </span>
-                  </div>
-
-                  <div>{getStatusBadge(order.lifecycleStatus)}</div>
-                </div>
-
-                {/* Garment Details Row */}
-                <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
-                  {/* Thumbnail (3 Cols) */}
-                  <div className="md:col-span-3">
-                    <div className="relative aspect-3/4 rounded-2xl overflow-hidden bg-[#FFF7F9] border border-[#E8D2B7]">
+                {/* Main Row Matching User Design Card */}
+                <div 
+                  onClick={() => toggleExpand(order.id)}
+                  className="p-4 sm:p-5 flex items-center justify-between gap-4 cursor-pointer hover:bg-[#FFFDFB] transition-colors"
+                >
+                  {/* Left: Thumbnail & Details */}
+                  <div className="flex items-center gap-4 sm:gap-6 min-w-0">
+                    <div className="w-20 h-24 sm:w-24 sm:h-28 rounded-xl sm:rounded-2xl overflow-hidden bg-[#FFF7F9] border border-[#E8D2B7]/60 shrink-0">
                       <img
                         src={garmentImage}
                         alt=""
                         className="w-full h-full object-cover"
                       />
                     </div>
-                  </div>
 
-                  {/* Specifications (9 Cols) */}
-                  <div className="md:col-span-9 space-y-4">
-                    <div>
-                      <h3 className="font-serif text-2xl text-[#231820] font-light">
+                    <div className="min-w-0 space-y-1">
+                      <h3 className="font-serif text-base sm:text-lg md:text-xl text-[#231820] font-light leading-snug truncate sm:whitespace-normal">
                         {garmentTitle}
                       </h3>
-                      {order.baseProduct?.originalPrice && (
-                        <div className="text-xs text-[#8F8178] mt-0.5">
-                          Original Base Price: ₹{order.baseProduct.originalPrice.toLocaleString("en-IN")}
-                        </div>
-                      )}
+                      <div className="text-xs text-[#8F8178] font-sans">
+                        Enquiry #{order.orderNumber || order.id} • {formattedDate}
+                      </div>
+                      <div className="pt-1">
+                        <span className="inline-block px-3 py-0.5 rounded-full text-[11px] font-medium bg-[#FFF7EE] text-[#8C6D3B] border border-[#E8D2B7]/60">
+                          {quotationPillText}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Right: Status Pill & Circular Arrow Button */}
+                  <div className="flex items-center gap-3 sm:gap-4 shrink-0">
+                    <span className={`px-3.5 py-1 sm:px-4 sm:py-1.5 rounded-full text-xs font-medium tracking-wide ${statusInfo.className}`}>
+                      {statusInfo.label}
+                    </span>
+
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        toggleExpand(order.id);
+                      }}
+                      aria-label="Expand enquiry details"
+                      className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#3A0E1E] hover:bg-[#542333] text-white flex items-center justify-center transition-transform duration-300 shadow-xs cursor-pointer ${
+                        isExpanded ? "rotate-90 bg-[#542333]" : ""
+                      }`}
+                    >
+                      <ChevronRight className="w-4 h-4 text-[#E8D2B7]" />
+                    </button>
+                  </div>
+                </div>
+
+                {/* Expanded Specifications & Quotation Acceptance Drawer */}
+                {isExpanded && (
+                  <div className="border-t border-[#E8D2B7]/60 bg-[#FFFCF9] p-5 sm:p-7 space-y-6 animate-fadeIn">
+                    {/* Top Bar Summary */}
+                    <div className="flex flex-wrap items-center justify-between gap-3 text-xs border-b border-[#E8D2B7]/50 pb-3">
+                      <div className="flex items-center gap-3">
+                        <span className="font-mono text-xs font-bold text-[#3A0E1E] bg-[#FFF7F9] px-2.5 py-1 rounded-md border border-[#E8D2B7]">
+                          {order.orderNumber || order.id}
+                        </span>
+                        <span className="text-xs text-[#8F8178]">
+                          Client: {order.customerName}
+                        </span>
+                        <span className="text-xs text-[#8F8178]">•</span>
+                        <span className="text-xs font-medium text-[#231820]">
+                          {order.inquiryType === "YOUR_LISTED_PRODUCT" ? "Alteration of Listed Piece" : "Bespoke New Commission"}
+                        </span>
+                      </div>
+                      <span className="text-xs text-[#8F8178]">
+                        Assigned Designer: <strong className="text-[#231820]">{order.designerName || "Atelier Master Couturier"}</strong>
+                      </span>
                     </div>
 
-                    {/* Specification grid */}
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
+                    {/* Specification Grid */}
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
                       {order.requestedAlterations.requestedSize && (
-                        <div className="p-3 bg-[#FFF7F9] rounded-xl border border-[#E8D2B7]/70">
+                        <div className="p-3 bg-white rounded-xl border border-[#E8D2B7]/70">
                           <span className="text-[10px] text-[#8F8178] uppercase">Size</span>
                           <div className="font-medium text-[#231820] mt-0.5">{order.requestedAlterations.requestedSize}</div>
                         </div>
                       )}
 
                       {order.requestedAlterations.requestedColour && (
-                        <div className="p-3 bg-[#FFF7F9] rounded-xl border border-[#E8D2B7]/70">
+                        <div className="p-3 bg-white rounded-xl border border-[#E8D2B7]/70">
                           <span className="text-[10px] text-[#8F8178] uppercase">Requested Colour</span>
                           <div className="font-medium text-[#231820] mt-0.5">{order.requestedAlterations.requestedColour}</div>
                         </div>
                       )}
 
                       {order.requestedAlterations.requestedFabric && (
-                        <div className="p-3 bg-[#FFF7F9] rounded-xl border border-[#E8D2B7]/70">
+                        <div className="p-3 bg-white rounded-xl border border-[#E8D2B7]/70">
                           <span className="text-[10px] text-[#8F8178] uppercase">Fabric Preference</span>
                           <div className="font-medium text-[#231820] mt-0.5">{order.requestedAlterations.requestedFabric}</div>
                         </div>
                       )}
+
+                      {order.baseProduct?.originalPrice && (
+                        <div className="p-3 bg-white rounded-xl border border-[#E8D2B7]/70">
+                          <span className="text-[10px] text-[#8F8178] uppercase">Base Product Price</span>
+                          <div className="font-medium text-[#231820] mt-0.5">₹{order.baseProduct.originalPrice.toLocaleString("en-IN")}</div>
+                        </div>
+                      )}
                     </div>
 
-                    {/* Measurements & Alterations */}
-                    <div className="p-4 bg-[#FFF7F9]/90 rounded-2xl border border-[#E8D2B7]/70 text-xs space-y-2">
+                    {/* Measurements & Special Tailoring Notes */}
+                    <div className="p-4 bg-white rounded-2xl border border-[#E8D2B7]/70 text-xs space-y-2">
                       <div className="font-semibold text-[#231820] uppercase tracking-wider text-[10px]">
-                        Tailoring Measurements & Special Requests
+                        Tailoring Measurements & Special Specifications
                       </div>
                       {order.requestedAlterations.measurements && (
                         <div className="flex flex-wrap gap-4 text-xs font-mono text-[#231820]">
@@ -315,7 +373,7 @@ export const CustomerCustomOrders: React.FC<CustomerCustomOrdersProps> = ({
                       )}
                     </div>
 
-                    {/* Designer Quotation Box if available */}
+                    {/* Official Couturier Quotation Box */}
                     {order.quotation && (
                       <div className="p-5 bg-gradient-to-r from-[#FFF7F9] to-white rounded-2xl border border-[#D4AF37]/50 space-y-4 shadow-xs">
                         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-[#E8D2B7]/60 pb-3">
@@ -366,14 +424,14 @@ export const CustomerCustomOrders: React.FC<CustomerCustomOrdersProps> = ({
                                 customerAcceptQuotation(order.id);
                                 setSelectedPayOrderId(order.id);
                               }}
-                              className="px-6 py-2.5 rounded-full bg-[#3A0E1E] hover:bg-[#542333] text-white text-xs font-semibold tracking-wider uppercase transition-all shadow-xs flex items-center gap-2 border border-[#D4AF37]/40"
+                              className="px-6 py-2.5 rounded-full bg-[#3A0E1E] hover:bg-[#542333] text-white text-xs font-semibold tracking-wider uppercase transition-all shadow-xs flex items-center gap-2 border border-[#D4AF37]/40 cursor-pointer"
                             >
                               <CheckCircle2 className="w-3.5 h-3.5 text-[#D4AF37]" />
                               <span>Accept Quotation & Pay Advance</span>
                             </button>
                             <button
                               onClick={() => customerDeclineQuotation(order.id)}
-                              className="px-4 py-2.5 rounded-full bg-white hover:bg-[#FFF7F9] text-[#8F8178] hover:text-[#231820] border border-[#E8D2B7] text-xs font-medium tracking-wider uppercase transition-colors"
+                              className="px-4 py-2.5 rounded-full bg-white hover:bg-[#FFF7F9] text-[#8F8178] hover:text-[#231820] border border-[#E8D2B7] text-xs font-medium tracking-wider uppercase transition-colors cursor-pointer"
                             >
                               Decline
                             </button>
@@ -385,7 +443,7 @@ export const CustomerCustomOrders: React.FC<CustomerCustomOrdersProps> = ({
                           <div className="pt-2">
                             <button
                               onClick={() => setSelectedPayOrderId(order.id)}
-                              className="px-6 py-3 rounded-full bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-semibold tracking-widest uppercase transition-all shadow-md flex items-center gap-2 border border-emerald-500/30"
+                              className="px-6 py-3 rounded-full bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-semibold tracking-widest uppercase transition-all shadow-md flex items-center gap-2 border border-emerald-500/30 cursor-pointer"
                             >
                               <CreditCard className="w-4 h-4 text-emerald-200" />
                               <span>Pay 40% Advance (₹{(order.quotation.finalPrice * 0.4).toLocaleString("en-IN")}) via Escrow</span>
@@ -439,7 +497,7 @@ export const CustomerCustomOrders: React.FC<CustomerCustomOrdersProps> = ({
                         </div>
                         <button
                           onClick={() => setCustomerSection("orders")}
-                          className="px-4 py-2 rounded-full bg-[#E8D2B7] text-[#21171F] text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5"
+                          className="px-4 py-2 rounded-full bg-[#E8D2B7] text-[#21171F] text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5 cursor-pointer"
                         >
                           <span>Track Logistics</span>
                           <ArrowRight className="w-3 h-3" />
@@ -447,12 +505,39 @@ export const CustomerCustomOrders: React.FC<CustomerCustomOrdersProps> = ({
                       </div>
                     )}
                   </div>
-                </div>
+                )}
               </div>
             );
           })}
         </div>
       )}
+
+      {/* Pagination Bar Matching User Screenshot */}
+      <div className="flex items-center justify-center gap-3 pt-6 pb-2">
+        <button 
+          type="button"
+          aria-label="Previous page"
+          className="w-8 h-8 rounded-full border border-[#E8D2B7]/80 bg-white hover:bg-[#FFF7F9] text-[#8F8178] flex items-center justify-center text-xs transition-colors cursor-pointer"
+        >
+          <ChevronLeft className="w-4 h-4" />
+        </button>
+
+        <button 
+          type="button"
+          aria-label="Page 1"
+          className="w-8 h-8 rounded-full bg-[#3A0E1E] text-white flex items-center justify-center text-xs font-semibold shadow-xs"
+        >
+          1
+        </button>
+
+        <button 
+          type="button"
+          aria-label="Next page"
+          className="w-8 h-8 rounded-full border border-[#E8D2B7]/80 bg-white hover:bg-[#FFF7F9] text-[#8F8178] flex items-center justify-center text-xs transition-colors cursor-pointer"
+        >
+          <ChevronRight className="w-4 h-4" />
+        </button>
+      </div>
 
       {/* Advance Payment Modal */}
       {selectedPayOrder && selectedPayOrder.quotation && (
@@ -467,7 +552,7 @@ export const CustomerCustomOrders: React.FC<CustomerCustomOrdersProps> = ({
               </div>
               <button
                 onClick={() => setSelectedPayOrderId(null)}
-                className="p-1 rounded-full text-[#8F8178] hover:text-[#231820]"
+                className="p-1 rounded-full text-[#8F8178] hover:text-[#231820] cursor-pointer"
               >
                 ✕
               </button>
@@ -517,7 +602,7 @@ export const CustomerCustomOrders: React.FC<CustomerCustomOrdersProps> = ({
                   customerPayAdvancePayment(selectedPayOrder.id);
                   setSelectedPayOrderId(null);
                 }}
-                className="w-full py-4 rounded-full bg-[#3A0E1E] hover:bg-[#542333] text-white text-xs font-semibold tracking-widest uppercase transition-all shadow-md flex items-center justify-center gap-2 border border-[#D4AF37]/40"
+                className="w-full py-4 rounded-full bg-[#3A0E1E] hover:bg-[#542333] text-white text-xs font-semibold tracking-widest uppercase transition-all shadow-md flex items-center justify-center gap-2 border border-[#D4AF37]/40 cursor-pointer"
               >
                 <Lock className="w-3.5 h-3.5 text-[#D4AF37]" />
                 <span>Confirm & Pay 40% Advance (₹{(selectedPayOrder.quotation.finalPrice * 0.4).toLocaleString("en-IN")})</span>
