@@ -5,19 +5,17 @@ import { useStudio } from "@/context/StudioContext";
 import { ListedProduct } from "@/types/studio";
 import { 
   X, 
-  Scissors, 
-  Ruler, 
   Sparkles, 
   Image as ImageIcon, 
+  Layers, 
+  Paperclip, 
   CheckCircle2, 
-  ArrowRight,
-  Lock,
-  UploadCloud,
-  Trash2,
+  ChevronRight, 
+  Trash2, 
   RefreshCw,
-  Palette
+  Shirt
 } from "lucide-react";
-import { PANTONE_LIBRARY } from "@/data/pantoneLibrary";
+import { PANTONE_LIBRARY, PantoneColor } from "@/data/pantoneLibrary";
 
 interface CustomerCustomRequestModalProps {
   product: ListedProduct | null;
@@ -26,6 +24,7 @@ interface CustomerCustomRequestModalProps {
 }
 
 const LUXURY_FABRIC_OPTIONS = [
+  "Select Fabric",
   "Pure Chanderi Silk",
   "Mulberry Silk",
   "Silk Velvet",
@@ -43,6 +42,28 @@ const LUXURY_FABRIC_OPTIONS = [
   "Other / Custom Fabric Request"
 ];
 
+const CATEGORY_OPTIONS = [
+  "Select Category",
+  "Sherwanis & Bandhgalas",
+  "Lehengas & Sets",
+  "Sarees & Drapes",
+  "Kurtas & Bundis",
+  "Anarkalis & Gowns",
+  "Indo-Western & Fusion",
+  "Tuxedos & Bespoke Suits",
+  "Bridal Trousseau",
+  "Kids Haute Couture",
+  "Other / Custom Silhouette"
+];
+
+const CURATED_PALETTES = [
+  { id: "wine", hex: "#4A1220", name: "Cabernet Velvet / Wine" },
+  { id: "ivory", hex: "#F7EFE6", name: "Ivory / Raw Cream" },
+  { id: "rosegold", hex: "#E4C9B8", name: "Rose Gold Sheen" },
+  { id: "taupe", hex: "#D0C1B5", name: "Antique Champagne" },
+  { id: "navy", hex: "#152238", name: "Midnight Peony" }
+];
+
 const STANDARD_SIZES = [
   { label: "XS", desc: "Bust 32\" / Waist 26\"" },
   { label: "S", desc: "Bust 34\" / Waist 28\"" },
@@ -55,58 +76,58 @@ const STANDARD_SIZES = [
 export const CustomerCustomRequestModal: React.FC<CustomerCustomRequestModalProps> = ({
   product,
   onClose,
-  onSuccess
+  onSuccess,
 }) => {
-  const { 
-    submitExistingProductCustomization, 
-    submitNewCustomizedOrder,
-    setCustomerSection,
-    setSelectedProductId
-  } = useStudio();
-
-  // Mode: if product is provided, "alteration", else "bespoke"
+  const { submitNewCustomizedOrder, submitExistingProductCustomization } = useStudio();
   const isAlteration = Boolean(product);
 
-  // Common Form State
-  const [requestedDesign, setRequestedDesign] = useState("");
-  
-  // 1. Photo Upload State (No URL)
-  const [referenceImage, setReferenceImage] = useState<string>("");
-  const [imageFileName, setImageFileName] = useState<string>("");
-  const [isDragging, setIsDragging] = useState<boolean>(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  // 1. Gender State ("men" | "women")
+  const [gender, setGender] = useState<"men" | "women">("men");
 
-  // 2. Preferred Fabric Dropdown State
-  const [bespokeFabric, setBespokeFabric] = useState<string>("Pure Chanderi Silk");
-  const [customFabricText, setCustomFabricText] = useState<string>("");
+  // 2. Category State
+  const [category, setCategory] = useState<string>("Select Category");
 
-  // 3. Preferred Colour Palette (Pantone) State
-  const [selectedPantoneCode, setSelectedPantoneCode] = useState<string>("19-3832 TCX");
-  const [customColourText, setCustomColourText] = useState<string>("");
-
-  // 4. Measurements State (Default: Manually enter size)
-  const [measurementMode, setMeasurementMode] = useState<"manual" | "standard">("manual");
-  const [measurementUnit, setMeasurementUnit] = useState<"in" | "cm">("in");
-  const [bust, setBust] = useState<string>("36");
-  const [waist, setWaist] = useState<string>("30");
-  const [hips, setHips] = useState<string>("40");
-  const [garmentLength, setGarmentLength] = useState<string>("56");
-  const [selectedStandardSize, setSelectedStandardSize] = useState<string>("M");
-
-  // 5. Embroidery, Work & Design Specifics
-  const [alterationDetails, setAlterationDetails] = useState<string>(
-    "Floor-length panelled silhouette with delicate dabka zardozi embroidery on sleeve cuffs and scalloped hem."
+  // 3. Garment Concept / Desired Design
+  const [requestedDesign, setRequestedDesign] = useState<string>(
+    product?.title || ""
   );
 
-  // 6. Notes on Timeline or Occasion
+  // 4. Photo Upload State
+  const [referenceImage, setReferenceImage] = useState<string>(
+    product?.images?.[0] || ""
+  );
+  const [imageFileName, setImageFileName] = useState<string>("");
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const attachmentInputRef = useRef<HTMLInputElement>(null);
+  const [attachedFiles, setAttachedFiles] = useState<string[]>([]);
+
+  // 5. Preferred Fabric
+  const [bespokeFabric, setBespokeFabric] = useState<string>("Select Fabric");
+
+  // 6. Colour Palette State
+  const [selectedPaletteId, setSelectedPaletteId] = useState<string>("wine");
+  const [showPantonePicker, setShowPantonePicker] = useState<boolean>(false);
+  const [selectedPantone, setSelectedPantone] = useState<PantoneColor | null>(null);
+  const [customColourText, setCustomColourText] = useState<string>("");
+
+  // 7. Measurements State
+  const [measurementMode, setMeasurementMode] = useState<"manual" | "standard">("manual");
+  const [measurementUnit, setMeasurementUnit] = useState<"in" | "cm">("in");
+  const [bust, setBust] = useState<string>("");
+  const [waist, setWaist] = useState<string>("");
+  const [hips, setHips] = useState<string>("");
+  const [garmentLength, setGarmentLength] = useState<string>("");
+  const [selectedStandardSize, setSelectedStandardSize] = useState<string>("M");
+
+  // 8. Embroidery, Work & Design Specifics
+  const [alterationDetails, setAlterationDetails] = useState<string>("");
+
+  // 9. Notes on Timeline or Occasion
   const [customerNotes, setCustomerNotes] = useState<string>("");
 
   // Submission States
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
-
-  // Active Pantone Object
-  const currentPantone = PANTONE_LIBRARY.find((p) => p.code === selectedPantoneCode) || PANTONE_LIBRARY[0];
 
   // Photo Upload Handlers
   const handleFileProcess = (file: File) => {
@@ -129,17 +150,17 @@ export const CustomerCustomRequestModal: React.FC<CustomerCustomRequestModalProp
     if (file) handleFileProcess(file);
   };
 
-  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    setIsDragging(false);
-    const file = e.dataTransfer.files?.[0];
-    if (file) handleFileProcess(file);
-  };
-
   const handleRemovePhoto = () => {
     setReferenceImage("");
     setImageFileName("");
     if (fileInputRef.current) fileInputRef.current.value = "";
+  };
+
+  const handleAttachmentSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setAttachedFiles((prev) => [...prev, file.name]);
+    }
   };
 
   // Compile full measurements string
@@ -147,23 +168,22 @@ export const CustomerCustomRequestModal: React.FC<CustomerCustomRequestModalProp
     if (measurementMode === "standard") {
       return `Standard Size: ${selectedStandardSize}`;
     }
-    return `Bust: ${bust || "0"}${measurementUnit}, Waist: ${waist || "0"}${measurementUnit}, Hips: ${hips || "0"}${measurementUnit}, Length: ${garmentLength || "0"}${measurementUnit}`;
-  };
-
-  // Compile final fabric string
-  const compileFabricString = () => {
-    if (bespokeFabric === "Other / Custom Fabric Request") {
-      return customFabricText ? `Custom: ${customFabricText}` : "Bespoke Custom Fabric";
-    }
-    return bespokeFabric;
+    const parts = [];
+    if (bust) parts.push(`Bust: ${bust}${measurementUnit}`);
+    if (waist) parts.push(`Waist: ${waist}${measurementUnit}`);
+    if (hips) parts.push(`Hips: ${hips}${measurementUnit}`);
+    if (garmentLength) parts.push(`Length: ${garmentLength}${measurementUnit}`);
+    return parts.length > 0 ? parts.join(", ") : "Tailored to bespoke profile";
   };
 
   // Compile final color string
   const compileColourString = () => {
-    if (selectedPantoneCode === "custom") {
-      return customColourText ? `Custom: ${customColourText}` : "Bespoke Custom Colourway";
+    if (selectedPantone) {
+      return `${selectedPantone.name} (${selectedPantone.code})`;
     }
-    return `${currentPantone.name} (PANTONE ${currentPantone.code})`;
+    const cur = CURATED_PALETTES.find((p) => p.id === selectedPaletteId);
+    if (cur) return cur.name;
+    return customColourText || "Bespoke Palette";
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -172,7 +192,8 @@ export const CustomerCustomRequestModal: React.FC<CustomerCustomRequestModalProp
 
     const finalMeasurements = compileMeasurementsString();
     const finalColour = compileColourString();
-    const finalFabric = compileFabricString();
+    const finalFabric = bespokeFabric !== "Select Fabric" ? bespokeFabric : "Pure Chanderi Silk";
+    const finalCategory = category !== "Select Category" ? category : (gender === "men" ? "Sherwanis & Bandhgalas" : "Lehengas & Sets");
 
     setTimeout(() => {
       if (isAlteration && product) {
@@ -180,259 +201,239 @@ export const CustomerCustomRequestModal: React.FC<CustomerCustomRequestModalProp
           requestedSize: measurementMode === "standard" ? selectedStandardSize : "Custom Tailored",
           requestedColour: finalColour,
           requestedFabric: finalFabric,
-          otherAlterations: alterationDetails,
+          otherAlterations: `${gender.toUpperCase()} • ${finalCategory} • ${alterationDetails}`,
           measurements: {
             bust: bust ? `${bust}${measurementUnit}` : undefined,
             waist: waist ? `${waist}${measurementUnit}` : undefined,
             hips: hips ? `${hips}${measurementUnit}` : undefined,
-            length: garmentLength ? `${garmentLength}${measurementUnit}` : undefined
+            length: garmentLength ? `${garmentLength}${measurementUnit}` : undefined,
           },
-          customerNotes
+          customerNotes,
         });
       } else {
         submitNewCustomizedOrder({
           referenceImage: referenceImage || "https://images.unsplash.com/photo-1558769132-cb1aea458c5e?w=800&auto=format&fit=crop&q=80",
-          requestedDesign: requestedDesign || "Bespoke Haute Couture Commission",
+          requestedDesign: requestedDesign || `${finalCategory} Haute Couture Creation`,
           measurements: finalMeasurements,
           colour: finalColour,
           fabric: finalFabric,
-          alterationDetails,
-          customerNotes
+          alterationDetails: `[${gender.toUpperCase()} • ${finalCategory}] ${alterationDetails}`,
+          customerNotes,
         });
       }
 
       setIsSubmitting(false);
       setSubmitted(true);
-      onSuccess();
-    }, 700);
-  };
 
-  const handleGoToCustomOrders = () => {
-    onClose();
-    setSelectedProductId(null);
-    setCustomerSection("custom-orders");
+      setTimeout(() => {
+        onSuccess();
+      }, 1400);
+    }, 900);
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/65 backdrop-blur-xs">
-      <div className="bg-[#FFF7F9] w-full max-w-2xl rounded-3xl border border-[#D4AF37]/50 shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
-        {/* Modal Header */}
-        <div className="px-5 sm:px-6 py-4 bg-white border-b border-[#E8D2B7] flex items-center justify-between shrink-0">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-full bg-[#FAF0F2] flex items-center justify-center border border-[#E8D2B7]">
-              <Scissors className="w-4 h-4 text-[#3A0E1E]" />
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/60 backdrop-blur-xs overflow-y-auto">
+      <div 
+        className="bg-[#FFFDFB] w-full max-w-3xl rounded-[28px] border border-[#E8D2B7]/80 shadow-2xl overflow-hidden my-auto relative animate-fadeIn"
+        style={{ boxShadow: "0 25px 60px -15px rgba(35, 24, 32, 0.25)" }}
+      >
+        {/* MODAL HEADER */}
+        <div className="px-6 sm:px-8 pt-6 pb-4 flex items-start justify-between border-b border-[#E8D2B7]/40">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2">
+              <span className="text-[#C5A059] text-base leading-none">✦</span>
+              <h2 className="font-serif text-xl sm:text-2xl text-[#231820] font-light tracking-tight">
+                Commission New Bespoke Garment
+              </h2>
             </div>
-            <div>
-              <h3 className="font-serif text-lg text-[#231820] leading-none">
-                {submitted 
-                  ? "Custom Inquiry Submitted" 
-                  : isAlteration 
-                    ? "Request Custom Fit & Alterations" 
-                    : "Commission New Bespoke Garment"}
-              </h3>
-              <p className="text-[10px] text-[#8F8178] font-sans mt-0.5">
-                Maison Privée Haute Couture Atelier Specification Dossier
-              </p>
-            </div>
+            <p className="text-xs text-[#7D6B60] font-sans">
+              Tell us about your custom piece. Our designers will bring your vision to life.
+            </p>
           </div>
+
           <button
             onClick={onClose}
-            className="p-1.5 rounded-full text-[#8F8178] hover:text-[#231820] hover:bg-[#FFF7F9] transition-colors cursor-pointer"
-            title="Close"
+            className="p-1 rounded-full text-[#8F8178] hover:text-[#231820] hover:bg-[#F5EBE1]/50 transition-colors cursor-pointer"
+            aria-label="Close modal"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        {/* Modal Body */}
-        <div className="p-5 sm:p-6 overflow-y-auto space-y-5 text-xs">
-          {submitted ? (
-            /* Submission Confirmation Screen */
-            <div className="text-center py-8 space-y-4">
-              <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-800 mx-auto flex items-center justify-center shadow-inner">
-                <CheckCircle2 className="w-8 h-8" />
-              </div>
-
-              <div>
-                <span className="text-xs font-semibold uppercase tracking-widest text-[#C5A059]">
-                  Inquiry Dispatched to Couturier
-                </span>
-                <h4 className="font-serif text-2xl text-[#231820] mt-1">
-                  Custom Request Received
-                </h4>
-                <p className="text-xs text-[#8F8178] max-w-md mx-auto mt-2">
-                  The atelier artisan is reviewing your specifications and will formulate a personalized quotation detailing exact pricing, material requirements, and production timeline.
-                </p>
-              </div>
-
-              <div className="p-4 bg-white rounded-2xl border border-[#E8D2B7] max-w-md mx-auto text-left text-xs space-y-2 shadow-xs">
-                <div className="flex items-center gap-2 text-[#3A0E1E] font-medium">
-                  <Sparkles className="w-4 h-4 text-[#D4AF37]" />
-                  <span>Next Step: Designer Quotation</span>
-                </div>
-                <p className="text-[#8F8178] leading-relaxed">
-                  You will receive a notification once the designer sends the quotation. You can then review and accept it with an initial 40% advance payment to commence creation.
-                </p>
-              </div>
-
-              <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
-                <button
-                  onClick={handleGoToCustomOrders}
-                  className="w-full sm:w-auto px-6 py-3 rounded-full bg-[#3A0E1E] hover:bg-[#542333] text-white text-xs font-semibold tracking-wider uppercase flex items-center justify-center gap-2 border border-[#D4AF37]/40 shadow-sm cursor-pointer"
-                >
-                  <span>Track in Custom Orders</span>
-                  <ArrowRight className="w-3.5 h-3.5 text-[#D4AF37]" />
-                </button>
-                <button
-                  onClick={onClose}
-                  className="w-full sm:w-auto px-6 py-3 rounded-full bg-white hover:bg-[#FFF7F9] text-[#231820] border border-[#E8D2B7] text-xs font-medium uppercase tracking-wider cursor-pointer"
-                >
-                  Close Window
-                </button>
-              </div>
+        {/* MODAL BODY */}
+        {submitted ? (
+          <div className="p-10 text-center space-y-4">
+            <div className="w-14 h-14 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 flex items-center justify-center mx-auto shadow-sm">
+              <CheckCircle2 className="w-7 h-7" />
             </div>
-          ) : (
-            /* The Custom Inquiry Form */
-            <form onSubmit={handleSubmit} className="space-y-5">
-              {/* Product Reference Card if Alteration Mode */}
-              {isAlteration && product && (
-                <div className="p-3.5 bg-white rounded-2xl border border-[#E8D2B7] flex items-center gap-3.5 shadow-2xs">
-                  <img
-                    src={product.images?.[0] || "/images/salon/arrival-1.jpg"}
-                    alt=""
-                    className="w-16 h-20 rounded-xl object-cover shrink-0 border border-[#E8D2B7]"
-                  />
-                  <div className="flex-1 text-xs">
-                    <div className="flex items-center gap-2">
-                      <span className="text-[10px] uppercase tracking-widest text-[#C5A059] font-semibold">
-                        {product.brandName}
-                      </span>
-                      <span className="flex items-center gap-1 text-[10px] text-[#8F8178]">
-                        <Lock className="w-3 h-3 text-[#8F8178]" /> Original Piece Locked
-                      </span>
-                    </div>
-                    <div className="font-serif text-base text-[#231820] font-light mt-0.5">
-                      {product.title}
-                    </div>
-                    <div className="text-[#8F8178] mt-1 font-mono text-[11px]">
-                      Original Listed Price: <span className="font-semibold text-[#231820]">₹{product.price.toLocaleString("en-IN")}</span>
-                    </div>
+            <h3 className="font-serif text-2xl text-[#231820] font-light">
+              Custom Inquiry Successfully Transmitted
+            </h3>
+            <p className="text-xs text-[#8F8178] max-w-md mx-auto leading-relaxed">
+              Your bespoke specifications and reference images have been routed to the master atelier. Quotations and craft milestones will appear in your Custom Enquiries.
+            </p>
+          </div>
+        ) : (
+          <form onSubmit={handleSubmit} className="px-6 sm:px-8 py-5 space-y-4">
+            
+            {/* ROW 1: GENDER & CATEGORY */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {/* Gender */}
+              <div>
+                <label className="text-[10px] uppercase font-semibold text-[#231820] tracking-wider block mb-1.5">
+                  Gender *
+                </label>
+                <div className="flex items-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setGender("men")}
+                    className={`flex-1 py-2 px-4 rounded-full text-xs font-medium tracking-wide flex items-center justify-center gap-2 transition-all cursor-pointer ${
+                      gender === "men"
+                        ? "bg-[#3A0E1E] text-white border border-[#3A0E1E] shadow-xs"
+                        : "bg-white text-[#231820] border border-[#E8D2B7]/80 hover:bg-[#FFF9F5]"
+                    }`}
+                  >
+                    <span>♂ Men</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setGender("women")}
+                    className={`flex-1 py-2 px-4 rounded-full text-xs font-medium tracking-wide flex items-center justify-center gap-2 transition-all cursor-pointer ${
+                      gender === "women"
+                        ? "bg-[#3A0E1E] text-white border border-[#3A0E1E] shadow-xs"
+                        : "bg-white text-[#231820] border border-[#E8D2B7]/80 hover:bg-[#FFF9F5]"
+                    }`}
+                  >
+                    <span>♀ Women</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Category */}
+              <div>
+                <label className="text-[10px] uppercase font-semibold text-[#231820] tracking-wider block mb-1.5">
+                  Category *
+                </label>
+                <div className="relative">
+                  <div className="absolute inset-y-0 left-3.5 flex items-center pointer-events-none text-[#8F8178]">
+                    <Shirt className="w-3.5 h-3.5" />
+                  </div>
+                  <select
+                    value={category}
+                    onChange={(e) => setCategory(e.target.value)}
+                    required
+                    className="w-full pl-9 pr-8 py-2 bg-white rounded-xl border border-[#E8D2B7]/80 text-[#231820] text-xs outline-none focus:border-[#C5A059] focus:ring-1 focus:ring-[#C5A059] transition-all cursor-pointer appearance-none font-sans"
+                  >
+                    {CATEGORY_OPTIONS.map((cat) => (
+                      <option key={cat} value={cat}>
+                        {cat}
+                      </option>
+                    ))}
+                  </select>
+                  <div className="absolute inset-y-0 right-3.5 flex items-center pointer-events-none text-[#8F8178]">
+                    <span className="text-[10px]">▼</span>
                   </div>
                 </div>
-              )}
-
-              {/* FIELD 1: GARMENT CONCEPT / DESIRED DESIGN */}
-              <div>
-                <label className="text-[10px] uppercase font-semibold text-[#231820] tracking-wider block mb-1">
-                  Garment Concept / Desired Design *
-                </label>
-                <input
-                  type="text"
-                  placeholder="e.g., Raw Silk Hand-Embroidered Anarkali with Net Dupatta"
-                  value={requestedDesign}
-                  onChange={(e) => setRequestedDesign(e.target.value)}
-                  required
-                  className="w-full px-3.5 py-2.5 bg-white rounded-xl border border-[#E8D2B7] text-[#231820] text-xs outline-none focus:border-[#C5A059] focus:ring-1 focus:ring-[#C5A059] transition-all"
-                />
               </div>
+            </div>
 
-              {/* FIELD 2: INSPIRATION / REFERENCE IMAGE (Photo upload only, no URL) */}
+            {/* ROW 2: GARMENT CONCEPT / DESIRED DESIGN */}
+            <div>
+              <label className="text-[10px] uppercase font-semibold text-[#231820] tracking-wider block mb-1.5">
+                Garment Concept / Desired Design *
+              </label>
+              <input
+                type="text"
+                required
+                value={requestedDesign}
+                onChange={(e) => setRequestedDesign(e.target.value)}
+                placeholder="e.g. – Raw Silk Hand-Embroidered Anarkali with Net Dupatta"
+                className="w-full px-3.5 py-2 bg-white rounded-xl border border-[#E8D2B7]/80 text-[#231820] text-xs outline-none focus:border-[#C5A059] focus:ring-1 focus:ring-[#C5A059] transition-all font-sans"
+              />
+            </div>
+
+            {/* ROW 3: INSPIRATION / REFERENCE IMAGE & PREFERRED FABRIC */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {/* Reference Image */}
               <div>
-                <div className="flex items-center justify-between mb-1.5">
-                  <label className="text-[10px] uppercase font-semibold text-[#231820] tracking-wider">
-                    Inspiration / Reference Image
-                  </label>
-                  <span className="text-[10px] text-[#8F8178] font-mono">
-                    Upload photo from device
-                  </span>
-                </div>
-
+                <label className="text-[10px] uppercase font-semibold text-[#231820] tracking-wider block mb-1.5">
+                  Inspiration / Reference Image
+                </label>
                 <input
                   type="file"
                   ref={fileInputRef}
-                  accept="image/png,image/jpeg,image/webp"
+                  accept="image/*"
                   onChange={handlePhotoSelect}
                   className="hidden"
                 />
 
                 {referenceImage ? (
-                  /* Uploaded Photo Preview Card */
-                  <div className="p-3 bg-white rounded-2xl border border-[#C5A059]/40 flex items-center justify-between gap-3 shadow-xs">
+                  <div className="relative p-2.5 bg-white rounded-xl border border-[#E8D2B7]/80 flex items-center justify-between gap-3">
                     <div className="flex items-center gap-3 min-w-0">
-                      <img
-                        src={referenceImage}
-                        alt="Uploaded inspiration"
-                        className="w-14 h-16 rounded-xl object-cover object-top border border-[#E8D2B7] shrink-0 shadow-xs"
-                      />
+                      <div className="w-12 h-12 rounded-lg overflow-hidden bg-[#FFF7F9] border border-[#E8D2B7] shrink-0">
+                        <img
+                          src={referenceImage}
+                          alt="Preview"
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
                       <div className="min-w-0">
-                        <div className="flex items-center gap-1.5 text-[#3A0E1E] font-medium text-[11px]">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                          <span className="truncate">Reference Photo Attached</span>
+                        <div className="text-xs font-medium text-[#231820] truncate">
+                          {imageFileName || "Reference Garment"}
                         </div>
-                        <div className="text-[10px] text-[#8F8178] font-mono truncate mt-0.5">
-                          {imageFileName || "Uploaded moodboard image"}
-                        </div>
+                        <div className="text-[10px] text-emerald-700">Photo attached</div>
                       </div>
                     </div>
-
                     <div className="flex items-center gap-1.5 shrink-0">
                       <button
                         type="button"
                         onClick={() => fileInputRef.current?.click()}
-                        className="px-2.5 py-1.5 rounded-lg bg-[#FAF0F2] hover:bg-[#F3E2E6] text-[#3A0E1E] text-[10px] font-semibold border border-[#E8D2B7] transition-colors cursor-pointer"
+                        className="p-1.5 rounded-md hover:bg-[#FFF7F9] text-[#8F8178] hover:text-[#231820] transition-colors"
+                        title="Change"
                       >
-                        Change
+                        <RefreshCw className="w-3.5 h-3.5" />
                       </button>
                       <button
                         type="button"
                         onClick={handleRemovePhoto}
-                        className="p-1.5 rounded-lg hover:bg-rose-50 text-rose-600 border border-rose-200 transition-colors cursor-pointer"
-                        title="Remove photo"
+                        className="p-1.5 rounded-md hover:bg-rose-50 text-rose-600 transition-colors"
+                        title="Remove"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
                     </div>
                   </div>
                 ) : (
-                  /* Clean Drag & Drop / Click Upload Box */
                   <div
                     onClick={() => fileInputRef.current?.click()}
-                    onDragOver={(e) => {
-                      e.preventDefault();
-                      setIsDragging(true);
-                    }}
-                    onDragLeave={() => setIsDragging(false)}
-                    onDrop={handleDrop}
-                    className={`border-2 border-dashed rounded-2xl p-4 text-center cursor-pointer transition-all bg-white hover:bg-[#FFFDFB] ${
-                      isDragging
-                        ? "border-[#3A0E1E] bg-[#FAF0F2]"
-                        : "border-[#E8D2B7] hover:border-[#C5A059]"
-                    }`}
+                    className="border border-dashed border-[#E8D2B7] rounded-xl p-3 flex flex-col items-center justify-center text-center cursor-pointer hover:bg-[#FFF9F5] transition-colors min-h-[72px]"
                   >
-                    <div className="w-10 h-10 rounded-full bg-[#FAF0F2] text-[#3A0E1E] flex items-center justify-center mx-auto mb-2 border border-[#E8D2B7]/60">
-                      <UploadCloud className="w-5 h-5 text-[#C5A059]" />
+                    <div className="flex items-center gap-2 text-xs font-medium text-[#231820]">
+                      <ImageIcon className="w-4 h-4 text-[#8F8178]" />
+                      <span>Upload Reference Image</span>
                     </div>
-                    <div className="text-[11px] font-medium text-[#231820]">
-                      Click to upload reference photo or drag and drop
-                    </div>
-                    <div className="text-[10px] text-[#8F8178] font-mono mt-0.5">
-                      PNG, JPG, or WebP up to 10 MB
-                    </div>
+                    <span className="text-[10px] text-[#8F8178] mt-0.5">
+                      JPG, PNG up to 10MB
+                    </span>
                   </div>
                 )}
               </div>
 
-              {/* FIELD 3 & 4: PREFERRED FABRIC & PANTONE COLOUR PALETTE DROPDOWNS */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {/* PREFERRED FABRIC (Dropdown) */}
-                <div>
-                  <label className="text-[10px] uppercase font-semibold text-[#231820] tracking-wider block mb-1">
-                    Preferred Fabric
-                  </label>
+              {/* Preferred Fabric */}
+              <div>
+                <label className="text-[10px] uppercase font-semibold text-[#231820] tracking-wider block mb-1.5">
+                  Preferred Fabric *
+                </label>
+                <div className="relative">
+                  <div className="absolute inset-y-0 left-3.5 flex items-center pointer-events-none text-[#8F8178]">
+                    <Layers className="w-3.5 h-3.5" />
+                  </div>
                   <select
                     value={bespokeFabric}
                     onChange={(e) => setBespokeFabric(e.target.value)}
-                    className="w-full px-3 py-2.5 bg-white rounded-xl border border-[#E8D2B7] text-[#231820] text-xs outline-none focus:border-[#C5A059] focus:ring-1 focus:ring-[#C5A059] transition-all cursor-pointer font-sans"
+                    required
+                    className="w-full pl-9 pr-8 py-2 bg-white rounded-xl border border-[#E8D2B7]/80 text-[#231820] text-xs outline-none focus:border-[#C5A059] focus:ring-1 focus:ring-[#C5A059] transition-all cursor-pointer appearance-none font-sans"
                   >
                     {LUXURY_FABRIC_OPTIONS.map((fab) => (
                       <option key={fab} value={fab}>
@@ -440,269 +441,310 @@ export const CustomerCustomRequestModal: React.FC<CustomerCustomRequestModalProp
                       </option>
                     ))}
                   </select>
-
-                  {bespokeFabric === "Other / Custom Fabric Request" && (
-                    <input
-                      type="text"
-                      placeholder="Specify custom fabric or weave..."
-                      value={customFabricText}
-                      onChange={(e) => setCustomFabricText(e.target.value)}
-                      className="w-full mt-2 px-3 py-1.5 bg-white rounded-lg border border-[#E8D2B7] text-xs outline-none"
-                    />
-                  )}
-                </div>
-
-                {/* PREFERRED COLOUR PALETTE (Pantone Palette) */}
-                <div>
-                  <div className="flex items-center justify-between mb-1">
-                    <label className="text-[10px] uppercase font-semibold text-[#231820] tracking-wider">
-                      Preferred Colour Palette
-                    </label>
-                    <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-[#FAF0F2] text-[#865040] font-semibold border border-[#E8D2B7]">
-                      PANTONE TCX
-                    </span>
+                  <div className="absolute inset-y-0 right-3.5 flex items-center pointer-events-none text-[#8F8178]">
+                    <span className="text-[10px]">▼</span>
                   </div>
-
-                  <div className="relative">
-                    <div className="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-[#E8D2B7] focus-within:border-[#C5A059] focus-within:ring-1 focus-within:ring-[#C5A059]">
-                      {selectedPantoneCode !== "custom" && (
-                        <span
-                          className="w-4 h-4 rounded-full border border-black/20 shrink-0 shadow-2xs"
-                          style={{ backgroundColor: currentPantone.hex }}
-                        />
-                      )}
-                      <select
-                        value={selectedPantoneCode}
-                        onChange={(e) => setSelectedPantoneCode(e.target.value)}
-                        className="w-full bg-transparent text-[#231820] text-xs outline-none cursor-pointer truncate font-sans"
-                      >
-                        {PANTONE_LIBRARY.map((p) => (
-                          <option key={p.code} value={p.code}>
-                            {p.name} — {p.code}
-                          </option>
-                        ))}
-                        <option value="custom">Other / Custom Mixed Palette</option>
-                      </select>
-                    </div>
-                  </div>
-
-                  {selectedPantoneCode === "custom" && (
-                    <input
-                      type="text"
-                      placeholder="Describe custom shade, mix, or reference..."
-                      value={customColourText}
-                      onChange={(e) => setCustomColourText(e.target.value)}
-                      className="w-full mt-2 px-3 py-1.5 bg-white rounded-lg border border-[#E8D2B7] text-xs outline-none"
-                    />
-                  )}
                 </div>
               </div>
+            </div>
 
-              {/* FIELD 5: MEASUREMENTS (Default: Manually enter size / Alternative: Pick size) */}
-              <div className="p-4 bg-white rounded-2xl border border-[#E8D2B7] space-y-3.5 shadow-2xs">
-                {/* Mode Segmented Controls */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#E8D2B7]/60 pb-3">
-                  <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#231820]">
-                    <Ruler className="w-3.5 h-3.5 text-[#C5A059]" />
-                    <span>Measurements & Silhouette Dimensions *</span>
-                  </div>
-
-                  {/* Mode Tabs: Manually Enter Size (Default) vs Pick Standard Size */}
-                  <div className="flex items-center bg-[#FAF0F2] p-0.5 rounded-lg border border-[#E8D2B7] self-start sm:self-auto">
-                    <button
-                      type="button"
-                      onClick={() => setMeasurementMode("manual")}
-                      className={`px-3 py-1 rounded-md text-[10px] font-semibold uppercase tracking-wider transition-all cursor-pointer ${
-                        measurementMode === "manual"
-                          ? "bg-[#3A0E1E] text-white shadow-xs"
-                          : "text-[#8F8178] hover:text-[#231820]"
-                      }`}
-                    >
-                      Manually Enter Size
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setMeasurementMode("standard")}
-                      className={`px-3 py-1 rounded-md text-[10px] font-semibold uppercase tracking-wider transition-all cursor-pointer ${
-                        measurementMode === "standard"
-                          ? "bg-[#3A0E1E] text-white shadow-xs"
-                          : "text-[#8F8178] hover:text-[#231820]"
-                      }`}
-                    >
-                      Pick Standard Size
-                    </button>
-                  </div>
-                </div>
-
-                {/* Sub-view 1: MANUALLY ENTER SIZE (Default) */}
-                {measurementMode === "manual" && (
-                  <div className="space-y-2.5">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[10px] text-[#8F8178] uppercase tracking-wider font-semibold">
-                        Fill in specific body measurements
-                      </span>
-                      {/* Unit Selector: Inches vs Centimeters */}
-                      <div className="flex items-center gap-1 bg-[#FAF7F2] p-0.5 rounded border border-[#E8D2B7]">
-                        <button
-                          type="button"
-                          onClick={() => setMeasurementUnit("in")}
-                          className={`px-2 py-0.5 rounded text-[9.5px] font-mono font-semibold uppercase transition-colors cursor-pointer ${
-                            measurementUnit === "in"
-                              ? "bg-[#C5A059] text-white"
-                              : "text-[#8F8178] hover:text-[#231820]"
-                          }`}
-                        >
-                          Inches (in)
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setMeasurementUnit("cm")}
-                          className={`px-2 py-0.5 rounded text-[9.5px] font-mono font-semibold uppercase transition-colors cursor-pointer ${
-                            measurementUnit === "cm"
-                              ? "bg-[#C5A059] text-white"
-                              : "text-[#8F8178] hover:text-[#231820]"
-                          }`}
-                        >
-                          Centimeters (cm)
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* 4 Separate Fields in a Row: Bust, Waist, Hips, Length */}
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
-                      <div>
-                        <label className="text-[10px] font-semibold text-[#3A0E1E] uppercase tracking-wide block mb-1">
-                          Bust ({measurementUnit})
-                        </label>
-                        <input
-                          type="number"
-                          step="0.5"
-                          placeholder={measurementUnit === "in" ? "36" : "91"}
-                          value={bust}
-                          onChange={(e) => setBust(e.target.value)}
-                          className="w-full px-3 py-2 bg-[#FAF7F2] rounded-xl border border-[#E8D2B7] text-xs text-[#231820] font-mono font-semibold outline-none focus:border-[#C5A059]"
-                        />
-                      </div>
-                      <div>
-                        <label className="text-[10px] font-semibold text-[#3A0E1E] uppercase tracking-wide block mb-1">
-                          Waist ({measurementUnit})
-                        </label>
-                        <input
-                          type="number"
-                          step="0.5"
-                          placeholder={measurementUnit === "in" ? "30" : "76"}
-                          value={waist}
-                          onChange={(e) => setWaist(e.target.value)}
-                          className="w-full px-3 py-2 bg-[#FAF7F2] rounded-xl border border-[#E8D2B7] text-xs text-[#231820] font-mono font-semibold outline-none focus:border-[#C5A059]"
-                        />
-                      </div>
-                      <div>
-                        <label className="text-[10px] font-semibold text-[#3A0E1E] uppercase tracking-wide block mb-1">
-                          Hips ({measurementUnit})
-                        </label>
-                        <input
-                          type="number"
-                          step="0.5"
-                          placeholder={measurementUnit === "in" ? "40" : "102"}
-                          value={hips}
-                          onChange={(e) => setHips(e.target.value)}
-                          className="w-full px-3 py-2 bg-[#FAF7F2] rounded-xl border border-[#E8D2B7] text-xs text-[#231820] font-mono font-semibold outline-none focus:border-[#C5A059]"
-                        />
-                      </div>
-                      <div>
-                        <label className="text-[10px] font-semibold text-[#3A0E1E] uppercase tracking-wide block mb-1">
-                          Length ({measurementUnit})
-                        </label>
-                        <input
-                          type="number"
-                          step="0.5"
-                          placeholder={measurementUnit === "in" ? "56" : "142"}
-                          value={garmentLength}
-                          onChange={(e) => setGarmentLength(e.target.value)}
-                          className="w-full px-3 py-2 bg-[#FAF7F2] rounded-xl border border-[#E8D2B7] text-xs text-[#231820] font-mono font-semibold outline-none focus:border-[#C5A059]"
-                        />
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {/* Sub-view 2: PICK STANDARD SIZE */}
-                {measurementMode === "standard" && (
-                  <div className="space-y-2 pt-1">
-                    <span className="text-[10px] text-[#8F8178] uppercase tracking-wider font-semibold block">
-                      Select your salon benchmark size
-                    </span>
-                    <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
-                      {STANDARD_SIZES.map((sz) => (
-                        <button
-                          key={sz.label}
-                          type="button"
-                          onClick={() => setSelectedStandardSize(sz.label)}
-                          className={`p-2.5 rounded-xl border text-center transition-all cursor-pointer ${
-                            selectedStandardSize === sz.label
-                              ? "bg-[#3A0E1E] text-white border-[#3A0E1E] shadow-sm ring-1 ring-[#C5A059]"
-                              : "bg-[#FAF7F2] text-[#231820] border-[#E8D2B7] hover:border-[#C5A059]"
-                          }`}
-                        >
-                          <div className="font-bold text-xs">{sz.label}</div>
-                          <div className={`text-[8.5px] truncate mt-0.5 ${selectedStandardSize === sz.label ? "text-[#E8D2B7]" : "text-[#8F8178]"}`}>
-                            {sz.desc}
-                          </div>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              {/* FIELD 6: EMBROIDERY, WORK & DESIGN SPECIFICS */}
+            {/* ROW 4: PREFERRED COLOUR PALETTE & MEASUREMENTS */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {/* Preferred Colour Palette */}
               <div>
-                <label className="text-[10px] uppercase font-semibold text-[#231820] tracking-wider block mb-1">
-                  Embroidery, Work & Design Specifics
+                <label className="text-[10px] uppercase font-semibold text-[#231820] tracking-wider block mb-1.5">
+                  Preferred Colour Palette *
                 </label>
+                
+                {/* 5 Swatches + Plus Button */}
+                <div className="flex items-center gap-2.5">
+                  {CURATED_PALETTES.map((palette) => {
+                    const isSelected = selectedPaletteId === palette.id && !selectedPantone;
+                    return (
+                      <button
+                        key={palette.id}
+                        type="button"
+                        onClick={() => {
+                          setSelectedPaletteId(palette.id);
+                          setSelectedPantone(null);
+                        }}
+                        title={palette.name}
+                        className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full border border-black/10 transition-transform cursor-pointer relative ${
+                          isSelected ? "ring-2 ring-offset-2 ring-[#3A0E1E] scale-105" : "hover:scale-105"
+                        }`}
+                        style={{ backgroundColor: palette.hex }}
+                      />
+                    );
+                  })}
+
+                  {/* Plus / Custom Button */}
+                  <button
+                    type="button"
+                    onClick={() => setShowPantonePicker((prev) => !prev)}
+                    title="Select custom or Pantone colour"
+                    className="w-7 h-7 sm:w-8 sm:h-8 rounded-full border border-dashed border-[#8F8178] bg-white text-[#231820] flex items-center justify-center text-sm font-light hover:bg-[#FFF9F5] transition-colors cursor-pointer"
+                  >
+                    +
+                  </button>
+                </div>
+
+                {/* Select from Pantone > Link */}
+                <div className="mt-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowPantonePicker((prev) => !prev)}
+                    className="text-xs text-[#231820] font-medium hover:text-[#C5A059] flex items-center gap-1 transition-colors cursor-pointer"
+                  >
+                    <span>Select from Pantone</span>
+                    <ChevronRight className="w-3.5 h-3.5 text-[#8F8178]" />
+                  </button>
+                </div>
+
+                {/* Inline Pantone Library Selector if open */}
+                {showPantonePicker && (
+                  <div className="mt-2 p-2.5 bg-white rounded-xl border border-[#E8D2B7] space-y-2 text-xs animate-fadeIn">
+                    <div className="flex items-center justify-between text-[11px] text-[#8F8178]">
+                      <span>Official Pantone TCX Library</span>
+                      <button
+                        type="button"
+                        onClick={() => setShowPantonePicker(false)}
+                        className="text-[#8F8178] hover:text-[#231820]"
+                      >
+                        ✕
+                      </button>
+                    </div>
+                    <select
+                      value={selectedPantone?.code || ""}
+                      onChange={(e) => {
+                        const found = PANTONE_LIBRARY.find((p) => p.code === e.target.value);
+                        if (found) {
+                          setSelectedPantone(found);
+                          setSelectedPaletteId("");
+                        }
+                      }}
+                      className="w-full px-2.5 py-1.5 bg-[#FFFDFB] rounded-lg border border-[#E8D2B7] text-xs text-[#231820] outline-none"
+                    >
+                      <option value="">Choose Pantone Shade...</option>
+                      {PANTONE_LIBRARY.map((item) => (
+                        <option key={item.code} value={item.code}>
+                          {item.name} — {item.code}
+                        </option>
+                      ))}
+                    </select>
+                    {selectedPantone && (
+                      <div className="flex items-center gap-2 text-[11px] text-[#231820]">
+                        <span 
+                          className="w-3.5 h-3.5 rounded-full border border-black/10 inline-block" 
+                          style={{ backgroundColor: selectedPantone.hex }}
+                        />
+                        <span>Selected: <strong>{selectedPantone.name}</strong> ({selectedPantone.code})</span>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              {/* Measurements */}
+              <div>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="text-[10px] uppercase font-semibold text-[#231820] tracking-wider">
+                    Measurements *
+                  </label>
+
+                  {/* Inches / CM Toggle */}
+                  <div className="flex items-center gap-1 bg-[#F8EFE7] p-0.5 rounded-md">
+                    <button
+                      type="button"
+                      onClick={() => setMeasurementUnit("in")}
+                      className={`px-2 py-0.5 rounded text-[10px] font-semibold tracking-wider transition-colors cursor-pointer ${
+                        measurementUnit === "in"
+                          ? "bg-[#3A0E1E] text-white shadow-xs"
+                          : "text-[#231820] hover:text-[#3A0E1E]"
+                      }`}
+                    >
+                      INCHES
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setMeasurementUnit("cm")}
+                      className={`px-2 py-0.5 rounded text-[10px] font-semibold tracking-wider transition-colors cursor-pointer ${
+                        measurementUnit === "cm"
+                          ? "bg-[#3A0E1E] text-white shadow-xs"
+                          : "text-[#231820] hover:text-[#3A0E1E]"
+                      }`}
+                    >
+                      CM
+                    </button>
+                  </div>
+                </div>
+
+                {/* Sub-mode: Enter Measurements vs Pick Size */}
+                <div className="flex items-center gap-2 mb-2">
+                  <button
+                    type="button"
+                    onClick={() => setMeasurementMode("manual")}
+                    className={`px-3 py-1 rounded-full text-xs font-medium transition-colors cursor-pointer ${
+                      measurementMode === "manual"
+                        ? "bg-[#3A0E1E] text-white shadow-xs"
+                        : "bg-white text-[#231820] border border-[#E8D2B7]/80 hover:bg-[#FFF9F5]"
+                    }`}
+                  >
+                    Enter Measurements
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setMeasurementMode("standard")}
+                    className={`px-3 py-1 rounded-full text-xs font-medium transition-colors cursor-pointer ${
+                      measurementMode === "standard"
+                        ? "bg-[#3A0E1E] text-white shadow-xs"
+                        : "bg-white text-[#231820] border border-[#E8D2B7]/80 hover:bg-[#FFF9F5]"
+                    }`}
+                  >
+                    Pick Size
+                  </button>
+                </div>
+
+                {/* Enter Measurements 4-Inputs Grid */}
+                {measurementMode === "manual" ? (
+                  <div className="grid grid-cols-4 gap-2">
+                    <div>
+                      <span className="text-[10px] text-[#8F8178] block mb-0.5">Bust</span>
+                      <input
+                        type="number"
+                        value={bust}
+                        onChange={(e) => setBust(e.target.value)}
+                        placeholder="e.g. 32"
+                        className="w-full px-2 py-1.5 bg-white rounded-lg border border-[#E8D2B7]/80 text-[#231820] text-xs outline-none focus:border-[#C5A059] text-center"
+                      />
+                    </div>
+                    <div>
+                      <span className="text-[10px] text-[#8F8178] block mb-0.5">Waist</span>
+                      <input
+                        type="number"
+                        value={waist}
+                        onChange={(e) => setWaist(e.target.value)}
+                        placeholder="e.g. 28"
+                        className="w-full px-2 py-1.5 bg-white rounded-lg border border-[#E8D2B7]/80 text-[#231820] text-xs outline-none focus:border-[#C5A059] text-center"
+                      />
+                    </div>
+                    <div>
+                      <span className="text-[10px] text-[#8F8178] block mb-0.5">Hips</span>
+                      <input
+                        type="number"
+                        value={hips}
+                        onChange={(e) => setHips(e.target.value)}
+                        placeholder="e.g. 36"
+                        className="w-full px-2 py-1.5 bg-white rounded-lg border border-[#E8D2B7]/80 text-[#231820] text-xs outline-none focus:border-[#C5A059] text-center"
+                      />
+                    </div>
+                    <div>
+                      <span className="text-[10px] text-[#8F8178] block mb-0.5">Length</span>
+                      <input
+                        type="number"
+                        value={garmentLength}
+                        onChange={(e) => setGarmentLength(e.target.value)}
+                        placeholder="e.g. 58"
+                        className="w-full px-2 py-1.5 bg-white rounded-lg border border-[#E8D2B7]/80 text-[#231820] text-xs outline-none focus:border-[#C5A059] text-center"
+                      />
+                    </div>
+                  </div>
+                ) : (
+                  /* Pick Standard Size Grid */
+                  <div className="grid grid-cols-6 gap-1.5">
+                    {STANDARD_SIZES.map((size) => (
+                      <button
+                        key={size.label}
+                        type="button"
+                        onClick={() => setSelectedStandardSize(size.label)}
+                        className={`py-1.5 rounded-lg text-xs font-semibold tracking-wider transition-all cursor-pointer ${
+                          selectedStandardSize === size.label
+                            ? "bg-[#3A0E1E] text-white shadow-xs"
+                            : "bg-white text-[#231820] border border-[#E8D2B7] hover:bg-[#FFF7F9]"
+                        }`}
+                      >
+                        {size.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* ROW 5: EMBROIDERY, WORK & DESIGN SPECIFICS */}
+            <div>
+              <label className="text-[10px] uppercase font-semibold text-[#231820] tracking-wider block mb-1.5">
+                Embroidery, Work & Design Specifics
+              </label>
+              <div className="relative">
                 <textarea
-                  rows={3}
+                  rows={2}
                   value={alterationDetails}
                   onChange={(e) => setAlterationDetails(e.target.value)}
-                  placeholder="e.g., Floor-length panelled silhouette with delicate dabka zardozi embroidery on sleeve cuffs, scalloped hem, neckline detailing..."
-                  className="w-full px-3.5 py-2.5 bg-white rounded-xl border border-[#E8D2B7] text-[#231820] text-xs outline-none focus:border-[#C5A059] focus:ring-1 focus:ring-[#C5A059] transition-all resize-none font-sans leading-relaxed"
+                  placeholder="e.g. – Floral embroidery with delicate dabka, zari and sequins on sleeves..."
+                  className="w-full px-3.5 py-2.5 pr-10 bg-white rounded-xl border border-[#E8D2B7]/80 text-[#231820] text-xs outline-none focus:border-[#C5A059] focus:ring-1 focus:ring-[#C5A059] transition-all resize-none font-sans"
                 />
-              </div>
 
-              {/* FIELD 7: NOTES ON TIMELINE OR OCCASION */}
-              <div>
-                <label className="text-[10px] uppercase font-semibold text-[#231820] tracking-wider block mb-1">
-                  Notes on Timeline or Occasion
-                </label>
+                {/* Paperclip attachment icon inside textarea */}
                 <input
-                  type="text"
-                  placeholder="e.g., Needed for reception dinner, prefer delivery by mid-December."
-                  value={customerNotes}
-                  onChange={(e) => setCustomerNotes(e.target.value)}
-                  className="w-full px-3.5 py-2.5 bg-white rounded-xl border border-[#E8D2B7] text-[#231820] text-xs outline-none focus:border-[#C5A059] focus:ring-1 focus:ring-[#C5A059] transition-all font-sans"
+                  type="file"
+                  ref={attachmentInputRef}
+                  onChange={handleAttachmentSelect}
+                  className="hidden"
                 />
-              </div>
-
-              {/* SUBMIT BUTTON */}
-              <div className="pt-2">
                 <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="w-full py-3.5 rounded-full bg-[#3A0E1E] hover:bg-[#542333] disabled:bg-[#8F8178] text-white text-xs font-semibold tracking-widest uppercase transition-all shadow-md flex items-center justify-center gap-2 border border-[#D4AF37]/40 cursor-pointer"
+                  type="button"
+                  onClick={() => attachmentInputRef.current?.click()}
+                  title="Attach design sketch or reference document"
+                  className="absolute right-3 bottom-3 p-1 text-[#8F8178] hover:text-[#231820] transition-colors cursor-pointer"
                 >
-                  {isSubmitting ? (
-                    <span>Submitting Inquiry to Atelier...</span>
-                  ) : (
-                    <>
-                      <Scissors className="w-4 h-4 text-[#D4AF37]" />
-                      <span>Submit Custom Inquiry for Quotation</span>
-                    </>
-                  )}
+                  <Paperclip className="w-4 h-4" />
                 </button>
               </div>
-            </form>
-          )}
-        </div>
+
+              {attachedFiles.length > 0 && (
+                <div className="mt-1 flex flex-wrap gap-2 text-[10px] text-[#8F8178]">
+                  {attachedFiles.map((fn, idx) => (
+                    <span key={idx} className="bg-[#FFF7F9] px-2 py-0.5 rounded border border-[#E8D2B7]">
+                      📎 {fn}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* ROW 6: NOTES ON TIMELINE OR OCCASION */}
+            <div>
+              <label className="text-[10px] uppercase font-semibold text-[#231820] tracking-wider block mb-1.5">
+                Notes on Timeline or Occasion
+              </label>
+              <input
+                type="text"
+                value={customerNotes}
+                onChange={(e) => setCustomerNotes(e.target.value)}
+                placeholder="e.g. – Needed for reception dinner, prefer delivery by 1st December..."
+                className="w-full px-3.5 py-2 bg-white rounded-xl border border-[#E8D2B7]/80 text-[#231820] text-xs outline-none focus:border-[#C5A059] focus:ring-1 focus:ring-[#C5A059] transition-all font-sans"
+              />
+            </div>
+
+            {/* SUBMIT BUTTON */}
+            <div className="pt-2">
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="w-full py-3.5 rounded-full bg-[#3A0E1E] hover:bg-[#542333] disabled:bg-[#8F8178] text-white text-xs font-semibold tracking-wider uppercase transition-all shadow-md flex items-center justify-center gap-2 border border-[#D4AF37]/40 cursor-pointer"
+              >
+                {isSubmitting ? (
+                  <span>Transmitting Enquiry to Atelier...</span>
+                ) : (
+                  <>
+                    <span className="text-[#D4AF37] text-sm">✦</span>
+                    <span>Submit Custom Enquiry</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </form>
+        )}
       </div>
     </div>
   );
