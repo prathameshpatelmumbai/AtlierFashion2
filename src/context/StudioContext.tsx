@@ -174,7 +174,16 @@ interface StudioContextType {
   }) => void;
   sendQuotation: (orderId: string, quote: QuotationData) => void;
   cancelCustomOrder: (orderId: string, reason?: string) => void;
-  customerAcceptQuotation: (orderId: string) => void;
+  customerAcceptQuotation: (
+    orderId: string,
+    selectedQuote?: {
+      designerName?: string;
+      brandName?: string;
+      finalPrice?: number;
+      estimatedCompletionDays?: number;
+      customizationDetails?: string;
+    }
+  ) => void;
   customerDeclineQuotation: (orderId: string) => void;
   customerPayAdvancePayment: (orderId: string) => void;
   startCustomOrder: (orderId: string) => void;
@@ -923,23 +932,50 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
   };
 
   // Customer accepts quotation -> moves to AWAITING_ADVANCE_PAYMENT
-  const customerAcceptQuotation = (orderId: string) => {
+  const customerAcceptQuotation = (
+    orderId: string,
+    selectedQuote?: {
+      designerName?: string;
+      brandName?: string;
+      finalPrice?: number;
+      estimatedCompletionDays?: number;
+      customizationDetails?: string;
+    }
+  ) => {
     setCustomOrders((prev) =>
       prev.map((order) => {
         if (order.id !== orderId) return order;
-        const advance = order.advancePaymentAmount || Math.round((order.quotation?.finalPrice || 20000) * 0.4);
+        const resolvedPrice = selectedQuote?.finalPrice ?? order.quotation?.finalPrice ?? 20000;
+        const resolvedDays = selectedQuote?.estimatedCompletionDays ?? order.quotation?.estimatedCompletionDays ?? 14;
+        const advance = Math.round(resolvedPrice * 0.4);
+        const existingQuote: QuotationData = order.quotation ?? {
+          customerSize: order.requestedAlterations.requestedSize || "Custom Fit",
+          measurements: order.requestedAlterations.measurements || {},
+          finalPrice: resolvedPrice,
+          estimatedCompletionDays: resolvedDays,
+          completionDeadline: new Date(Date.now() + resolvedDays * 86400000).toISOString().split("T")[0],
+          customizationDetails: selectedQuote?.customizationDetails || order.requestedAlterations.otherAlterations || "Bespoke tailored craftsmanship",
+        };
         return {
           ...order,
+          designerName: selectedQuote?.designerName || order.designerName,
+          brandName: selectedQuote?.brandName || order.brandName,
           lifecycleStatus: "CUSTOMER_ACCEPTED",
           advancePaymentAmount: advance,
           advancePaymentConfirmed: false,
-          quotation: order.quotation ? { ...order.quotation, status: "Accepted" } : undefined,
+          quotation: {
+            ...existingQuote,
+            finalPrice: resolvedPrice,
+            estimatedCompletionDays: resolvedDays,
+            customizationDetails: selectedQuote?.customizationDetails || existingQuote.customizationDetails,
+            status: "Accepted",
+          },
           orderHistory: [
             ...order.orderHistory,
             {
               stage: "Quotation Accepted",
               timestamp: new Date().toLocaleString(),
-              note: "Customer accepted terms and design specifications. Awaiting advance payment."
+              note: `Customer accepted quotation from ${selectedQuote?.brandName || order.brandName || "Atelier"} (₹${resolvedPrice.toLocaleString("en-IN")}). Awaiting advance payment.`
             }
           ]
         };
