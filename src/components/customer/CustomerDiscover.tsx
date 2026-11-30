@@ -22,8 +22,7 @@ import {
   FooterGinkgoSpray,
   SatinSilkWaveSeam
 } from "./SalonSilkDecorations";
-import HeroModelSlideshow from "./HeroModelSlideshow";
-import HeroTextSlideshow from "./HeroTextSlideshow";
+import CinematicHeroSlider from "./CinematicHeroSlider";
 import SignatureCollectionsCluster from "./SignatureCollectionsCluster";
 import DesignerLogosMarquee from "./DesignerLogosMarquee";
 import { AddToBagButton } from "./AddToBagButton";
@@ -499,15 +498,6 @@ export const CustomerDiscover: React.FC<CustomerDiscoverProps> = ({
   const [inlineCategoryGender, setInlineCategoryGender] = useState<"men" | "women" | "kids" | null>(null);
   const [lookbookOpen, setLookbookOpen] = useState(false);
   const [lookbookIndex, setLookbookIndex] = useState(0);
-  const [heroSlideIndex, setHeroSlideIndex] = useState(0);
-
-  // Synchronized 7-second interval for both Hero Text Slides and Model Photos
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setHeroSlideIndex((prev) => (prev + 1) % 4);
-    }, 7000);
-    return () => clearInterval(timer);
-  }, []);
 
   const { scrollYProgress } = useScroll();
   const smoothProgress = useSpring(scrollYProgress, {
@@ -949,135 +939,20 @@ export const CustomerDiscover: React.FC<CustomerDiscoverProps> = ({
       </div>
 
       {/* ======================================================== */}
-      {/* 2. HERO SECTION (Aligned Grid + 4K Portrait + Silk Wave) */}
+      {/* 2. CINEMATIC HERO SLIDER (4 Editorial Slides • 7s Timer) */}
       {/* ======================================================== */}
-      <section className="relative overflow-hidden min-h-[580px] sm:min-h-[620px] md:min-h-[640px] lg:min-h-[670px] xl:min-h-[700px] flex items-end">
-        {/* Rotated 90° Clockwise Burgundy Silk Drapery Background (Second-to-last layer before full-page background) */}
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 pointer-events-none z-0 overflow-hidden"
-        >
-          <picture className="block w-full h-full">
-            <source srcSet={asset("/images/salon/hero-burgundy-silk-drape.webp")} type="image/webp" />
-            <img
-              src={asset("/images/salon/hero-burgundy-silk-drape.jpg")}
-              alt="Haute Couture Draped Burgundy Silk Folds"
-              className="w-full h-full object-cover object-center"
-            />
-          </picture>
-          {/* Atelier Atmosphere Gradient Overlay: Balances natural silk folds with optimal editorial text legibility */}
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                "linear-gradient(to right, rgba(46, 12, 18, 0.84) 0%, rgba(69, 20, 28, 0.50) 45%, rgba(46, 12, 18, 0.76) 100%), linear-gradient(to top, rgba(40, 10, 15, 0.88) 0%, transparent 65%)"
-            }}
-          />
-        </div>
-
-        {/* Radial Dusty Rose Studio Spotlight */}
-        <motion.div
-          animate={{ opacity: [0.88, 1, 0.88] }}
-          transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute inset-0 pointer-events-none z-[1]"
-          style={{
-            background:
-              "radial-gradient(ellipse 68% 86% at 68% 40%, rgba(182, 122, 114, 0.38), rgba(114, 46, 54, 0.24) 44%, transparent 80%)"
+      <div className="relative">
+        <CinematicHeroSlider
+          onOpenLookbook={() => {
+            setLookbookIndex(0);
+            setLookbookOpen(true);
           }}
         />
-
-        {/* Single Unified Container Locked to Header & Body Vertical Measure */}
-        <div className="relative z-20 max-w-[1280px] w-full mx-auto px-5 sm:px-8 grid grid-cols-1 md:grid-cols-12 items-end gap-6 lg:gap-8">
-          {/* Left Editorial Typography Synchronized Slideshow (Transitions in sync with model photos every 7s) */}
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.9, delay: 0.15, ease: EASE_LUXURY }}
-            className="md:col-span-6 lg:col-span-5 md:self-center pt-8 sm:pt-10 md:pt-6 pb-8 sm:pb-10 md:pb-6 lg:pb-8 flex flex-col items-start text-left z-30 md:-translate-y-4 lg:-translate-y-6 xl:-translate-y-8"
-          >
-            <HeroTextSlideshow
-              currentIndex={heroSlideIndex}
-              onSelectIndex={setHeroSlideIndex}
-              onOpenLookbook={() => {
-                setLookbookIndex(0);
-                setLookbookOpen(true);
-              }}
-            />
-          </motion.div>
-
-          {/* Right Aligned Stage: Crisp Wine Circle + Glowing 4K Magnolia + 4K Portrait */}
-          <div className="md:col-span-6 lg:col-span-7 relative flex justify-center md:justify-end items-end self-end min-h-[330px] sm:min-h-[440px] lg:min-h-[600px] xl:min-h-[640px]">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.97 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 1.0, delay: 0.2, ease: EASE_LUXURY }}
-              className="relative w-[390px] sm:w-[480px] md:w-[535px] lg:w-[665px] xl:w-[730px] max-w-full flex items-end justify-center pt-6"
-            >
-              {/* Soft Ambient Head Spotlight Bloom */}
-              <div
-                aria-hidden="true"
-                className="absolute -top-4 left-1/2 -translate-x-1/2 w-[360px] h-[360px] sm:w-[440px] sm:h-[440px] lg:w-[540px] lg:h-[540px] rounded-full pointer-events-none z-0 opacity-75"
-                style={{
-                  background:
-                    "radial-gradient(circle, rgba(206, 152, 140, 0.36) 0%, rgba(128, 56, 62, 0.14) 55%, transparent 78%)"
-                }}
-              />
-
-              {/* Crisp Dark Wine Half Circle Backdrop (Golden light & golden glow border removed) */}
-              <div
-                aria-hidden="true"
-                className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[440px] sm:w-[560px] md:w-[620px] lg:w-[760px] xl:w-[820px] h-[220px] sm:h-[280px] md:h-[310px] lg:h-[380px] xl:h-[410px] rounded-t-full rounded-b-none bg-[#360D14]/85 backdrop-blur-[2px] z-10 pointer-events-none overflow-hidden shadow-none border-0"
-              >
-                {/* Embedded Silk Texture Echo Inside Arch */}
-                <div className="absolute inset-0 opacity-45 mix-blend-soft-light pointer-events-none">
-                  <img
-                    src={asset("/images/salon/hero-burgundy-silk-drape.webp")}
-                    alt=""
-                    className="w-full h-full object-cover object-bottom"
-                  />
-                </div>
-              </div>
-
-              {/* 3D Floating Animated Golden Lineart Flower (Mirror-Flipped & Shifted Right) */}
-              <motion.div
-                aria-hidden="true"
-                animate={{ y: [0, -8, 0], opacity: [0.94, 1, 0.94] }}
-                transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
-                className="absolute -right-16 sm:-right-20 md:-right-26 lg:-right-36 xl:-right-42 bottom-2 sm:bottom-4 lg:bottom-6 w-[180px] sm:w-[230px] md:w-[270px] lg:w-[320px] xl:w-[350px] h-auto z-[15] pointer-events-none select-none"
-              >
-                <picture className="block w-full h-auto">
-                  <source srcSet={asset("/images/salon/hero-flower-art.webp")} type="image/webp" />
-                  <img
-                    src={asset("/images/salon/hero-flower-art.png")}
-                    alt="Haute Couture Hand-Drawn Golden Lineart Botanical Flower"
-                    className="w-full h-auto object-contain block drop-shadow-[0_0_28px_rgba(234,197,118,0.45)] filter"
-                    loading="eager"
-                  />
-                </picture>
-
-                {/* Subtle Ambient Twinkling Golden Starlight Orbs (Surrounding Mirrored Floral Curves) */}
-                <span className="absolute -top-3 right-4 w-2 h-2 rounded-full bg-[#FFE8A3] shadow-[0_0_12px_#FFE8A3,0_0_24px_#D4AF37] animate-pulse opacity-80" />
-                <span className="absolute top-1/4 -right-3 w-1.5 h-1.5 rounded-full bg-[#FFDF85] shadow-[0_0_10px_#FFDF85] animate-pulse opacity-70" style={{ animationDelay: "1.2s" }} />
-                <span className="absolute top-1/3 -left-2 w-2 h-2 rounded-full bg-[#FFE494] shadow-[0_0_14px_#FFE494,0_0_28px_#D4AF37] animate-pulse opacity-85" style={{ animationDelay: "2.4s" }} />
-                <span className="absolute top-1/2 right-2 w-1.5 h-1.5 rounded-full bg-[#FFE8A3] shadow-[0_0_10px_#FFE8A3] animate-pulse opacity-75" style={{ animationDelay: "0.7s" }} />
-                <span className="absolute top-2/3 -left-3 w-1.5 h-1.5 rounded-full bg-[#FFDF85] shadow-[0_0_12px_#FFDF85] animate-pulse opacity-70" style={{ animationDelay: "1.9s" }} />
-                <span className="absolute bottom-1/4 right-6 w-2 h-2 rounded-full bg-[#FFE494] shadow-[0_0_12px_#FFE494] animate-pulse opacity-80" style={{ animationDelay: "3.1s" }} />
-              </motion.div>
-
-              {/* Haute Couture Slideshow with VFX Golden Particle Dissolve & Reassembly */}
-              <HeroModelSlideshow
-                currentIndex={heroSlideIndex}
-                onSelectIndex={setHeroSlideIndex}
-              />
-            </motion.div>
-          </div>
-        </div>
-
-        {/* Single Continuous Billowing Satin Silk Wave Across Bottom (Overlaps Jacket Hem Cleanly) */}
+        {/* Continuous Satin Silk Wave Seam Across Bottom */}
         <div className="absolute left-0 right-0 -bottom-px z-30 pointer-events-none">
           <SatinSilkWaveSeam variant="hero-to-body" />
         </div>
-      </section>
+      </div>
 
       {/* ======================================================== */}
       {/* 3. ATELIER BODY CANVAS (Sections 1 - 5)                  */}

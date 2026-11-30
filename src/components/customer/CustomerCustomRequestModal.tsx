@@ -3,15 +3,15 @@
 import React, { useState, useRef } from "react";
 import { useStudio } from "@/context/StudioContext";
 import { ListedProduct } from "@/types/studio";
-import { 
-  X, 
-  Sparkles, 
-  Image as ImageIcon, 
-  Layers, 
-  Paperclip, 
-  CheckCircle2, 
-  ChevronRight, 
-  Trash2, 
+import {
+  X,
+  Sparkles,
+  Image as ImageIcon,
+  Layers,
+  Paperclip,
+  CheckCircle2,
+  ChevronRight,
+  Trash2,
   RefreshCw,
   Shirt
 } from "lucide-react";
@@ -233,7 +233,7 @@ export const CustomerCustomRequestModal: React.FC<CustomerCustomRequestModalProp
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/60 backdrop-blur-xs overflow-y-auto">
-      <div 
+      <div
         className="bg-[#FFFDFB] w-full max-w-3xl rounded-[28px] border border-[#E8D2B7]/80 shadow-2xl overflow-hidden my-auto relative animate-fadeIn"
         style={{ boxShadow: "0 25px 60px -15px rgba(35, 24, 32, 0.25)" }}
       >
@@ -275,7 +275,7 @@ export const CustomerCustomRequestModal: React.FC<CustomerCustomRequestModalProp
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="px-6 sm:px-8 py-5 space-y-4">
-            
+
             {/* ROW 1: GENDER & CATEGORY */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {/* Gender */}
@@ -287,11 +287,10 @@ export const CustomerCustomRequestModal: React.FC<CustomerCustomRequestModalProp
                   <button
                     type="button"
                     onClick={() => setGender("men")}
-                    className={`flex-1 py-2 px-4 rounded-full text-xs font-medium tracking-wide flex items-center justify-center gap-2 transition-all cursor-pointer ${
-                      gender === "men"
+                    className={`flex-1 py-2 px-4 rounded-full text-xs font-medium tracking-wide flex items-center justify-center gap-2 transition-all cursor-pointer ${gender === "men"
                         ? "bg-[#3A0E1E] text-white border border-[#3A0E1E] shadow-xs"
                         : "bg-white text-[#231820] border border-[#E8D2B7]/80 hover:bg-[#FFF9F5]"
-                    }`}
+                      }`}
                   >
                     <span>♂ Men</span>
                   </button>
@@ -299,11 +298,10 @@ export const CustomerCustomRequestModal: React.FC<CustomerCustomRequestModalProp
                   <button
                     type="button"
                     onClick={() => setGender("women")}
-                    className={`flex-1 py-2 px-4 rounded-full text-xs font-medium tracking-wide flex items-center justify-center gap-2 transition-all cursor-pointer ${
-                      gender === "women"
+                    className={`flex-1 py-2 px-4 rounded-full text-xs font-medium tracking-wide flex items-center justify-center gap-2 transition-all cursor-pointer ${gender === "women"
                         ? "bg-[#3A0E1E] text-white border border-[#3A0E1E] shadow-xs"
                         : "bg-white text-[#231820] border border-[#E8D2B7]/80 hover:bg-[#FFF9F5]"
-                    }`}
+                      }`}
                   >
                     <span>♀ Women</span>
                   </button>
@@ -455,7 +453,7 @@ export const CustomerCustomRequestModal: React.FC<CustomerCustomRequestModalProp
                 <label className="text-[10px] uppercase font-semibold text-[#231820] tracking-wider block mb-1.5">
                   Preferred Colour Palette *
                 </label>
-                
+
                 {/* 5 Swatches + Plus Button */}
                 <div className="flex items-center gap-2.5">
                   {CURATED_PALETTES.map((palette) => {
@@ -469,9 +467,8 @@ export const CustomerCustomRequestModal: React.FC<CustomerCustomRequestModalProp
                           setSelectedPantone(null);
                         }}
                         title={palette.name}
-                        className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full border border-black/10 transition-transform cursor-pointer relative ${
-                          isSelected ? "ring-2 ring-offset-2 ring-[#3A0E1E] scale-105" : "hover:scale-105"
-                        }`}
+                        className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full border border-black/10 transition-transform cursor-pointer relative ${isSelected ? "ring-2 ring-offset-2 ring-[#3A0E1E] scale-105" : "hover:scale-105"
+                          }`}
                         style={{ backgroundColor: palette.hex }}
                       />
                     );
@@ -533,8 +530,8 @@ export const CustomerCustomRequestModal: React.FC<CustomerCustomRequestModalProp
                     </select>
                     {selectedPantone && (
                       <div className="flex items-center gap-2 text-[11px] text-[#231820]">
-                        <span 
-                          className="w-3.5 h-3.5 rounded-full border border-black/10 inline-block" 
+                        <span
+                          className="w-3.5 h-3.5 rounded-full border border-black/10 inline-block"
                           style={{ backgroundColor: selectedPantone.hex }}
                         />
                         <span>Selected: <strong>{selectedPantone.name}</strong> ({selectedPantone.code})</span>
@@ -556,22 +553,20 @@ export const CustomerCustomRequestModal: React.FC<CustomerCustomRequestModalProp
                     <button
                       type="button"
                       onClick={() => setMeasurementUnit("in")}
-                      className={`px-2 py-0.5 rounded text-[10px] font-semibold tracking-wider transition-colors cursor-pointer ${
-                        measurementUnit === "in"
+                      className={`px-2 py-0.5 rounded text-[10px] font-semibold tracking-wider transition-colors cursor-pointer ${measurementUnit === "in"
                           ? "bg-[#3A0E1E] text-white shadow-xs"
                           : "text-[#231820] hover:text-[#3A0E1E]"
-                      }`}
+                        }`}
                     >
                       INCHES
                     </button>
                     <button
                       type="button"
                       onClick={() => setMeasurementUnit("cm")}
-                      className={`px-2 py-0.5 rounded text-[10px] font-semibold tracking-wider transition-colors cursor-pointer ${
-                        measurementUnit === "cm"
+                      className={`px-2 py-0.5 rounded text-[10px] font-semibold tracking-wider transition-colors cursor-pointer ${measurementUnit === "cm"
                           ? "bg-[#3A0E1E] text-white shadow-xs"
                           : "text-[#231820] hover:text-[#3A0E1E]"
-                      }`}
+                        }`}
                     >
                       CM
                     </button>
@@ -583,22 +578,20 @@ export const CustomerCustomRequestModal: React.FC<CustomerCustomRequestModalProp
                   <button
                     type="button"
                     onClick={() => setMeasurementMode("manual")}
-                    className={`px-3 py-1 rounded-full text-xs font-medium transition-colors cursor-pointer ${
-                      measurementMode === "manual"
+                    className={`px-3 py-1 rounded-full text-xs font-medium transition-colors cursor-pointer ${measurementMode === "manual"
                         ? "bg-[#3A0E1E] text-white shadow-xs"
                         : "bg-white text-[#231820] border border-[#E8D2B7]/80 hover:bg-[#FFF9F5]"
-                    }`}
+                      }`}
                   >
                     Enter Measurements
                   </button>
                   <button
                     type="button"
                     onClick={() => setMeasurementMode("standard")}
-                    className={`px-3 py-1 rounded-full text-xs font-medium transition-colors cursor-pointer ${
-                      measurementMode === "standard"
+                    className={`px-3 py-1 rounded-full text-xs font-medium transition-colors cursor-pointer ${measurementMode === "standard"
                         ? "bg-[#3A0E1E] text-white shadow-xs"
                         : "bg-white text-[#231820] border border-[#E8D2B7]/80 hover:bg-[#FFF9F5]"
-                    }`}
+                      }`}
                   >
                     Pick Size
                   </button>
@@ -656,11 +649,10 @@ export const CustomerCustomRequestModal: React.FC<CustomerCustomRequestModalProp
                         key={size.label}
                         type="button"
                         onClick={() => setSelectedStandardSize(size.label)}
-                        className={`py-1.5 rounded-lg text-xs font-semibold tracking-wider transition-all cursor-pointer ${
-                          selectedStandardSize === size.label
+                        className={`py-1.5 rounded-lg text-xs font-semibold tracking-wider transition-all cursor-pointer ${selectedStandardSize === size.label
                             ? "bg-[#3A0E1E] text-white shadow-xs"
                             : "bg-white text-[#231820] border border-[#E8D2B7] hover:bg-[#FFF7F9]"
-                        }`}
+                          }`}
                       >
                         {size.label}
                       </button>
