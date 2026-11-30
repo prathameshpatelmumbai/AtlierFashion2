@@ -4,7 +4,9 @@ import React, { useState, useEffect, useRef, useCallback } from "react";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { useStudio } from "@/context/StudioContext";
 
-const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || "";
+const BASE_PATH =
+  process.env.NEXT_PUBLIC_BASE_PATH ??
+  (process.env.NODE_ENV === "production" ? "/AtlierFashion2" : "");
 const asset = (path: string) => `${BASE_PATH}${path}`;
 
 export interface CinematicHeroSlide {
@@ -81,9 +83,6 @@ export default function CinematicHeroSlider({
 }: CinematicHeroSliderProps) {
   const { setCustomerSection } = useStudio();
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [progress, setProgress] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
-  const startTimeRef = useRef<number>(Date.now());
   const touchStartXRef = useRef<number | null>(null);
 
   // Navigate to next / previous
@@ -101,33 +100,14 @@ export default function CinematicHeroSlider({
     setCurrentIndex(index);
   };
 
-  // 7-second slide timer
+  // Rock-solid 7-second slide timer - always auto-transitions every 7000ms
   useEffect(() => {
-    if (isPaused) return;
-
-    startTimeRef.current = Date.now();
-    const interval = setInterval(() => {
-      goToNext();
+    const timer = setTimeout(() => {
+      setCurrentIndex((prev) => (prev + 1) % CINEMATIC_HERO_SLIDES.length);
     }, SLIDE_DURATION);
 
-    return () => clearInterval(interval);
-  }, [currentIndex, isPaused, goToNext]);
-
-  // Smooth progress bar calculation for current slide
-  useEffect(() => {
-    if (isPaused) return;
-
-    startTimeRef.current = Date.now();
-    setProgress(0);
-
-    const progressInterval = setInterval(() => {
-      const elapsed = Date.now() - startTimeRef.current;
-      const pct = Math.min(100, (elapsed / SLIDE_DURATION) * 100);
-      setProgress(pct);
-    }, 40);
-
-    return () => clearInterval(progressInterval);
-  }, [currentIndex, isPaused]);
+    return () => clearTimeout(timer);
+  }, [currentIndex]);
 
   // Handle keyboard arrow navigation
   useEffect(() => {
@@ -182,8 +162,6 @@ export default function CinematicHeroSlider({
   return (
     <section
       aria-label="STYTELL Cinematic Haute Couture Hero Showcase"
-      onMouseEnter={() => setIsPaused(true)}
-      onMouseLeave={() => setIsPaused(false)}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
       className="relative w-full overflow-hidden bg-[#20140D] select-none min-h-[580px] sm:min-h-[620px] md:min-h-[660px] lg:min-h-[700px] xl:min-h-[740px] flex items-center"
@@ -191,6 +169,12 @@ export default function CinematicHeroSlider({
         backgroundColor: "#20140D",
       }}
     >
+      <style>{`
+        @keyframes heroSlideProgress {
+          0% { width: 0%; }
+          100% { width: 100%; }
+        }
+      `}</style>
       {/* 1. CINEMATIC BACKGROUND SLIDES (4 Studio Photos with Fast 0.35s Fade-In Transition) */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden z-0">
         {CINEMATIC_HERO_SLIDES.map((slide, idx) => {
@@ -326,16 +310,18 @@ export default function CinematicHeroSlider({
                     aria-label={`Jump to slide ${idx + 1}: ${slide.titleLine1} ${slide.titleLine2}`}
                     className="group relative h-1 sm:h-1.5 w-10 sm:w-14 rounded-full bg-[#3D281F] overflow-hidden cursor-pointer transition-all hover:h-2"
                   >
-                    {/* Fill layer */}
+                    {/* Fill layer with hardware-accelerated 7s linear CSS animation */}
                     <div
-                      className="absolute inset-0 bg-[#C5A059] rounded-full transition-all will-change-[width]"
+                      key={`fill-${idx}-${currentIndex}`}
+                      className="absolute inset-0 bg-[#C5A059] rounded-full will-change-[width]"
                       style={{
                         width: isActive
-                          ? `${progress}%`
+                          ? undefined
                           : isPassed
                           ? "100%"
                           : "0%",
-                        transition: isActive ? "width 0.05s linear" : "width 0.25s ease-out",
+                        animation: isActive ? "heroSlideProgress 7s linear forwards" : "none",
+                        transition: !isActive ? "width 0.25s ease-out" : "none",
                       }}
                     />
                   </button>
