@@ -1,13 +1,12 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { ArrowRight, ArrowUpDown, ChevronLeft, ChevronRight, Pause, Play, Plus, Sparkles } from "lucide-react";
+import { ArrowRight, ArrowUpDown, ChevronLeft, ChevronRight, Heart, Pause, Play, ShoppingBag, Sparkles } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useStudio } from "@/context/StudioContext";
 import { ListedProduct } from "@/types/studio";
 import { CATALOG_PRODUCTS, CatalogProduct } from "@/data/catalogProducts";
 import "./CustomerTopDeals.css";
-import { AddToBagButton } from "./AddToBagButton";
 
 const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? (process.env.NODE_ENV === "production" ? "/AtlierFashion2" : "");
 const asset = (path: string) => /^https?:\/\//.test(path) ? path : path.startsWith(BASE_PATH + "/") && BASE_PATH ? path : BASE_PATH + path;
@@ -38,9 +37,33 @@ export const CustomerTopDeals: React.FC<CustomerTopDealsProps> = ({ onOpenCustom
   const [filter, setFilter] = useState<Filter>("all");
   const [discountTier, setDiscountTier] = useState<"all" | "70" | "60" | "50" | "40">("all");
   const [sort, setSort] = useState("saving");
+  const [wishlist, setWishlist] = useState<Record<string, boolean>>({});
   const selectionRef = useRef<HTMLElement>(null);
   const touchStart = useRef<number | null>(null);
   const playing = !paused && !hovered && !focused && !hidden && !reducedMotion;
+
+  const toggleWishlist = (id: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setWishlist((prev) => {
+      const next = !prev[id];
+      showToast(next ? "Saved to your private wishlist" : "Removed from wishlist");
+      return { ...prev, [id]: next };
+    });
+  };
+
+  const handleBagClick = (e: React.MouseEvent, product: CatalogProduct) => {
+    e.stopPropagation();
+    addToCart({
+      id: product.id,
+      title: product.title,
+      price: product.price,
+      image: asset(product.images[0] || product.image),
+      size: product.sizes[0] || "Custom",
+      color: "As pictured",
+      quantity: 1,
+    });
+    showToast(`Added "${product.title}" to your bag`);
+  };
 
   useEffect(() => {
     const handleVisibility = () => setHidden(document.hidden);
@@ -61,11 +84,11 @@ export const CustomerTopDeals: React.FC<CustomerTopDealsProps> = ({ onOpenCustom
     selectionRef.current?.focus({ preventScroll: true });
   };
 
-  // STRICTLY SHOW HUGE DISCOUNTS: 40% TO 70% OFF ONLY
+  // SHOW HUGE DEALS: 35% TO 75% OFF
   const deals = CATALOG_PRODUCTS.filter((product) => {
     if (product.status !== "ACTIVE" || product.availableStock <= 0 || !product.originalPrice) return false;
     const discount = Math.round((1 - product.price / product.originalPrice) * 100);
-    return discount >= 40 && discount <= 70;
+    return discount >= 35 && discount <= 75;
   });
 
   const visibleDeals = deals
@@ -136,19 +159,17 @@ export const CustomerTopDeals: React.FC<CustomerTopDealsProps> = ({ onOpenCustom
       </section>
 
       <section ref={selectionRef} tabIndex={-1} className={"top-deals-selection"} aria-labelledby="deals-heading">
-        {/* Section Header with Haute Couture Gold Accents */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
-          <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#EFE6DC]/90 border border-[#E0D2C2] text-[10px] font-mono uppercase tracking-[0.22em] text-[#866447] mb-3 shadow-xs">
-              <Sparkles className="w-3 h-3 text-[#C5A059]" />
-              <span>STYTELL Archival Vault Clearance</span>
-            </div>
-            <h2 id="deals-heading" className="font-serif text-3xl sm:text-4xl text-[#3A0E1E] font-semibold tracking-tight">
-              Discover something exceptional<span className="text-[#C5A059]">.</span>
+        {/* Exact Header matching Reference: — Top Deals — \n LIMITED TIME ONLY */}
+        <div className="text-center py-6 sm:py-9 mb-4 sm:mb-6">
+          <div className="inline-flex items-center justify-center gap-3 sm:gap-6 w-full max-w-xs sm:max-w-md md:max-w-xl mx-auto px-4">
+            <span className="h-px flex-1 bg-[#D8C5B4]/80" />
+            <h2 id="deals-heading" className="font-serif text-3xl sm:text-4xl md:text-5xl text-[#3A0E1E] font-normal tracking-tight whitespace-nowrap">
+              Top Deals
             </h2>
+            <span className="h-px flex-1 bg-[#D8C5B4]/80" />
           </div>
-          <p className="text-xs sm:text-[13px] text-[#7A625E] font-light max-w-sm leading-relaxed">
-            Curated haute couture pieces marked down 40% to 70%. Provenance directly verified from partner ateliers.
+          <p className="mt-2 text-[10px] sm:text-xs uppercase tracking-[0.28em] text-[#7A5A53] font-medium font-sans">
+            LIMITED TIME ONLY
           </p>
         </div>
 
@@ -284,11 +305,12 @@ export const CustomerTopDeals: React.FC<CustomerTopDealsProps> = ({ onOpenCustom
           </div>
         </div>
 
-        {/* Animated Product Grid */}
-        <motion.div layout className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+        {/* Animated Product Grid matching Reference Design */}
+        <motion.div layout className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5">
           <AnimatePresence mode="popLayout">
             {visibleDeals.map((product, idx) => {
               const discount = Math.round((1 - product.price / product.originalPrice) * 100);
+              const isWishlisted = !!wishlist[product.id];
               return (
                 <motion.article
                   key={product.id}
@@ -296,86 +318,75 @@ export const CustomerTopDeals: React.FC<CustomerTopDealsProps> = ({ onOpenCustom
                   initial={{ opacity: 0, scale: 0.94 }}
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.94 }}
-                  transition={{ duration: 0.4, delay: (idx % 4) * 0.04, ease: [0.16, 1, 0.3, 1] }}
+                  transition={{ duration: 0.35, delay: (idx % 4) * 0.03, ease: [0.16, 1, 0.3, 1] }}
                   onClick={() => setSelectedProductId(product.id)}
-                  className="group bg-[#FDF9F5] p-2.5 sm:p-3 border-[1.5px] border-[#C59347]/65 flex flex-col justify-between cursor-pointer transition-all duration-500 hover:-translate-y-1.5 hover:border-[#C59347] hover:shadow-[0_14px_28px_-6px_rgba(69,20,28,0.14)] gold-lined-card relative"
+                  className="group bg-white rounded-2xl sm:rounded-[22px] overflow-hidden border border-[#ECE0D4]/80 shadow-[0_4px_20px_rgba(45,15,25,0.05)] hover:shadow-[0_12px_32px_rgba(45,15,25,0.1)] hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between cursor-pointer"
                 >
-                {/* Product Photograph */}
-                <div className="relative aspect-[4/4.35] w-full overflow-hidden bg-[#EFE6DC]">
-                  <img
-                    src={asset(product.images[0] || product.image)}
-                    alt={product.title}
-                    className="w-full h-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.045]"
-                    loading="lazy"
-                    decoding="async"
-                  />
+                  {/* Top: Product Image with Floating Badges */}
+                  <div className="relative aspect-square sm:aspect-[4/4.2] w-full overflow-hidden bg-[#F6EFE8]">
+                    <img
+                      src={asset(product.images[0] || product.image)}
+                      alt={product.title}
+                      className="w-full h-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                      loading={idx < 8 ? "eager" : "lazy"}
+                      decoding="async"
+                    />
 
-                  {/* Top-left Burgundy/Gold Badge */}
-                  <span className="absolute top-2 left-2 bg-[#4B1A22] text-[#FAF4ED] text-[7.5px] sm:text-[8px] tracking-[0.14em] uppercase font-sans font-semibold px-2 py-0.5 shadow-sm border border-[#C59347]/40">
-                    {discount >= 70 ? `🔥 ${discount}% OFF` : `${discount}% OFF`}
-                  </span>
-
-                  {/* Top-right Limited Edition badge if 1 of 1 */}
-                  {product.isOneOfOne && (
-                    <span className="absolute top-2 right-2 bg-[#C59347]/90 text-[#2B0C11] text-[7px] tracking-[0.14em] uppercase font-sans font-bold px-1.5 py-0.5 shadow-sm">
-                      1 OF 1
+                    {/* Top-Left: Wine Pill Discount Badge matching reference */}
+                    <span className="absolute top-2.5 sm:top-3 left-2.5 sm:left-3 bg-[#541424] text-white text-[9.5px] sm:text-[11px] font-bold tracking-wider uppercase font-sans px-2.5 sm:px-3 py-1 rounded-full shadow-sm select-none">
+                      {discount}% OFF
                     </span>
-                  )}
 
-                  {/* Hover discover piece sheen */}
-                  <div className="absolute inset-x-2 bottom-2 opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-[opacity,transform] duration-300 flex justify-between items-center bg-[#FDF9F5]/95 backdrop-blur-sm border border-[#E6D9CD] px-2.5 py-1.5">
-                    <span className="text-[8px] tracking-[0.16em] uppercase text-[#4B1A22] font-semibold flex items-center gap-1">
-                      Discover Piece
-                    </span>
-                    <ArrowRight className="w-3 h-3 text-[#4B1A22]" />
-                  </div>
-                </div>
-
-                {/* Metadata Block */}
-                <div className="pt-2.5 px-0.5 flex-1 flex flex-col justify-between">
-                  <div>
-                    <p className="text-[9px] uppercase tracking-[0.14em] text-[#8E6F64] font-sans truncate mb-0.5">
-                      {product.brandName}
-                    </p>
-                    <h3 className="text-[12px] font-medium text-[#321218] font-sans leading-snug truncate group-hover:text-[#5B1D27] transition-colors">
-                      {product.title}
-                    </h3>
+                    {/* Top-Right: Circular Wishlist Heart Button matching reference */}
+                    <button
+                      type="button"
+                      onClick={(e) => toggleWishlist(product.id, e)}
+                      aria-label={isWishlisted ? "Remove from wishlist" : "Add to wishlist"}
+                      title="Save to wishlist"
+                      className="absolute top-2.5 sm:top-3 right-2.5 sm:right-3 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/85 hover:bg-white backdrop-blur-xs flex items-center justify-center shadow-xs transition-all duration-200 hover:scale-110 active:scale-95 cursor-pointer z-10"
+                    >
+                      <Heart
+                        className={`w-4 h-4 transition-colors ${
+                          isWishlisted
+                            ? "fill-[#A11D33] text-[#A11D33]"
+                            : "text-[#2B0E16]"
+                        }`}
+                        strokeWidth={1.8}
+                      />
+                    </button>
                   </div>
 
-                  {/* Price & Savings Badge Row */}
-                  <div className="mt-1.5 flex items-center justify-between font-sans">
-                    <div className="flex items-baseline gap-1.5">
-                      <span className="text-[12px] font-semibold text-[#3B171D]">
-                        {money(product.price)}
-                      </span>
-                      <span className="text-[9.5px] text-[#A48C84] line-through">
-                        {money(product.originalPrice)}
-                      </span>
+                  {/* Bottom: Title, Price & Circular Bag Action matching reference */}
+                  <div className="p-3 sm:p-4 flex items-center justify-between gap-2.5 bg-white">
+                    {/* Left: Title & Pricing */}
+                    <div className="min-w-0 flex-1">
+                      <h3 className="text-[13px] sm:text-[14.5px] font-medium text-[#1A0B10] font-sans truncate mb-1 group-hover:text-[#5B1D27] transition-colors">
+                        {product.title}
+                      </h3>
+                      <div className="flex items-baseline gap-1.5 sm:gap-2 font-sans flex-wrap">
+                        <span className="text-[14.5px] sm:text-[17px] font-bold text-[#1A0B10]">
+                          {money(product.price)}
+                        </span>
+                        <span className="text-[11px] sm:text-[13px] text-[#8E7E7A] line-through font-normal">
+                          {money(product.originalPrice)}
+                        </span>
+                      </div>
                     </div>
 
-                    <span
-                      className="inline-flex items-center justify-center px-1.5 py-[1.5px] rounded-[3px] text-[7.5px] font-bold tracking-[0.14em] uppercase font-sans text-[#2B1403] border border-[#C99726]/60 shadow-[0_1px_2px_rgba(180,126,16,0.2)] shrink-0 select-none"
-                      style={{
-                        background:
-                          "linear-gradient(135deg, #FDF0CD 0%, #E5B842 50%, #B88114 100%)",
-                      }}
-                      title={`${discount}% Savings`}
+                    {/* Right: Circular Soft-Peach Shopping Bag Button matching reference */}
+                    <button
+                      type="button"
+                      onClick={(e) => handleBagClick(e, product)}
+                      aria-label={`Add ${product.title} to bag`}
+                      title="Add to shopping bag"
+                      className="w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-[#F6E3D1] hover:bg-[#EED5BF] active:scale-95 text-[#2E0B16] flex items-center justify-center shrink-0 transition-all duration-200 shadow-xs cursor-pointer group/bag"
                     >
-                      SAVE {discount}%
-                    </span>
+                      <ShoppingBag className="w-4 h-4 sm:w-5 sm:h-5 text-[#2E0B16] group-hover/bag:scale-110 transition-transform duration-200" strokeWidth={1.7} />
+                    </button>
                   </div>
-                </div>
-
-                {/* Bottom (+) ADD TO CART -> Footer Bar */}
-                <div className="mt-2.5 pt-2 border-t border-[#ECE2D6] flex items-center justify-between px-0.5">
-                  <AddToBagButton product={product} variant="footer-bar" />
-                  <span className="text-[8.5px] text-[#8E6F64] font-sans truncate max-w-[85px]">
-                    {product.fabric || "Haute Fabric"}
-                  </span>
-                </div>
-              </motion.article>
-            );
-          })}
+                </motion.article>
+              );
+            })}
           </AnimatePresence>
         </motion.div>
         {visibleDeals.length === 0 && <div className={"top-deals-empty"}><h3>A new edit is on its way.</h3><p>Explore the other collections in the meantime.</p><button className={"top-deals-darkButton"} onClick={() => setFilter("all")}>View all pieces<ArrowRight size={16} /></button></div>}
