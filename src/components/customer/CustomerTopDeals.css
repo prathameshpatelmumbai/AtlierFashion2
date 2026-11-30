@@ -29,8 +29,24 @@
 .top-deals-controls { position: absolute; bottom: 0; left: 0; right: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 5%; background: linear-gradient(0deg, rgba(39, 8, 19, 0.95) 0%, rgba(39, 8, 19, 0.6) 70%, transparent 100%); }
 .top-deals-dots { display: flex; gap: 6px; }
 .top-deals-dots button { width: 35px; height: 40px; display: grid; place-items: center; }
+@keyframes topDealsActiveProgress {
+  0% { transform: scaleX(0); }
+  100% { transform: scaleX(1); }
+}
 .top-deals-dots button span { height: 2px; width: 100%; background: #e8d2b740; transition: background .2s; }
-.top-deals-dots button .top-deals-activeDot { background: #e8d2b7; }
+.top-deals-dots button .top-deals-activeDot {
+  background: #e8d2b7;
+  position: relative;
+  overflow: hidden;
+}
+.top-deals-dots button .top-deals-activeDot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #ffffff;
+  transform-origin: left;
+  animation: topDealsActiveProgress 5s linear infinite;
+}
 .top-deals-slideCount { font-size: 12px; font-variant-numeric: tabular-nums; }
 .top-deals-slideCount span { color: #bd9c98; }
 .top-deals-arrows { display: flex; gap: 4px; }

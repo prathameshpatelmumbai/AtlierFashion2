@@ -11,7 +11,7 @@ import "./CustomerTopDeals.css";
 const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? (process.env.NODE_ENV === "production" ? "/AtlierFashion2" : "");
 const asset = (path: string) => /^https?:\/\//.test(path) ? path : path.startsWith(BASE_PATH + "/") && BASE_PATH ? path : BASE_PATH + path;
 const money = (amount: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(amount);
-const SLIDE_DURATION = 4000;
+const SLIDE_DURATION = 5000;
 const CAMPAIGNS = [
   { label: "The ceremonial edit", title: "An occasion.\nAn impression.", description: "Discover distinguished tailoring and considered details for life's special moments.", image: "/images/salon/deals/slide_man.png", filter: "men", cta: "Explore menswear", number: "01" },
   { label: "The heritage edit", title: "Tradition, beautifully\nreimagined.", description: "Expressive silhouettes and exquisite textures. Find a piece to make your own.", image: "/images/salon/deals/slide_woman_wine.png", filter: "women", cta: "Explore womenswear", number: "02" },
@@ -31,8 +31,6 @@ export const CustomerTopDeals: React.FC<CustomerTopDealsProps> = ({ onOpenCustom
   const reducedMotion = useReducedMotion();
   const [slideIndex, setSlideIndex] = useState(0);
   const [paused, setPaused] = useState(false);
-  const [hovered, setHovered] = useState(false);
-  const [focused, setFocused] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [filter, setFilter] = useState<Filter>("all");
   const [discountTier, setDiscountTier] = useState<"all" | "70" | "60" | "50" | "40">("all");
@@ -40,7 +38,7 @@ export const CustomerTopDeals: React.FC<CustomerTopDealsProps> = ({ onOpenCustom
   const [wishlist, setWishlist] = useState<Record<string, boolean>>({});
   const selectionRef = useRef<HTMLElement>(null);
   const touchStart = useRef<number | null>(null);
-  const playing = !paused && !hovered && !focused && !hidden && !reducedMotion;
+  const playing = !paused && !hidden;
 
   const toggleWishlist = (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
@@ -117,8 +115,6 @@ export const CustomerTopDeals: React.FC<CustomerTopDealsProps> = ({ onOpenCustom
   return (
     <div className={"top-deals-page"}>
       <section className={"top-deals-carousel"} aria-label="Featured collections" aria-roledescription="carousel"
-        onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}
-        onFocusCapture={() => setFocused(true)} onBlurCapture={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false); }}
         onKeyDown={(event) => { if (event.key === "ArrowRight") { event.preventDefault(); moveSlide(1); } if (event.key === "ArrowLeft") { event.preventDefault(); moveSlide(-1); } }}
         onTouchStart={(event) => { touchStart.current = event.touches[0].clientX; }}
         onTouchEnd={(event) => { if (touchStart.current !== null) { const distance = touchStart.current - event.changedTouches[0].clientX; if (Math.abs(distance) > 50) moveSlide(distance > 0 ? 1 : -1); } touchStart.current = null; }}>
