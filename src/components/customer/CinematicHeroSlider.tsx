@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
-import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { useStudio } from "@/context/StudioContext";
 
 const BASE_PATH =
@@ -328,24 +328,6 @@ export default function CinematicHeroSlider({
                 );
               })}
             </div>
-          </div>
-
-          {/* Right: Manual Slide Prev/Next Arrows */}
-          <div className="flex items-center gap-2">
-            <button
-              onClick={goToPrev}
-              aria-label="Previous Slide"
-              className="w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-[#C5A059]/40 hover:border-[#D4AF37] bg-black/20 hover:bg-[#C5A059]/20 text-[#D6C5B8] hover:text-white flex items-center justify-center transition-colors cursor-pointer"
-            >
-              <ChevronLeft className="w-4 h-4" />
-            </button>
-            <button
-              onClick={goToNext}
-              aria-label="Next Slide"
-              className="w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-[#C5A059]/40 hover:border-[#D4AF37] bg-black/20 hover:bg-[#C5A059]/20 text-[#D6C5B8] hover:text-white flex items-center justify-center transition-colors cursor-pointer"
-            >
-              <ChevronRight className="w-4 h-4" />
-            </button>
           </div>
         </div>
       </div>
