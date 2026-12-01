@@ -148,8 +148,10 @@ export const CustomerHeader: React.FC = () => {
     <header
       className="sticky top-0 left-0 right-0 w-full z-50 border-b"
       style={{
-        backgroundColor: "#44141C",
-        borderColor: "rgba(232, 210, 183, 0.16)"
+        background:
+          "linear-gradient(105deg, #240711 0%, #310C19 32%, #3D1020 58%, #310C19 82%, #240711 100%)",
+        backgroundColor: "#310C19",
+        borderColor: "rgba(232, 210, 183, 0.18)"
       }}
     >
       <div className="h-[58px] max-w-[1240px] mx-auto px-5 sm:px-8 flex items-center justify-between gap-4">
@@ -214,7 +216,7 @@ export const CustomerHeader: React.FC = () => {
                 }
               }}
               placeholder="Search designers, silhouettes, etc."
-              className="w-full h-8 bg-[#2E0B12]/70 hover:bg-[#2E0B12]/90 focus:bg-[#2E0B12] pl-3 pr-16 text-[11px] text-[#FAF4ED] placeholder:text-[#E8D2B7]/55 focus:outline-none transition-colors rounded-[2px] border border-[#E8D2B7]/25 focus:border-[#E8D2B7]/60 font-sans"
+              className="w-full h-8 bg-[#220710]/75 hover:bg-[#220710]/90 focus:bg-[#1E060E] pl-3 pr-16 text-[11px] text-[#FAF4ED] placeholder:text-[#E8D2B7]/55 focus:outline-none transition-colors rounded-[2px] border border-[#E8D2B7]/25 focus:border-[#E8D2B7]/60 font-sans"
             />
 
             <div className="absolute right-1.5 flex items-center gap-1">
