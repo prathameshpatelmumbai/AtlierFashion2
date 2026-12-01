@@ -164,7 +164,7 @@ export default function CinematicHeroSlider({
       aria-label="STYTELL Cinematic Haute Couture Hero Showcase"
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
-      className="relative w-full overflow-hidden bg-[#20140D] select-none min-h-[580px] sm:min-h-[620px] md:min-h-[660px] lg:min-h-[700px] xl:min-h-[740px] flex items-center"
+      className="relative w-full overflow-hidden bg-[#20140D] select-none min-h-[590px] sm:min-h-[640px] md:min-h-[680px] lg:min-h-[750px] xl:min-h-[810px] flex items-center"
       style={{
         backgroundColor: "#20140D",
       }}
@@ -196,7 +196,7 @@ export default function CinematicHeroSlider({
                 alt={slide.alt}
                 loading={idx === 0 ? "eager" : "lazy"}
                 className={`w-full h-full object-cover transform scale-100 will-change-transform ${
-                  idx === 0 ? "object-[78%_center] md:object-center" : "object-right md:object-center"
+                  idx === 0 ? "object-[78%_bottom] md:object-bottom" : "object-right md:object-center"
                 }`}
               />
 
@@ -206,13 +206,67 @@ export default function CinematicHeroSlider({
                 style={{
                   background:
                     idx === 0
-                      ? "linear-gradient(to top, rgba(32, 20, 13, 0.45) 0%, rgba(32, 20, 13, 0.08) 14%, transparent 28%), linear-gradient(to right, rgba(32, 20, 13, 0.16) 0%, transparent 45%)"
+                      ? "linear-gradient(to top, rgba(32, 20, 13, 0.26) 0%, transparent 18%), linear-gradient(to right, rgba(32, 20, 13, 0.12) 0%, transparent 40%)"
                       : "linear-gradient(to right, #20140D 0%, rgba(32, 20, 13, 0.96) 24%, rgba(32, 20, 13, 0.72) 42%, rgba(32, 20, 13, 0.22) 68%, transparent 88%), linear-gradient(to top, #20140D 0%, rgba(32, 20, 13, 0.55) 12%, transparent 28%), linear-gradient(to bottom, rgba(32, 20, 13, 0.6) 0%, transparent 16%)",
                 }}
               />
             </div>
           );
         })}
+      </div>
+
+      {/* 1B. SLIDE 1 BEHIND-MODEL MONUMENTAL WORDMARK LAYER (z-[12] sits behind model cutout z-[16]) */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 pointer-events-none z-[12] flex items-center"
+        style={{
+          opacity: currentIndex === 0 ? 1 : 0,
+          transition: "opacity 0.35s cubic-bezier(0.2, 0, 0.2, 1)",
+        }}
+      >
+        <div className="max-w-[1360px] w-full mx-auto px-6 sm:px-10 lg:px-14 pt-12 sm:pt-14 md:pt-16 pb-20 sm:pb-24 flex flex-col justify-between min-h-[540px] sm:min-h-[600px] lg:min-h-[680px]">
+          <div className="w-full pt-2 sm:pt-6 md:pt-8">
+            {/* Invisible spacer matching exact calligraphy eyebrow height + gap */}
+            <div className="flex items-center gap-4 sm:gap-5 mb-2.5 sm:mb-3.5 invisible">
+              <span className="w-14 sm:w-24 md:w-28 h-[1.5px] shrink-0" />
+              <span
+                className="text-2xl sm:text-4xl md:text-[46px] lg:text-[52px] leading-none"
+                style={{ fontFamily: "var(--font-alex-brush), 'Alex Brush', cursive" }}
+              >
+                Where Art meets Attire...
+              </span>
+            </div>
+
+            {/* Monumental Translucent Display Wordmark passing cleanly behind the seated woman */}
+            <div
+              className="font-semibold uppercase leading-[0.86] tracking-[0.04em] text-[#E2D5C4]/[0.44] select-none"
+              style={{
+                fontFamily: "var(--font-playfair), 'Playfair Display', Georgia, serif",
+                fontSize: "clamp(60px, 15.8vw, 238px)",
+              }}
+            >
+              STYTELL
+            </div>
+          </div>
+          <div className="h-10" />
+        </div>
+      </div>
+
+      {/* 1C. SLIDE 1 FOREGROUND MODEL CUTOUT LAYER (z-[16] renders seated model + stone block in front of STYTELL) */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 pointer-events-none overflow-hidden z-[16]"
+        style={{
+          opacity: currentIndex === 0 ? 1 : 0,
+          transition: "opacity 0.35s cubic-bezier(0.2, 0, 0.2, 1)",
+        }}
+      >
+        <img
+          src={asset("/images/hero/slide-1-subject-cutout.png")}
+          alt=""
+          loading="eager"
+          className="w-full h-full object-cover object-[78%_bottom] md:object-bottom transform scale-100 will-change-transform"
+        />
       </div>
 
       {/* 2. SUBTLE RADIAL HIGHLIGHT (Adds warm architectural studio atmosphere) */}
@@ -225,8 +279,8 @@ export default function CinematicHeroSlider({
         }}
       />
 
-      {/* 3. HERO CONTENT CONTAINER (Locked to Unified Grid matching Image 6 Reference) */}
-      <div className="relative z-20 max-w-[1320px] w-full mx-auto px-6 sm:px-10 lg:px-14 py-16 sm:py-20 md:py-24 flex flex-col justify-between min-h-[520px] sm:min-h-[580px] lg:min-h-[640px]">
+      {/* 3. HERO CONTENT CONTAINER (Interactive Layer z-[25] above cutout & background) */}
+      <div className="relative z-[25] max-w-[1360px] w-full mx-auto px-6 sm:px-10 lg:px-14 pt-12 sm:pt-14 md:pt-16 pb-20 sm:pb-24 flex flex-col justify-between min-h-[540px] sm:min-h-[600px] lg:min-h-[680px]">
         {/* Top/Middle: Editorial Typography & Call-To-Action */}
         <div className="w-full relative">
           {CINEMATIC_HERO_SLIDES.map((slide, idx) => {
@@ -248,40 +302,44 @@ export default function CinematicHeroSlider({
                 }}
               >
                 {idx === 0 ? (
-                  /* SLIDE 1 EXACT LAYOUT & TYPOGRAPHY MATCHING REFERENCE */
-                  <div className="w-full pt-4 sm:pt-8 md:pt-10 pb-2">
-                    {/* Horizontal White Rule + Calligraphy Tagline */}
-                    <div className="flex items-center gap-3.5 sm:gap-5 -mb-0.5 sm:-mb-1 relative z-10">
-                      <span className="w-12 sm:w-20 md:w-28 h-[1.5px] bg-white/90 shrink-0" />
-                      <span
-                        className="text-2xl sm:text-4xl md:text-[46px] lg:text-[52px] text-white leading-none drop-shadow-[0_2px_10px_rgba(0,0,0,0.3)]"
-                        style={{
-                          fontFamily: "var(--font-alex-brush), 'Alex Brush', cursive",
-                        }}
-                      >
-                        Where Art meets Attire...
-                      </span>
+                  /* SLIDE 1 FOREGROUND LAYOUT — EXACT SPACING & LAYER ALIGNMENT MATCHING REFERENCE */
+                  <div className="w-full pt-2 sm:pt-6 md:pt-8">
+                    {/* Horizontal White Rule + Calligraphy Tagline (clean breathing room above STYTELL) */}
+                    <div className="flex items-center gap-4 sm:gap-5 mb-2.5 sm:mb-3.5 relative z-10">
+                      <span className="w-14 sm:w-24 md:w-28 h-[1.5px] bg-white/85 shrink-0" />
+                      <h1 className="m-0">
+                        <span className="sr-only">STYTELL — </span>
+                        <span
+                          className="text-2xl sm:text-4xl md:text-[46px] lg:text-[52px] text-white leading-none drop-shadow-[0_2px_10px_rgba(0,0,0,0.3)] font-normal block"
+                          style={{
+                            fontFamily: "var(--font-alex-brush), 'Alex Brush', cursive",
+                          }}
+                        >
+                          Where Art meets Attire...
+                        </span>
+                      </h1>
                     </div>
 
-                    {/* Monumental Translucent Display Wordmark */}
-                    <h1
-                      className="font-bold uppercase leading-[0.86] tracking-[-0.015em] text-[#DED3C4]/[0.48] select-none mb-8 sm:mb-10 md:mb-14"
+                    {/* Invisible Structural Spacer matching the z-[12] STYTELL wordmark band + generous gap below */}
+                    <div
+                      aria-hidden="true"
+                      className="font-semibold uppercase leading-[0.86] tracking-[0.04em] select-none invisible pointer-events-none mb-12 sm:mb-16 md:mb-20"
                       style={{
                         fontFamily: "var(--font-playfair), 'Playfair Display', Georgia, serif",
-                        fontSize: "clamp(60px, 12.6vw, 186px)",
+                        fontSize: "clamp(60px, 15.8vw, 238px)",
                       }}
                     >
                       STYTELL
-                    </h1>
+                    </div>
 
-                    {/* Pill Outline CTA Button */}
+                    {/* Pill Outline CTA Button with generous breathing space below STYTELL */}
                     <div>
                       <button
                         onClick={() => handleCta(slide.ctaAction)}
-                        className="group px-6 sm:px-7 py-3 sm:py-3.5 rounded-full border border-white/75 hover:border-white bg-black/15 hover:bg-white/15 backdrop-blur-xs text-white text-[11px] sm:text-xs font-medium tracking-[0.16em] uppercase transition-all duration-300 inline-flex items-center gap-3 cursor-pointer shadow-xs"
+                        className="group min-h-[44px] px-7 sm:px-8 py-3 sm:py-3.5 rounded-full border border-white/75 hover:border-white bg-black/10 hover:bg-white/15 backdrop-blur-xs text-white text-[11px] sm:text-xs font-medium tracking-[0.16em] uppercase transition-all duration-300 inline-flex items-center gap-3.5 cursor-pointer shadow-xs"
                       >
                         <span>{slide.ctaText}</span>
-                        <ArrowRight className="w-4 h-4 text-white/90 group-hover:translate-x-1 transition-transform duration-300" strokeWidth={1.6} />
+                        <ArrowRight className="w-4 h-4 text-white/95 group-hover:translate-x-1 transition-transform duration-300" strokeWidth={1.6} />
                       </button>
                     </div>
                   </div>
@@ -331,7 +389,11 @@ export default function CinematicHeroSlider({
         </div>
 
         {/* BOTTOM METRICS & PAGINATION BAR MATCHING IMAGE 6 (| 01 / 04) */}
-        <div className="pt-8 sm:pt-10 flex items-center justify-between gap-6 border-t border-[#C5A059]/20 mt-6">
+        <div
+          className={`pt-8 sm:pt-10 flex items-center justify-between gap-6 mt-6 ${
+            currentIndex === 0 ? "" : "border-t border-[#C5A059]/20"
+          }`}
+        >
           {/* Left: Index Counter & 4 Timeline Segment Indicators */}
           <div className="flex items-center gap-5 sm:gap-7">
             {/* | 01 / 04 Counter from Image 6 */}
