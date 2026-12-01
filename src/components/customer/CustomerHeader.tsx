@@ -2,7 +2,25 @@
 
 import React, { useState, useRef, useEffect, useMemo } from "react";
 import { useStudio } from "@/context/StudioContext";
-import { Bell, ShoppingCart, Search, User, LogOut, Sparkles, Wand2, ArrowRight, X, ChevronRight } from "lucide-react";
+import {
+  Bell,
+  ShoppingCart,
+  Search,
+  User,
+  LogOut,
+  Sparkles,
+  Wand2,
+  ArrowRight,
+  X,
+  ChevronRight,
+  Crown,
+  ClipboardList,
+  Truck,
+  Heart,
+  MapPin,
+  CreditCard,
+  HelpCircle
+} from "lucide-react";
 import { StytellLogo } from "@/components/common/AltierLogo";
 import { rankGarmentsByQuery } from "@/lib/uvibe-search";
 import { parseFashionQuery } from "@/lib/uvibe-ai-engine";
@@ -414,6 +432,7 @@ export const CustomerHeader: React.FC = () => {
           <div className="relative" ref={userMenuRef}>
             <button
               aria-label="User Profile"
+              aria-expanded={userMenuOpen}
               onClick={() => setUserMenuOpen((prev) => !prev)}
               className="p-1 text-[#FAF4ED]/85 hover:text-[#E8D2B7] transition-colors flex items-center justify-center cursor-pointer"
               type="button"
@@ -423,44 +442,176 @@ export const CustomerHeader: React.FC = () => {
             </button>
 
             {userMenuOpen && (
-              <div className="absolute right-0 top-9 w-60 rounded-xl bg-[#280914] border border-[#C59347]/40 shadow-[0_10px_35px_rgba(0,0,0,0.7),0_0_20px_rgba(197,147,71,0.25)] py-2 z-50 text-left backdrop-blur-md">
-                <div className="px-3.5 py-2 border-b border-[#C59347]/15">
-                  <div className="text-[11px] font-semibold text-[#FAF4ED] truncate">
-                    {customerProfile.customerName}
+              <div className="absolute right-0 top-10 w-[292px] sm:w-[304px] rounded-2xl bg-[#FCF5EE] border border-[#E8D7C5] shadow-[0_20px_50px_rgba(28,10,16,0.32)] z-50 text-left overflow-visible animate-fadeIn">
+                {/* Pointer Arrow pointing up at Profile Button */}
+                <span
+                  aria-hidden="true"
+                  className="absolute -top-2 right-2.5 w-3.5 h-3.5 rotate-45 bg-[#FCF5EE] border-t border-l border-[#E8D7C5]"
+                />
+
+                {/* Top Customer Identity Header */}
+                <div className="relative z-10 px-5 pt-5 pb-4 flex items-center gap-3.5 border-b border-[#EDE0D2] bg-[#FCF5EE] rounded-t-2xl">
+                  <div className="w-14 h-14 rounded-full overflow-hidden border border-[#DECBB8] bg-[#EFE3D5] shrink-0 shadow-xs">
+                    <img
+                      src={asset("/images/login/signin-editorial-bg.jpg")}
+                      alt={customerProfile.customerName}
+                      className="w-full h-full object-cover object-[42%_10%] scale-125"
+                    />
                   </div>
-                  <div className="text-[9px] text-[#E8D2B7]/70 truncate">
-                    {customerProfile.email}
-                  </div>
-                  <div className="mt-1 inline-flex items-center gap-1 text-[8px] uppercase tracking-wider text-[#C59347] font-semibold bg-[#3A0E1E] px-2 py-0.5 rounded-full border border-[#C59347]/30">
-                    <Sparkles className="w-2.5 h-2.5" />
-                    <span>VIP Salon Customer</span>
+                  <div className="min-w-0 flex-1">
+                    <div
+                      className="text-[17px] text-[#231217] font-normal leading-tight truncate"
+                      style={{ fontFamily: "var(--font-playfair), 'Playfair Display', Georgia, serif" }}
+                    >
+                      {customerProfile.customerName}
+                    </div>
+                    <div className="text-[11.5px] text-[#7A6669] truncate mt-0.5 font-sans">
+                      {customerProfile.email}
+                    </div>
+                    <div className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#F5E2CE] text-[#7A4E33] text-[9.5px] font-semibold uppercase tracking-[0.08em]">
+                      <Crown className="w-3 h-3 text-[#D68B45]" strokeWidth={2} />
+                      <span>STYTELL MEMBER</span>
+                    </div>
                   </div>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelectedProductId(null);
-                    setCustomerSection("profile");
-                    setUserMenuOpen(false);
-                  }}
-                  className="w-full px-3.5 py-2 text-[10px] uppercase tracking-wider text-[#FAF4ED]/85 hover:text-[#FAF4ED] hover:bg-[#3A0E1E] flex items-center gap-2 cursor-pointer transition-colors"
-                >
-                  <User className="w-3.5 h-3.5 text-[#C59347]" />
-                  <span>Customer Profile & Fits</span>
-                </button>
+                {/* Vertical Profile Navigation List */}
+                <div className="py-1.5 px-2 space-y-0.5 bg-[#FCF5EE]">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedProductId(null);
+                      setCustomerSection("profile");
+                      setUserMenuOpen(false);
+                    }}
+                    className="w-full px-3 py-2.5 rounded-xl text-[13px] font-medium text-[#2A181D] hover:bg-[#F3E6D8]/75 hover:text-[#4A1021] flex items-center gap-3.5 transition-colors cursor-pointer"
+                  >
+                    <User className="w-4 h-4 text-[#6B4A4E] shrink-0" strokeWidth={1.7} />
+                    <span>View Profile</span>
+                  </button>
 
-                <button
-                  type="button"
-                  onClick={() => {
-                    setUserMenuOpen(false);
-                    logoutCustomer();
-                  }}
-                  className="w-full px-3.5 py-2 text-[10px] uppercase tracking-wider text-rose-300 hover:text-rose-200 hover:bg-rose-950/40 flex items-center gap-2 cursor-pointer transition-colors border-t border-[#C59347]/15 mt-1"
-                >
-                  <LogOut className="w-3.5 h-3.5 text-rose-400" />
-                  <span>Sign Out of Salon</span>
-                </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedProductId(null);
+                      setCustomerSection("orders");
+                      setUserMenuOpen(false);
+                    }}
+                    className="w-full px-3 py-2.5 rounded-xl text-[13px] font-medium text-[#2A181D] hover:bg-[#F3E6D8]/75 hover:text-[#4A1021] flex items-center gap-3.5 transition-colors cursor-pointer"
+                  >
+                    <ClipboardList className="w-4 h-4 text-[#6B4A4E] shrink-0" strokeWidth={1.7} />
+                    <span>My Orders</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedProductId(null);
+                      setCustomerSection("orders");
+                      setUserMenuOpen(false);
+                      showToast("Viewing live insured courier delivery tracking.");
+                    }}
+                    className="w-full px-3 py-2.5 rounded-xl text-[13px] font-medium text-[#2A181D] hover:bg-[#F3E6D8]/75 hover:text-[#4A1021] flex items-center gap-3.5 transition-colors cursor-pointer"
+                  >
+                    <Truck className="w-4 h-4 text-[#6B4A4E] shrink-0" strokeWidth={1.7} />
+                    <span>Track Delivery</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedProductId(null);
+                      setCustomerSection("top-deals");
+                      setUserMenuOpen(false);
+                      showToast("Opening curated pieces & saved wishlist.");
+                    }}
+                    className="w-full px-3 py-2.5 rounded-xl text-[13px] font-medium text-[#2A181D] hover:bg-[#F3E6D8]/75 hover:text-[#4A1021] flex items-center gap-3.5 transition-colors cursor-pointer"
+                  >
+                    <Heart className="w-4 h-4 text-[#6B4A4E] shrink-0" strokeWidth={1.7} />
+                    <span>My Wishlist</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedProductId(null);
+                      setCustomerSection("profile");
+                      setUserMenuOpen(false);
+                      showToast("Manage your saved delivery addresses.");
+                    }}
+                    className="w-full px-3 py-2.5 rounded-xl text-[13px] font-medium text-[#2A181D] hover:bg-[#F3E6D8]/75 hover:text-[#4A1021] flex items-center gap-3.5 transition-colors cursor-pointer"
+                  >
+                    <MapPin className="w-4 h-4 text-[#6B4A4E] shrink-0" strokeWidth={1.7} />
+                    <span>My Addresses</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedProductId(null);
+                      setCustomerSection("profile");
+                      setUserMenuOpen(false);
+                      showToast("Opening payment & escrow preferences.");
+                    }}
+                    className="w-full px-3 py-2.5 rounded-xl text-[13px] font-medium text-[#2A181D] hover:bg-[#F3E6D8]/75 hover:text-[#4A1021] flex items-center gap-3.5 transition-colors cursor-pointer"
+                  >
+                    <CreditCard className="w-4 h-4 text-[#6B4A4E] shrink-0" strokeWidth={1.7} />
+                    <span>Payment Methods</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setUserMenuOpen(false);
+                      setCustomerNotificationsOpen(true);
+                    }}
+                    className="w-full px-3 py-2.5 rounded-xl text-[13px] font-medium text-[#2A181D] hover:bg-[#F3E6D8]/75 hover:text-[#4A1021] flex items-center gap-3.5 transition-colors cursor-pointer"
+                  >
+                    <HelpCircle className="w-4 h-4 text-[#6B4A4E] shrink-0" strokeWidth={1.7} />
+                    <span>Help &amp; Support</span>
+                  </button>
+                </div>
+
+                {/* Sign Out Link */}
+                <div className="px-2 py-1.5 border-t border-[#EDE0D2] bg-[#FCF5EE]">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setUserMenuOpen(false);
+                      logoutCustomer();
+                    }}
+                    className="w-full px-3 py-2.5 rounded-xl text-[13px] font-medium text-[#7B1E2E] hover:bg-[#F8E7E7] flex items-center gap-3.5 transition-colors cursor-pointer"
+                  >
+                    <LogOut className="w-4 h-4 text-[#7B1E2E] shrink-0" strokeWidth={1.7} />
+                    <span>Sign Out</span>
+                  </button>
+                </div>
+
+                {/* Bottom Soft-Peach Promo Recommendation Banner */}
+                <div className="px-3 pb-3 pt-1 bg-[#FCF5EE] rounded-b-2xl">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedProductId(null);
+                      setCustomerSection("uvibe");
+                      setUserMenuOpen(false);
+                    }}
+                    className="w-full rounded-xl bg-gradient-to-r from-[#F6E4D1] via-[#F2DEC9] to-[#EBD4BF] hover:brightness-[0.98] p-3 flex items-center justify-between gap-2.5 text-left transition-all cursor-pointer group"
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <Sparkles className="w-5 h-5 text-[#E59348] fill-[#F4B172]/60 shrink-0" />
+                      <div className="min-w-0">
+                        <div className="text-xs font-semibold text-[#231217] leading-tight">
+                          Stay in style!
+                        </div>
+                        <div className="text-[10.5px] text-[#6A565A] leading-snug mt-0.5 truncate">
+                          Get personalised recommendations
+                        </div>
+                      </div>
+                    </div>
+                    <ArrowRight className="w-4 h-4 text-[#5A2D28] group-hover:translate-x-0.5 transition-transform shrink-0" strokeWidth={1.8} />
+                  </button>
+                </div>
               </div>
             )}
           </div>
