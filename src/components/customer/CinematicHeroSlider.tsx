@@ -195,15 +195,19 @@ export default function CinematicHeroSlider({
                 src={asset(slide.image)}
                 alt={slide.alt}
                 loading={idx === 0 ? "eager" : "lazy"}
-                className="w-full h-full object-cover object-right md:object-center transform scale-100 will-change-transform"
+                className={`w-full h-full object-cover transform scale-100 will-change-transform ${
+                  idx === 0 ? "object-[78%_center] md:object-center" : "object-right md:object-center"
+                }`}
               />
 
-              {/* Seamless Studio Gradient Overlay: Melts image left border seamlessly into deep espresso container */}
+              {/* Seamless Studio Gradient Overlay: clean sunlit studio wall on Slide 1, rich espresso gradient on Slides 2-4 */}
               <div
                 className="absolute inset-0 pointer-events-none"
                 style={{
                   background:
-                    "linear-gradient(to right, #20140D 0%, rgba(32, 20, 13, 0.96) 24%, rgba(32, 20, 13, 0.72) 42%, rgba(32, 20, 13, 0.22) 68%, transparent 88%), linear-gradient(to top, #20140D 0%, rgba(32, 20, 13, 0.55) 12%, transparent 28%), linear-gradient(to bottom, rgba(32, 20, 13, 0.6) 0%, transparent 16%)",
+                    idx === 0
+                      ? "linear-gradient(to top, rgba(32, 20, 13, 0.45) 0%, rgba(32, 20, 13, 0.08) 14%, transparent 28%), linear-gradient(to right, rgba(32, 20, 13, 0.16) 0%, transparent 45%)"
+                      : "linear-gradient(to right, #20140D 0%, rgba(32, 20, 13, 0.96) 24%, rgba(32, 20, 13, 0.72) 42%, rgba(32, 20, 13, 0.22) 68%, transparent 88%), linear-gradient(to top, #20140D 0%, rgba(32, 20, 13, 0.55) 12%, transparent 28%), linear-gradient(to bottom, rgba(32, 20, 13, 0.6) 0%, transparent 16%)",
                 }}
               />
             </div>
@@ -224,7 +228,7 @@ export default function CinematicHeroSlider({
       {/* 3. HERO CONTENT CONTAINER (Locked to Unified Grid matching Image 6 Reference) */}
       <div className="relative z-20 max-w-[1320px] w-full mx-auto px-6 sm:px-10 lg:px-14 py-16 sm:py-20 md:py-24 flex flex-col justify-between min-h-[520px] sm:min-h-[580px] lg:min-h-[640px]">
         {/* Top/Middle: Editorial Typography & Call-To-Action */}
-        <div className="max-w-[620px] w-full relative">
+        <div className="w-full relative">
           {CINEMATIC_HERO_SLIDES.map((slide, idx) => {
             const isActive = idx === currentIndex;
             return (
@@ -243,41 +247,84 @@ export default function CinematicHeroSlider({
                   zIndex: isActive ? 20 : 0,
                 }}
               >
-                {/* EYEBROW / BADGE MATCHING IMAGE 6 (— TIMELESS FASHION —) */}
-                <div className="inline-flex items-center gap-2.5 mb-5 sm:mb-6">
-                  <span className="w-6 h-px bg-[#C5A059]/80" />
-                  <span className="text-[11px] sm:text-xs font-semibold tracking-[0.22em] uppercase text-[#D4AF37]/90 font-outfit">
-                    {slide.badge}
-                  </span>
-                  <span className="w-6 h-px bg-[#C5A059]/80" />
-                </div>
+                {idx === 0 ? (
+                  /* SLIDE 1 EXACT LAYOUT & TYPOGRAPHY MATCHING REFERENCE */
+                  <div className="w-full pt-4 sm:pt-8 md:pt-10 pb-2">
+                    {/* Horizontal White Rule + Calligraphy Tagline */}
+                    <div className="flex items-center gap-3.5 sm:gap-5 -mb-0.5 sm:-mb-1 relative z-10">
+                      <span className="w-12 sm:w-20 md:w-28 h-[1.5px] bg-white/90 shrink-0" />
+                      <span
+                        className="text-2xl sm:text-4xl md:text-[46px] lg:text-[52px] text-white leading-none drop-shadow-[0_2px_10px_rgba(0,0,0,0.3)]"
+                        style={{
+                          fontFamily: "var(--font-alex-brush), 'Alex Brush', cursive",
+                        }}
+                      >
+                        Where Art meets Attire...
+                      </span>
+                    </div>
 
-                {/* SIGNATURE TWO-LINE HEADLINE MATCHING IMAGE 6 */}
-                {/* Line 1: Serif Light • Line 2: Italic Serif Flourish */}
-                <h1 className="mb-4 sm:mb-5 tracking-tight leading-[1.04]">
-                  <span className="block text-4xl sm:text-5xl md:text-6xl lg:text-[68px] xl:text-[74px] font-serif font-light text-[#FBF4EC] drop-shadow-sm">
-                    {slide.titleLine1}
-                  </span>
-                  <span className="block text-4xl sm:text-5xl md:text-6xl lg:text-[68px] xl:text-[74px] font-serif italic text-[#E8D2B7] font-normal drop-shadow-sm mt-0.5">
-                    {slide.titleLine2}
-                  </span>
-                </h1>
+                    {/* Monumental Translucent Display Wordmark */}
+                    <h1
+                      className="font-bold uppercase leading-[0.86] tracking-[-0.015em] text-[#DED3C4]/[0.48] select-none mb-8 sm:mb-10 md:mb-14"
+                      style={{
+                        fontFamily: "var(--font-playfair), 'Playfair Display', Georgia, serif",
+                        fontSize: "clamp(60px, 12.6vw, 186px)",
+                      }}
+                    >
+                      STYTELL
+                    </h1>
 
-                {/* EDITORIAL NARRATIVE SUBTITLE */}
-                <p className="text-sm sm:text-[15px] md:text-base leading-[1.65] text-[#D6C5B8] max-w-[460px] font-light mb-8 sm:mb-9 font-outfit">
-                  {slide.description}
-                </p>
+                    {/* Pill Outline CTA Button */}
+                    <div>
+                      <button
+                        onClick={() => handleCta(slide.ctaAction)}
+                        className="group px-6 sm:px-7 py-3 sm:py-3.5 rounded-full border border-white/75 hover:border-white bg-black/15 hover:bg-white/15 backdrop-blur-xs text-white text-[11px] sm:text-xs font-medium tracking-[0.16em] uppercase transition-all duration-300 inline-flex items-center gap-3 cursor-pointer shadow-xs"
+                      >
+                        <span>{slide.ctaText}</span>
+                        <ArrowRight className="w-4 h-4 text-white/90 group-hover:translate-x-1 transition-transform duration-300" strokeWidth={1.6} />
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  /* SLIDES 2, 3, 4 — UNCHANGED */
+                  <div className="max-w-[620px] w-full">
+                    {/* EYEBROW / BADGE MATCHING IMAGE 6 (— TIMELESS FASHION —) */}
+                    <div className="inline-flex items-center gap-2.5 mb-5 sm:mb-6">
+                      <span className="w-6 h-px bg-[#C5A059]/80" />
+                      <span className="text-[11px] sm:text-xs font-semibold tracking-[0.22em] uppercase text-[#D4AF37]/90 font-outfit">
+                        {slide.badge}
+                      </span>
+                      <span className="w-6 h-px bg-[#C5A059]/80" />
+                    </div>
 
-                {/* LUXURY PILL CTA BUTTON MATCHING IMAGE 6 */}
-                <div className="flex items-center gap-4">
-                  <button
-                    onClick={() => handleCta(slide.ctaAction)}
-                    className="group px-7 sm:px-8 py-3.5 sm:py-4 rounded-full border border-[#C5A059]/75 hover:border-[#D4AF37] bg-black/20 hover:bg-[#C5A059]/15 backdrop-blur-xs text-[#FBF4EC] hover:text-white text-xs font-semibold tracking-[0.18em] uppercase transition-all duration-300 flex items-center gap-3 cursor-pointer shadow-sm hover:shadow-[0_0_20px_rgba(212,175,55,0.25)]"
-                  >
-                    <span>{slide.ctaText}</span>
-                    <ArrowRight className="w-4 h-4 text-[#D4AF37] group-hover:translate-x-1 transition-transform duration-300" />
-                  </button>
-                </div>
+                    {/* SIGNATURE TWO-LINE HEADLINE MATCHING IMAGE 6 */}
+                    {/* Line 1: Serif Light • Line 2: Italic Serif Flourish */}
+                    <h1 className="mb-4 sm:mb-5 tracking-tight leading-[1.04]">
+                      <span className="block text-4xl sm:text-5xl md:text-6xl lg:text-[68px] xl:text-[74px] font-serif font-light text-[#FBF4EC] drop-shadow-sm">
+                        {slide.titleLine1}
+                      </span>
+                      <span className="block text-4xl sm:text-5xl md:text-6xl lg:text-[68px] xl:text-[74px] font-serif italic text-[#E8D2B7] font-normal drop-shadow-sm mt-0.5">
+                        {slide.titleLine2}
+                      </span>
+                    </h1>
+
+                    {/* EDITORIAL NARRATIVE SUBTITLE */}
+                    <p className="text-sm sm:text-[15px] md:text-base leading-[1.65] text-[#D6C5B8] max-w-[460px] font-light mb-8 sm:mb-9 font-outfit">
+                      {slide.description}
+                    </p>
+
+                    {/* LUXURY PILL CTA BUTTON MATCHING IMAGE 6 */}
+                    <div className="flex items-center gap-4">
+                      <button
+                        onClick={() => handleCta(slide.ctaAction)}
+                        className="group px-7 sm:px-8 py-3.5 sm:py-4 rounded-full border border-[#C5A059]/75 hover:border-[#D4AF37] bg-black/20 hover:bg-[#C5A059]/15 backdrop-blur-xs text-[#FBF4EC] hover:text-white text-xs font-semibold tracking-[0.18em] uppercase transition-all duration-300 flex items-center gap-3 cursor-pointer shadow-sm hover:shadow-[0_0_20px_rgba(212,175,55,0.25)]"
+                      >
+                        <span>{slide.ctaText}</span>
+                        <ArrowRight className="w-4 h-4 text-[#D4AF37] group-hover:translate-x-1 transition-transform duration-300" />
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
             );
           })}
