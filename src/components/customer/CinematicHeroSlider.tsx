@@ -32,7 +32,7 @@ export const CINEMATIC_HERO_SLIDES: CinematicHeroSlide[] = [
     ctaText: "EXPLORE COLLECTIONS",
     ctaAction: "signature",
     image: "/images/hero/slide-1-couture-tailoring.jpg",
-    alt: "STYTELL Timeless Fashion - Editorial Tailored Haute Couture",
+    alt: "STYTELL Timeless Fashion - Sculpted Ivory Couture Duo Against Sunlit Limestone",
   },
   {
     id: "slide-2",
@@ -81,9 +81,14 @@ interface CinematicHeroSliderProps {
 export default function CinematicHeroSlider({
   onOpenLookbook,
 }: CinematicHeroSliderProps) {
-  const { setCustomerSection } = useStudio();
+  const { setCustomerSection, setHeroSlideIndex } = useStudio();
   const [currentIndex, setCurrentIndex] = useState(0);
   const touchStartXRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    setHeroSlideIndex(currentIndex);
+    return () => setHeroSlideIndex(0);
+  }, [currentIndex, setHeroSlideIndex]);
 
   // Navigate to next / previous
   const goToNext = useCallback(() => {
@@ -164,7 +169,9 @@ export default function CinematicHeroSlider({
       aria-label="STYTELL Cinematic Haute Couture Hero Showcase"
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
-      className="relative w-full overflow-hidden bg-[#20140D] select-none min-h-[590px] sm:min-h-[640px] md:min-h-[680px] lg:min-h-[750px] xl:min-h-[810px] flex items-center"
+      className={`relative w-full overflow-hidden ${
+        currentIndex === 0 ? "bg-[#BBAE9E]" : "bg-[#20140D]"
+      } select-none min-h-[590px] sm:min-h-[640px] md:min-h-[680px] lg:min-h-[700px] xl:min-h-[740px] flex items-center`}
       style={{
         backgroundColor: "#20140D",
       }}
@@ -196,17 +203,17 @@ export default function CinematicHeroSlider({
                 alt={slide.alt}
                 loading={idx === 0 ? "eager" : "lazy"}
                 className={`w-full h-full object-cover transform scale-100 will-change-transform ${
-                  idx === 0 ? "object-[78%_bottom] md:object-bottom" : "object-right md:object-center"
+                  idx === 0 ? "object-[79%_bottom] lg:object-right-bottom" : "object-right md:object-center"
                 }`}
               />
 
-              {/* Seamless Studio Gradient Overlay: clean sunlit studio wall on Slide 1, rich espresso gradient on Slides 2-4 */}
+              {/* Seamless Studio Gradient Overlay: subtle floor grounding on sunlit limestone Slide 1, rich espresso gradient on Slides 2-4 */}
               <div
                 className="absolute inset-0 pointer-events-none"
                 style={{
                   background:
                     idx === 0
-                      ? "linear-gradient(to top, rgba(32, 20, 13, 0.26) 0%, transparent 18%), linear-gradient(to right, rgba(32, 20, 13, 0.12) 0%, transparent 40%)"
+                      ? "linear-gradient(to top, rgba(43, 27, 20, 0.14) 0%, transparent 16%)"
                       : "linear-gradient(to right, #20140D 0%, rgba(32, 20, 13, 0.96) 24%, rgba(32, 20, 13, 0.72) 42%, rgba(32, 20, 13, 0.22) 68%, transparent 88%), linear-gradient(to top, #20140D 0%, rgba(32, 20, 13, 0.55) 12%, transparent 28%), linear-gradient(to bottom, rgba(32, 20, 13, 0.6) 0%, transparent 16%)",
                 }}
               />
@@ -224,7 +231,7 @@ export default function CinematicHeroSlider({
           transition: "opacity 0.35s cubic-bezier(0.2, 0, 0.2, 1)",
         }}
       >
-        <div className="max-w-[1360px] w-full mx-auto px-6 sm:px-10 lg:px-14 pt-12 sm:pt-14 md:pt-16 pb-20 sm:pb-24 flex flex-col justify-between min-h-[540px] sm:min-h-[600px] lg:min-h-[680px]">
+        <div className="max-w-[1360px] w-full mx-auto px-6 sm:px-10 lg:px-14 pt-36 sm:pt-28 md:pt-16 pb-20 sm:pb-24 flex flex-col justify-between min-h-[560px] sm:min-h-[600px] lg:min-h-[680px]">
           <div className="w-full pt-2 sm:pt-6 md:pt-8">
             {/* Invisible spacer matching exact calligraphy eyebrow height + gap */}
             <div className="flex items-center gap-4 sm:gap-5 mb-2.5 sm:mb-3.5 invisible">
@@ -237,9 +244,9 @@ export default function CinematicHeroSlider({
               </span>
             </div>
 
-            {/* Monumental Translucent Display Wordmark passing cleanly behind the seated woman */}
+            {/* Monumental Translucent Display Wordmark passing cleanly behind the ivory couture silhouettes */}
             <div
-              className="font-semibold uppercase leading-[0.86] tracking-[0.04em] text-[#E2D5C4]/[0.44] select-none"
+              className="font-semibold uppercase leading-[0.86] tracking-[0.04em] text-[#4B3629]/[0.24] select-none"
               style={{
                 fontFamily: "var(--font-playfair), 'Playfair Display', Georgia, serif",
                 fontSize: "clamp(60px, 15.8vw, 238px)",
@@ -265,7 +272,7 @@ export default function CinematicHeroSlider({
           src={asset("/images/hero/slide-1-subject-cutout.png")}
           alt=""
           loading="eager"
-          className="w-full h-full object-cover object-[78%_bottom] md:object-bottom transform scale-100 will-change-transform"
+          className="w-full h-full object-cover object-[79%_bottom] lg:object-right-bottom transform scale-100 will-change-transform"
         />
       </div>
 
@@ -280,7 +287,7 @@ export default function CinematicHeroSlider({
       />
 
       {/* 3. HERO CONTENT CONTAINER (Interactive Layer z-[25] above cutout & background) */}
-      <div className="relative z-[25] max-w-[1360px] w-full mx-auto px-6 sm:px-10 lg:px-14 pt-12 sm:pt-14 md:pt-16 pb-20 sm:pb-24 flex flex-col justify-between min-h-[540px] sm:min-h-[600px] lg:min-h-[680px]">
+      <div className="relative z-[25] max-w-[1360px] w-full mx-auto px-6 sm:px-10 lg:px-14 pt-36 sm:pt-28 md:pt-16 pb-20 sm:pb-24 flex flex-col justify-between min-h-[560px] sm:min-h-[600px] lg:min-h-[680px]">
         {/* Top/Middle: Editorial Typography & Call-To-Action */}
         <div className="w-full relative">
           {CINEMATIC_HERO_SLIDES.map((slide, idx) => {
@@ -304,13 +311,13 @@ export default function CinematicHeroSlider({
                 {idx === 0 ? (
                   /* SLIDE 1 FOREGROUND LAYOUT — EXACT SPACING & LAYER ALIGNMENT MATCHING REFERENCE */
                   <div className="w-full pt-2 sm:pt-6 md:pt-8">
-                    {/* Horizontal White Rule + Calligraphy Tagline (clean breathing room above STYTELL) */}
+                    {/* Horizontal Espresso Rule + Calligraphy Tagline (high-contrast over sunlit limestone) */}
                     <div className="flex items-center gap-4 sm:gap-5 mb-2.5 sm:mb-3.5 relative z-10">
-                      <span className="w-14 sm:w-24 md:w-28 h-[1.5px] bg-white/85 shrink-0" />
+                      <span className="w-14 sm:w-24 md:w-28 h-[1.5px] bg-[#2B1B14]/75 shrink-0" />
                       <h1 className="m-0">
                         <span className="sr-only">STYTELL — </span>
                         <span
-                          className="text-2xl sm:text-4xl md:text-[46px] lg:text-[52px] text-white leading-none drop-shadow-[0_2px_10px_rgba(0,0,0,0.3)] font-normal block"
+                          className="text-2xl sm:text-4xl md:text-[46px] lg:text-[52px] text-[#2B1B14] leading-none drop-shadow-[0_1px_14px_rgba(246,238,228,0.55)] font-normal block"
                           style={{
                             fontFamily: "var(--font-alex-brush), 'Alex Brush', cursive",
                           }}
@@ -323,7 +330,7 @@ export default function CinematicHeroSlider({
                     {/* Invisible Structural Spacer matching the z-[12] STYTELL wordmark band + generous gap below */}
                     <div
                       aria-hidden="true"
-                      className="font-semibold uppercase leading-[0.86] tracking-[0.04em] select-none invisible pointer-events-none mb-12 sm:mb-16 md:mb-20"
+                      className="font-semibold uppercase leading-[0.86] tracking-[0.04em] select-none invisible pointer-events-none mb-8 sm:mb-14 md:mb-20"
                       style={{
                         fontFamily: "var(--font-playfair), 'Playfair Display', Georgia, serif",
                         fontSize: "clamp(60px, 15.8vw, 238px)",
@@ -336,10 +343,10 @@ export default function CinematicHeroSlider({
                     <div>
                       <button
                         onClick={() => handleCta(slide.ctaAction)}
-                        className="group min-h-[44px] px-7 sm:px-8 py-3 sm:py-3.5 rounded-full border border-white/75 hover:border-white bg-black/10 hover:bg-white/15 backdrop-blur-xs text-white text-[11px] sm:text-xs font-medium tracking-[0.16em] uppercase transition-all duration-300 inline-flex items-center gap-3.5 cursor-pointer shadow-xs"
+                        className="group min-h-[44px] px-7 sm:px-8 py-3 sm:py-3.5 rounded-full border border-[#2B1B14]/70 hover:border-[#2B1B14] bg-[#FBF4EC]/35 hover:bg-[#2B1B14] backdrop-blur-xs text-[#2B1B14] hover:text-[#FBF4EC] text-[11px] sm:text-xs font-medium tracking-[0.16em] uppercase transition-all duration-300 inline-flex items-center gap-3.5 cursor-pointer shadow-xs"
                       >
                         <span>{slide.ctaText}</span>
-                        <ArrowRight className="w-4 h-4 text-white/95 group-hover:translate-x-1 transition-transform duration-300" strokeWidth={1.6} />
+                        <ArrowRight className="w-4 h-4 text-[#2B1B14] group-hover:text-[#FBF4EC] group-hover:translate-x-1 transition-all duration-300" strokeWidth={1.6} />
                       </button>
                     </div>
                   </div>
@@ -397,13 +404,27 @@ export default function CinematicHeroSlider({
           {/* Left: Index Counter & 4 Timeline Segment Indicators */}
           <div className="flex items-center gap-5 sm:gap-7">
             {/* | 01 / 04 Counter from Image 6 */}
-            <div className="flex items-center gap-2.5 text-xs sm:text-sm tracking-widest text-[#D6C5B8] font-mono">
-              <span className="text-[#C5A059] font-light text-base leading-none">|</span>
-              <span className="font-semibold text-[#FBF4EC]">
+            <div
+              className={`flex items-center gap-2.5 text-xs sm:text-sm tracking-widest font-mono ${
+                currentIndex === 0 ? "text-[#4D3B2E]" : "text-[#D6C5B8]"
+              }`}
+            >
+              <span
+                className={`font-light text-base leading-none ${
+                  currentIndex === 0 ? "text-[#6E5647]" : "text-[#C5A059]"
+                }`}
+              >
+                |
+              </span>
+              <span
+                className={`font-semibold ${
+                  currentIndex === 0 ? "text-[#2B1B14]" : "text-[#FBF4EC]"
+                }`}
+              >
                 0{currentIndex + 1}
               </span>
-              <span className="text-[#8F8178]">/</span>
-              <span className="text-[#8F8178]">04</span>
+              <span className={currentIndex === 0 ? "text-[#6E5647]" : "text-[#8F8178]"}>/</span>
+              <span className={currentIndex === 0 ? "text-[#6E5647]" : "text-[#8F8178]"}>04</span>
             </div>
 
             {/* 4 Interactive Segment Progress Bars (Fills smoothly across 7 seconds) */}
@@ -417,12 +438,16 @@ export default function CinematicHeroSlider({
                     key={slide.id}
                     onClick={() => selectIndex(idx)}
                     aria-label={`Jump to slide ${idx + 1}: ${slide.titleLine1} ${slide.titleLine2}`}
-                    className="group relative h-1 sm:h-1.5 w-10 sm:w-14 rounded-full bg-[#3D281F] overflow-hidden cursor-pointer transition-all hover:h-2"
+                    className={`group relative h-1 sm:h-1.5 w-10 sm:w-14 rounded-full overflow-hidden cursor-pointer transition-all hover:h-2 ${
+                      currentIndex === 0 ? "bg-[#2B1B14]/20" : "bg-[#3D281F]"
+                    }`}
                   >
                     {/* Fill layer with hardware-accelerated 7s linear CSS animation */}
                     <div
                       key={`fill-${idx}-${currentIndex}`}
-                      className="absolute inset-0 bg-[#C5A059] rounded-full will-change-[width]"
+                      className={`absolute inset-0 rounded-full will-change-[width] ${
+                        currentIndex === 0 ? "bg-[#2B1B14]" : "bg-[#C5A059]"
+                      }`}
                       style={{
                         width: isActive
                           ? undefined

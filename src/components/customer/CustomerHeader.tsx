@@ -46,6 +46,7 @@ export const CustomerHeader: React.FC = () => {
   const {
     customerSection,
     setCustomerSection,
+    heroSlideIndex,
     activeGender,
     setActiveGender,
     openGenderDrawer,
@@ -139,7 +140,7 @@ export const CustomerHeader: React.FC = () => {
 
   const isHomeActive = customerSection === "discover";
   const isOverDarkHero =
-    (customerSection === "discover" || customerSection === "top-deals") &&
+    ((customerSection === "discover" && heroSlideIndex !== 0) || customerSection === "top-deals") &&
     !isScrolled &&
     !openGenderDrawer;
 

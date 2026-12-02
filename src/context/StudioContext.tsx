@@ -60,6 +60,8 @@ interface StudioContextType {
   // Customer Navigation: Discover | Top Deals | Catalog | Uvibe | Designers | Orders | Custom Orders
   customerSection: "discover" | "top-deals" | "catalog" | "uvibe" | "designers" | "orders" | "custom-orders" | "profile";
   setCustomerSection: (sec: "discover" | "top-deals" | "catalog" | "uvibe" | "designers" | "orders" | "custom-orders" | "profile") => void;
+  heroSlideIndex: number;
+  setHeroSlideIndex: React.Dispatch<React.SetStateAction<number>>;
   activeGender: "men" | "women" | "kids";
   setActiveGender: (gender: "men" | "women" | "kids") => void;
   openGenderDrawer: "men" | "women" | "kids" | null;
@@ -266,6 +268,7 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
 
   // Customer Navigation State
   const [customerSection, setCustomerSection] = useState<"discover" | "top-deals" | "catalog" | "uvibe" | "designers" | "orders" | "custom-orders" | "profile">("discover");
+  const [heroSlideIndex, setHeroSlideIndex] = useState<number>(0);
   const [activeGender, setActiveGender] = useState<"men" | "women" | "kids">("men");
   const [openGenderDrawer, setOpenGenderDrawer] = useState<"men" | "women" | "kids" | null>(null);
   const [activeCategoryFilter, setActiveCategoryFilter] = useState<string | null>(null);
@@ -1433,6 +1436,8 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
         setActiveStudioTab,
         customerSection,
         setCustomerSection,
+        heroSlideIndex,
+        setHeroSlideIndex,
         activeGender,
         setActiveGender,
         openGenderDrawer,
