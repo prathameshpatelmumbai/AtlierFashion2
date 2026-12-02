@@ -488,6 +488,8 @@ export const CustomerDiscover: React.FC<CustomerDiscoverProps> = ({
     addToCart,
     activeGender,
     setActiveGender,
+    openGenderDrawer,
+    setOpenGenderDrawer,
     setActiveCategoryFilter,
     setSelectedProductId,
     catalogLayout,
@@ -496,7 +498,6 @@ export const CustomerDiscover: React.FC<CustomerDiscoverProps> = ({
 
   const [showCurtain, setShowCurtain] = useState(true);
   const [savedIds, setSavedIds] = useState<string[]>([]);
-  const [openDrawer, setOpenDrawer] = useState<"men" | "women" | "kids" | null>(null);
   const [inlineCategoryGender, setInlineCategoryGender] = useState<"men" | "women" | "kids" | null>(null);
   const [lookbookOpen, setLookbookOpen] = useState(false);
   const [lookbookIndex, setLookbookIndex] = useState(0);
@@ -594,7 +595,7 @@ export const CustomerDiscover: React.FC<CustomerDiscoverProps> = ({
   const handleCategorySelect = (gender: "men" | "women" | "kids", category: string) => {
     setActiveGender(gender);
     setActiveCategoryFilter(category);
-    setOpenDrawer(null);
+    setOpenGenderDrawer(null);
     setCustomerSection("catalog");
     if (typeof window !== "undefined") {
       window.scrollTo({ top: 0, left: 0, behavior: "instant" });
@@ -756,42 +757,12 @@ export const CustomerDiscover: React.FC<CustomerDiscoverProps> = ({
       </AnimatePresence>
 
       {/* ======================================================== */}
-      {/* 1. STICKY SUB-HEADER BAR: MEN | WOMEN | KIDS <--> FEATURES*/}
+      {/* 1. GENDER ARCHIVE SLIDE-DOWN DRAWER (Triggered from Header)*/}
       {/* ======================================================== */}
-      <div className="sticky top-[58px] z-40 bg-[#FAF6F0]/95 backdrop-blur-sm border-b border-[#EAE0D4]">
-        <div className="max-w-[1240px] mx-auto px-5 sm:px-8 h-[34px] flex items-center justify-between text-[9.5px] tracking-[0.2em] uppercase font-sans text-[#3E1820]">
-          <div className="flex items-center gap-6 h-full">
-            {(["men", "women", "kids"] as const).map((g) => {
-              const isSelected = openDrawer === g;
-              const active = isSelected || activeGender === g;
-              return (
-                <button
-                  key={g}
-                  type="button"
-                  aria-expanded={isSelected}
-                  onClick={() => {
-                    setActiveGender(g);
-                    setOpenDrawer((prev) => (prev === g ? null : g));
-                  }}
-                  className={`relative h-full inline-flex items-center transition-colors cursor-pointer ${
-                    active
-                      ? "text-[#45141C] font-semibold"
-                      : "text-[#6B4A4F] hover:text-[#45141C]"
-                  }`}
-                >
-                  {g.toUpperCase()}
-                  {isSelected && (
-                    <span className="absolute bottom-0 left-0 right-0 h-[1.5px] bg-[#45141C]" />
-                  )}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
+      <div className="sticky top-[58px] z-40">
         {/* Category & Features Slide-Down Drawer (Restored 12-Tile Category Grid & Dense List) */}
         <AnimatePresence>
-          {openDrawer && (
+          {openGenderDrawer && (
             <motion.div
               initial={{ height: 0, opacity: 0 }}
               animate={{ height: "auto", opacity: 1 }}
@@ -806,7 +777,7 @@ export const CustomerDiscover: React.FC<CustomerDiscoverProps> = ({
                       className="text-[14px] sm:text-[15px] tracking-[0.14em] uppercase text-[#321218] font-normal"
                       style={{ fontFamily: "var(--font-nevrada), 'Nevrada', var(--font-cormorant), 'Playfair Display', serif" }}
                     >
-                      {openDrawer === "kids" ? "KIDS’ ATELIER ARCHIVES" : `${openDrawer ? openDrawer.toUpperCase() : ""}'S ATELIER ARCHIVES`}
+                      {openGenderDrawer === "kids" ? "KIDS’ ATELIER ARCHIVES" : `${openGenderDrawer ? openGenderDrawer.toUpperCase() : ""}'S ATELIER ARCHIVES`}
                     </span>
                     <span className="hidden sm:inline-block w-8 h-px bg-[#D9C4B2]" />
                   </div>
@@ -839,7 +810,7 @@ export const CustomerDiscover: React.FC<CustomerDiscoverProps> = ({
                     <button
                       type="button"
                       aria-label="Close drawer"
-                      onClick={() => setOpenDrawer(null)}
+                      onClick={() => setOpenGenderDrawer(null)}
                       className="inline-flex items-center gap-1 px-2 py-1 text-[9px] tracking-[0.16em] uppercase text-[#6D4F4B] hover:text-[#321218] cursor-pointer"
                     >
                       Close <X className="w-3.5 h-3.5" aria-hidden="true" />
@@ -850,7 +821,7 @@ export const CustomerDiscover: React.FC<CustomerDiscoverProps> = ({
                 {/* Restored Visual Category Tiles for MEN / WOMEN / KIDS */}
                 {catalogLayout === "grid" ? (
                     <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-x-5 gap-y-5">
-                      {getCategoryTiles(openDrawer).map((tile, idx) => (
+                      {getCategoryTiles(openGenderDrawer).map((tile, idx) => (
                         <motion.button
                           key={tile.name}
                           type="button"
@@ -858,8 +829,8 @@ export const CustomerDiscover: React.FC<CustomerDiscoverProps> = ({
                           animate={{ opacity: 1, y: 0 }}
                           transition={{ delay: idx * 0.02, duration: 0.25 }}
                           onClick={() => {
-                            handleCategorySelect(openDrawer, tile.name);
-                            showToast(`Exploring ${openDrawer.toUpperCase()}’s ${tile.name}`);
+                            handleCategorySelect(openGenderDrawer, tile.name);
+                            showToast(`Exploring ${openGenderDrawer.toUpperCase()}’s ${tile.name}`);
                           }}
                           className="group flex flex-col items-center text-center focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#45141C] cursor-pointer"
                         >
@@ -881,7 +852,7 @@ export const CustomerDiscover: React.FC<CustomerDiscoverProps> = ({
                     </div>
                   ) : (
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                      {getCategoryTiles(openDrawer).map((tile, idx) => (
+                      {getCategoryTiles(openGenderDrawer).map((tile, idx) => (
                         <motion.button
                           key={tile.name}
                           type="button"
@@ -889,8 +860,8 @@ export const CustomerDiscover: React.FC<CustomerDiscoverProps> = ({
                           animate={{ opacity: 1, y: 0 }}
                           transition={{ delay: idx * 0.02, duration: 0.2 }}
                           onClick={() => {
-                            handleCategorySelect(openDrawer, tile.name);
-                            showToast(`Exploring ${openDrawer.toUpperCase()}’s ${tile.name}`);
+                            handleCategorySelect(openGenderDrawer, tile.name);
+                            showToast(`Exploring ${openGenderDrawer.toUpperCase()}’s ${tile.name}`);
                           }}
                           className="group flex items-center justify-between p-2.5 bg-white border border-[#EAE0D4] hover:border-[#45141C]/50 hover:shadow-md transition-[border-color,box-shadow] duration-300 text-left cursor-pointer"
                         >
@@ -906,7 +877,7 @@ export const CustomerDiscover: React.FC<CustomerDiscoverProps> = ({
                                 {tile.name}
                               </span>
                               <span className="text-[9px] font-sans text-[#8A6D63] uppercase tracking-[0.16em] mt-0.5">
-                                {openDrawer.toUpperCase()}’S ARCHIVE
+                                {openGenderDrawer.toUpperCase()}’S ARCHIVE
                               </span>
                             </div>
                           </div>

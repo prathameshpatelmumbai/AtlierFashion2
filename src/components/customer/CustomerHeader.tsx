@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useRef, useEffect, useMemo } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import { useStudio } from "@/context/StudioContext";
 import {
   Bell,
@@ -45,6 +46,10 @@ export const CustomerHeader: React.FC = () => {
   const {
     customerSection,
     setCustomerSection,
+    activeGender,
+    setActiveGender,
+    openGenderDrawer,
+    setOpenGenderDrawer,
     customerSearchQuery,
     setCustomerSearchQuery,
     setCustomerNotificationsOpen,
@@ -113,15 +118,18 @@ export const CustomerHeader: React.FC = () => {
   const handleNavClick = (section: typeof customerSection, navId: string = "home") => {
     setActiveTopNavItem(navId);
     setSelectedProductId(null);
+    setOpenGenderDrawer(null);
     setCustomerSection(section);
   };
 
-  const navItems = [
-    {
-      id: "home",
-      label: "HOME",
-      onClick: () => handleNavClick("discover", "home")
-    },
+  const handleGenderTrainClick = (gender: "men" | "women" | "kids") => {
+    setActiveGender(gender);
+    setOpenGenderDrawer((prev) => (prev === gender ? null : gender));
+  };
+
+  const isHomeActive = customerSection === "discover";
+
+  const secondaryNavItems = [
     {
       id: "top-deals",
       label: "TOP DEALS",
@@ -133,7 +141,10 @@ export const CustomerHeader: React.FC = () => {
     {
       id: "custom-orders",
       label: "CUSTOM ORDERS",
-      onClick: () => handleNavClick("custom-orders", "custom-orders")
+      onClick: () => {
+        handleNavClick("custom-orders", "custom-orders");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
     },
     {
       id: "uvibe",
@@ -143,6 +154,18 @@ export const CustomerHeader: React.FC = () => {
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
     }
+  ];
+
+  const navItems = [
+    {
+      id: "home",
+      label: "HOME",
+      onClick: () => {
+        handleNavClick("discover", "home");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    },
+    ...secondaryNavItems
   ];
 
   return (
@@ -171,33 +194,113 @@ export const CustomerHeader: React.FC = () => {
           <div className="hidden lg:block h-4 w-px bg-[#E8D2B7]/25" aria-hidden="true" />
         </div>
 
-        {/* Navigation Links: HOME, TOP DEALS, CUSTOM ORDERS, UVIBE */}
-        <nav className="hidden lg:flex items-center gap-7 h-full">
-          {navItems.map((item) => {
-            const isActive =
-              (item.id === "home" && customerSection === "discover") ||
-              (item.id === "top-deals" && customerSection === "top-deals") ||
-              (item.id === "custom-orders" && customerSection === "custom-orders") ||
-              (item.id === "uvibe" && customerSection === "uvibe");
+        {/* Navigation Links: HOME -> Animated Train (MEN | WOMEN | KIDS |) -> TOP DEALS, CUSTOM ORDERS, UVIBE */}
+        <nav className="hidden lg:flex items-center h-full shrink-0">
+          {/* HOME Button with active underline */}
+          <button
+            type="button"
+            onClick={() => {
+              handleNavClick("discover", "home");
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
+            className={`relative h-full flex items-center uppercase text-[10px] tracking-[0.16em] transition-colors cursor-pointer font-sans shrink-0 ${
+              isHomeActive
+                ? "text-[#FAF4ED] font-semibold"
+                : "text-[#EEDFD5]/75 hover:text-[#FAF4ED] font-medium"
+            }`}
+          >
+            <span>HOME</span>
+            {isHomeActive && (
+              <motion.span
+                layoutId="headerActiveUnderline"
+                className="absolute bottom-2.5 left-0 right-0 h-[1.5px] bg-[#FAF4ED]"
+                transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+              />
+            )}
+          </button>
 
-            return (
-              <button
-                key={item.id}
-                onClick={item.onClick}
-                className={`h-full flex items-center uppercase text-[10px] tracking-[0.16em] transition-colors cursor-pointer font-sans ${
-                  isActive
-                    ? "text-[#FAF4ED] font-semibold"
-                    : "text-[#EEDFD5]/75 hover:text-[#FAF4ED] font-medium"
-                }`}
+          {/* Left-to-Right Train Animation for MEN | WOMEN | KIDS | */}
+          <AnimatePresence initial={false}>
+            {isHomeActive && (
+              <motion.div
+                key="home-gender-train"
+                initial={{ maxWidth: 0, opacity: 0, x: -24 }}
+                animate={{ maxWidth: 250, opacity: 1, x: 0 }}
+                exit={{ maxWidth: 0, opacity: 0, x: -24 }}
+                transition={{
+                  maxWidth: { duration: 0.48, ease: [0.22, 1, 0.36, 1] },
+                  opacity: { duration: 0.3, ease: "easeInOut" },
+                  x: { duration: 0.48, ease: [0.22, 1, 0.36, 1] }
+                }}
+                className="overflow-hidden flex items-center h-full whitespace-nowrap shrink-0"
               >
-                {item.label}
-              </button>
-            );
-          })}
+                <div className="flex items-center gap-3 pl-5 xl:pl-6 pr-1 h-full">
+                  {(["men", "women", "kids"] as const).map((g, idx) => {
+                    const isGenderSelected = activeGender === g || openGenderDrawer === g;
+                    return (
+                      <React.Fragment key={g}>
+                        <motion.button
+                          type="button"
+                          initial={{ opacity: 0, x: -12 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          exit={{ opacity: 0, x: -12 }}
+                          transition={{
+                            duration: 0.26,
+                            delay: 0.04 + idx * 0.055,
+                            ease: [0.22, 1, 0.36, 1]
+                          }}
+                          onClick={() => handleGenderTrainClick(g)}
+                          className={`relative h-full flex items-center uppercase text-[10px] tracking-[0.16em] transition-colors cursor-pointer font-sans ${
+                            isGenderSelected
+                              ? "text-[#FAF4ED] font-semibold"
+                              : "text-[#EEDFD5]/75 hover:text-[#FAF4ED] font-medium"
+                          }`}
+                        >
+                          <span>{g.toUpperCase()}</span>
+                          {openGenderDrawer === g && (
+                            <span className="absolute bottom-2.5 left-0 right-0 h-[1.5px] bg-[#E8D2B7]" />
+                          )}
+                        </motion.button>
+                        <span className="text-[#E8D2B7]/35 text-[10px] select-none">|</span>
+                      </React.Fragment>
+                    );
+                  })}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          {/* Secondary Nav Items: TOP DEALS, CUSTOM ORDERS, UVIBE */}
+          <div className="flex items-center gap-5 xl:gap-7 h-full pl-5 xl:pl-6">
+            {secondaryNavItems.map((item) => {
+              const isActive = customerSection === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={item.onClick}
+                  className={`relative h-full flex items-center uppercase text-[10px] tracking-[0.16em] transition-colors cursor-pointer font-sans whitespace-nowrap ${
+                    isActive
+                      ? "text-[#FAF4ED] font-semibold"
+                      : "text-[#EEDFD5]/75 hover:text-[#FAF4ED] font-medium"
+                  }`}
+                >
+                  <span>{item.label}</span>
+                  {isActive && (
+                    <motion.span
+                      layoutId="headerActiveUnderline"
+                      className="absolute bottom-2.5 left-0 right-0 h-[1.5px] bg-[#FAF4ED]"
+                      transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                    />
+                  )}
+                </button>
+              );
+            })}
+          </div>
         </nav>
 
         {/* Text Synthesis Rectangular Search Bar */}
-        <div ref={searchContainerRef} className="relative hidden sm:block flex-1 max-w-[340px] ml-auto mr-2">
+        <div ref={searchContainerRef} className="relative hidden sm:block flex-1 max-w-[200px] xl:max-w-[300px] ml-auto mr-2">
           <div className="relative flex items-center">
             <input
               type="text"
@@ -629,18 +732,52 @@ export const CustomerHeader: React.FC = () => {
           </button>
         </div>
       </div>
-      <nav aria-label="Mobile storefront navigation" className="lg:hidden flex items-center justify-around gap-2 px-3 border-t border-[#E8D2B7]/15">
-        {navItems.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            onClick={item.onClick}
-            aria-current={(item.id === "home" ? customerSection === "discover" : customerSection === item.id) ? "page" : undefined}
-            className="min-h-11 px-2 text-[9px] uppercase tracking-wider text-[#EEDFD5]/80 aria-[current=page]:text-[#F2D8A7] aria-[current=page]:border-b aria-[current=page]:border-[#C5A059]"
-          >
-            {item.label}
-          </button>
-        ))}
+      <nav aria-label="Mobile storefront navigation" className="lg:hidden border-t border-[#E8D2B7]/15">
+        <div className="flex items-center justify-around gap-2 px-3">
+          {navItems.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={item.onClick}
+              aria-current={(item.id === "home" ? customerSection === "discover" : customerSection === item.id) ? "page" : undefined}
+              className="min-h-11 px-2 text-[9px] uppercase tracking-wider text-[#EEDFD5]/80 aria-[current=page]:text-[#F2D8A7] aria-[current=page]:border-b aria-[current=page]:border-[#C5A059]"
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+
+        {/* Mobile Left-to-Right Train for MEN | WOMEN | KIDS */}
+        <AnimatePresence initial={false}>
+          {isHomeActive && (
+            <motion.div
+              initial={{ height: 0, opacity: 0, x: -24 }}
+              animate={{ height: "auto", opacity: 1, x: 0 }}
+              exit={{ height: 0, opacity: 0, x: -24 }}
+              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+              className="overflow-hidden border-t border-[#E8D2B7]/10 bg-[#250812]/60"
+            >
+              <div className="flex items-center justify-center gap-4 py-2 px-4 text-[9px] tracking-[0.2em] uppercase">
+                {(["men", "women", "kids"] as const).map((g, idx) => (
+                  <React.Fragment key={g}>
+                    <button
+                      type="button"
+                      onClick={() => handleGenderTrainClick(g)}
+                      className={`transition-colors cursor-pointer ${
+                        activeGender === g || openGenderDrawer === g
+                          ? "text-[#FAF4ED] font-semibold"
+                          : "text-[#EEDFD5]/75 hover:text-[#FAF4ED]"
+                      }`}
+                    >
+                      {g.toUpperCase()}
+                    </button>
+                    {idx < 2 && <span className="text-[#E8D2B7]/30">|</span>}
+                  </React.Fragment>
+                ))}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </nav>
     </header>
   );

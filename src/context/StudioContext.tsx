@@ -62,6 +62,8 @@ interface StudioContextType {
   setCustomerSection: (sec: "discover" | "top-deals" | "catalog" | "uvibe" | "designers" | "orders" | "custom-orders" | "profile") => void;
   activeGender: "men" | "women" | "kids";
   setActiveGender: (gender: "men" | "women" | "kids") => void;
+  openGenderDrawer: "men" | "women" | "kids" | null;
+  setOpenGenderDrawer: React.Dispatch<React.SetStateAction<"men" | "women" | "kids" | null>>;
   activeCategoryFilter: string | null;
   setActiveCategoryFilter: (cat: string | null) => void;
   activeCollectionFilter: string | null;
@@ -265,6 +267,7 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
   // Customer Navigation State
   const [customerSection, setCustomerSection] = useState<"discover" | "top-deals" | "catalog" | "uvibe" | "designers" | "orders" | "custom-orders" | "profile">("discover");
   const [activeGender, setActiveGender] = useState<"men" | "women" | "kids">("men");
+  const [openGenderDrawer, setOpenGenderDrawer] = useState<"men" | "women" | "kids" | null>(null);
   const [activeCategoryFilter, setActiveCategoryFilter] = useState<string | null>(null);
   const [activeCollectionFilter, setActiveCollectionFilter] = useState<string | null>(null);
   const [catalogLayout, setCatalogLayout] = useState<"grid" | "dense">("grid");
@@ -1432,6 +1435,8 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
         setCustomerSection,
         activeGender,
         setActiveGender,
+        openGenderDrawer,
+        setOpenGenderDrawer,
         activeCategoryFilter,
         setActiveCategoryFilter,
         activeCollectionFilter,
