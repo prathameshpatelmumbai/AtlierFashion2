@@ -171,7 +171,7 @@ export default function CinematicHeroSlider({
       onTouchEnd={handleTouchEnd}
       className={`relative w-full overflow-hidden ${
         currentIndex === 0 ? "bg-[#BBAE9E]" : "bg-[#20140D]"
-      } select-none min-h-[590px] sm:min-h-[640px] md:min-h-[680px] lg:min-h-[700px] xl:min-h-[740px] flex items-center`}
+      } select-none min-h-[590px] sm:min-h-[640px] md:min-h-[680px] lg:min-h-[750px] xl:min-h-[810px] flex items-center`}
       style={{
         backgroundColor: "#20140D",
       }}
@@ -246,7 +246,7 @@ export default function CinematicHeroSlider({
 
             {/* Monumental Translucent Display Wordmark passing cleanly behind the ivory couture silhouettes */}
             <div
-              className="font-semibold uppercase leading-[0.86] tracking-[0.04em] text-[#4B3629]/[0.24] select-none"
+              className="font-semibold uppercase leading-[0.86] tracking-[0.015em] text-[#4B3629]/[0.24] select-none"
               style={{
                 fontFamily: "var(--font-playfair), 'Playfair Display', Georgia, serif",
                 fontSize: "clamp(60px, 15.8vw, 238px)",
@@ -330,7 +330,7 @@ export default function CinematicHeroSlider({
                     {/* Invisible Structural Spacer matching the z-[12] STYTELL wordmark band + generous gap below */}
                     <div
                       aria-hidden="true"
-                      className="font-semibold uppercase leading-[0.86] tracking-[0.04em] select-none invisible pointer-events-none mb-8 sm:mb-14 md:mb-20"
+                      className="font-semibold uppercase leading-[0.86] tracking-[0.015em] select-none invisible pointer-events-none mb-8 sm:mb-14 md:mb-20"
                       style={{
                         fontFamily: "var(--font-playfair), 'Playfair Display', Georgia, serif",
                         fontSize: "clamp(60px, 15.8vw, 238px)",
