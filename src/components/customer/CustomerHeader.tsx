@@ -138,6 +138,10 @@ export const CustomerHeader: React.FC = () => {
   };
 
   const isHomeActive = customerSection === "discover";
+  const isOverDarkHero =
+    (customerSection === "discover" || customerSection === "top-deals") &&
+    !isScrolled &&
+    !openGenderDrawer;
 
   const secondaryNavItems = [
     {
@@ -180,14 +184,15 @@ export const CustomerHeader: React.FC = () => {
 
   return (
     <header
-      className="fixed top-0 left-0 right-0 w-full z-50 border-b backdrop-blur-[7px] transition-all duration-300"
+      className="fixed top-0 left-0 right-0 w-full z-50 border-b transition-all duration-300"
       style={{
-        background: isScrolled
-          ? "linear-gradient(105deg, rgba(36, 7, 17, 0.62) 0%, rgba(49, 12, 25, 0.68) 50%, rgba(36, 7, 17, 0.62) 100%)"
-          : "linear-gradient(105deg, rgba(36, 7, 17, 0.34) 0%, rgba(49, 12, 25, 0.40) 50%, rgba(36, 7, 17, 0.34) 100%)",
-        WebkitBackdropFilter: "blur(7px) saturate(125%)",
-        backdropFilter: "blur(7px) saturate(125%)",
-        borderColor: "rgba(232, 210, 183, 0.2)"
+        background: isOverDarkHero
+          ? "linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0%, rgba(232, 234, 238, 0.10) 50%, rgba(255, 255, 255, 0.15) 100%)"
+          : "linear-gradient(135deg, rgba(255, 255, 255, 0.72) 0%, rgba(235, 236, 240, 0.66) 50%, rgba(255, 255, 255, 0.74) 100%)",
+        WebkitBackdropFilter: isOverDarkHero ? "blur(7px) saturate(115%)" : "blur(9px) saturate(120%)",
+        backdropFilter: isOverDarkHero ? "blur(7px) saturate(115%)" : "blur(9px) saturate(120%)",
+        borderColor: isOverDarkHero ? "rgba(255, 255, 255, 0.22)" : "rgba(35, 24, 32, 0.10)",
+        boxShadow: isOverDarkHero ? "none" : "0 4px 20px rgba(0, 0, 0, 0.05)"
       }}
     >
       <div className="h-[58px] max-w-[1240px] mx-auto px-5 sm:px-8 flex items-center justify-between gap-4">
@@ -196,14 +201,21 @@ export const CustomerHeader: React.FC = () => {
           <button
             type="button"
             onClick={() => handleNavClick("discover", "home")}
-            className="flex items-center cursor-pointer group shrink-0 text-left focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#E8D2B7]"
+            className={`flex items-center cursor-pointer group shrink-0 text-left focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#E8D2B7] transition-all duration-300 ${
+              isOverDarkHero ? "" : "brightness-[0.72] contrast-125"
+            }`}
             title="STYTELL Maison Privée"
           >
-            <StytellLogo height={34} variant="horizontal" theme="dark" />
+            <StytellLogo height={34} variant="horizontal" theme={isOverDarkHero ? "dark" : "light"} />
           </button>
 
-          {/* Luxury Editorial Hairline Divider for confident visual hierarchy */}
-          <div className="hidden lg:block h-4 w-px bg-[#E8D2B7]/25" aria-hidden="true" />
+          {/* Luxury Editorial Hairline Divider */}
+          <div
+            className={`hidden lg:block h-4 w-px transition-colors duration-300 ${
+              isOverDarkHero ? "bg-white/25" : "bg-[#231820]/20"
+            }`}
+            aria-hidden="true"
+          />
         </div>
 
         {/* Navigation Links: HOME -> Animated Train (MEN | WOMEN | KIDS |) -> TOP DEALS, CUSTOM ORDERS, UVIBE */}
@@ -217,15 +229,21 @@ export const CustomerHeader: React.FC = () => {
             }}
             className={`relative h-full flex items-center uppercase text-[10px] tracking-[0.16em] transition-colors cursor-pointer font-sans shrink-0 ${
               isHomeActive
-                ? "text-[#FAF4ED] font-semibold"
-                : "text-[#EEDFD5]/75 hover:text-[#FAF4ED] font-medium"
+                ? isOverDarkHero
+                  ? "text-white font-semibold"
+                  : "text-[#231820] font-semibold"
+                : isOverDarkHero
+                  ? "text-white/75 hover:text-white font-medium"
+                  : "text-[#231820]/70 hover:text-[#231820] font-medium"
             }`}
           >
             <span>HOME</span>
             {isHomeActive && (
               <motion.span
                 layoutId="headerActiveUnderline"
-                className="absolute bottom-2.5 left-0 right-0 h-[1.5px] bg-[#FAF4ED]"
+                className={`absolute bottom-2.5 left-0 right-0 h-[1.5px] ${
+                  isOverDarkHero ? "bg-white" : "bg-[#231820]"
+                }`}
                 transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
               />
             )}
@@ -264,16 +282,30 @@ export const CustomerHeader: React.FC = () => {
                           onClick={() => handleGenderTrainClick(g)}
                           className={`relative h-full flex items-center uppercase text-[10px] tracking-[0.16em] transition-colors cursor-pointer font-sans ${
                             isGenderSelected
-                              ? "text-[#FAF4ED] font-semibold"
-                              : "text-[#EEDFD5]/75 hover:text-[#FAF4ED] font-medium"
+                              ? isOverDarkHero
+                                ? "text-white font-semibold"
+                                : "text-[#231820] font-semibold"
+                              : isOverDarkHero
+                                ? "text-white/75 hover:text-white font-medium"
+                                : "text-[#231820]/70 hover:text-[#231820] font-medium"
                           }`}
                         >
                           <span>{g.toUpperCase()}</span>
                           {openGenderDrawer === g && (
-                            <span className="absolute bottom-2.5 left-0 right-0 h-[1.5px] bg-[#E8D2B7]" />
+                            <span
+                              className={`absolute bottom-2.5 left-0 right-0 h-[1.5px] ${
+                                isOverDarkHero ? "bg-white/90" : "bg-[#231820]"
+                              }`}
+                            />
                           )}
                         </motion.button>
-                        <span className="text-[#E8D2B7]/35 text-[10px] select-none">|</span>
+                        <span
+                          className={`text-[10px] select-none ${
+                            isOverDarkHero ? "text-white/35" : "text-[#231820]/25"
+                          }`}
+                        >
+                          |
+                        </span>
                       </React.Fragment>
                     );
                   })}
@@ -293,15 +325,21 @@ export const CustomerHeader: React.FC = () => {
                   onClick={item.onClick}
                   className={`relative h-full flex items-center uppercase text-[10px] tracking-[0.16em] transition-colors cursor-pointer font-sans whitespace-nowrap ${
                     isActive
-                      ? "text-[#FAF4ED] font-semibold"
-                      : "text-[#EEDFD5]/75 hover:text-[#FAF4ED] font-medium"
+                      ? isOverDarkHero
+                        ? "text-white font-semibold"
+                        : "text-[#231820] font-semibold"
+                      : isOverDarkHero
+                        ? "text-white/75 hover:text-white font-medium"
+                        : "text-[#231820]/70 hover:text-[#231820] font-medium"
                   }`}
                 >
                   <span>{item.label}</span>
                   {isActive && (
                     <motion.span
                       layoutId="headerActiveUnderline"
-                      className="absolute bottom-2.5 left-0 right-0 h-[1.5px] bg-[#FAF4ED]"
+                      className={`absolute bottom-2.5 left-0 right-0 h-[1.5px] ${
+                        isOverDarkHero ? "bg-white" : "bg-[#231820]"
+                      }`}
                       transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
                     />
                   )}
@@ -332,7 +370,11 @@ export const CustomerHeader: React.FC = () => {
                 }
               }}
               placeholder="Search designers, silhouettes, etc."
-              className="w-full h-8 bg-[#220710]/75 hover:bg-[#220710]/90 focus:bg-[#1E060E] pl-3 pr-16 text-[11px] text-[#FAF4ED] placeholder:text-[#E8D2B7]/55 focus:outline-none transition-colors rounded-[2px] border border-[#E8D2B7]/25 focus:border-[#E8D2B7]/60 font-sans"
+              className={`w-full h-8 pl-3 pr-16 text-[11px] focus:outline-none transition-colors rounded-[2px] border font-sans ${
+                isOverDarkHero
+                  ? "bg-white/10 hover:bg-white/15 focus:bg-white/20 text-white placeholder:text-white/65 border-white/25 focus:border-white/60"
+                  : "bg-black/[0.04] hover:bg-black/[0.06] focus:bg-white/90 text-[#231820] placeholder:text-[#231820]/50 border-[#231820]/15 focus:border-[#231820]/45"
+              }`}
             />
 
             <div className="absolute right-1.5 flex items-center gap-1">
@@ -342,7 +384,9 @@ export const CustomerHeader: React.FC = () => {
                   onClick={() => {
                     setCustomerSearchQuery("");
                   }}
-                  className="p-1 text-[#E8D2B7]/50 hover:text-[#FAF4ED] transition-colors cursor-pointer"
+                  className={`p-1 transition-colors cursor-pointer ${
+                    isOverDarkHero ? "text-white/60 hover:text-white" : "text-[#231820]/50 hover:text-[#231820]"
+                  }`}
                   title="Clear search"
                 >
                   <X className="w-3 h-3" />
@@ -351,7 +395,11 @@ export const CustomerHeader: React.FC = () => {
               <button
                 type="button"
                 onClick={() => handleTriggerSynthesis()}
-                className="p-1 text-[#E8D2B7]/80 hover:text-[#FAF4ED] hover:bg-[#FAF4ED]/10 rounded transition-colors cursor-pointer"
+                className={`p-1 rounded transition-colors cursor-pointer ${
+                  isOverDarkHero
+                    ? "text-white/85 hover:text-white hover:bg-white/10"
+                    : "text-[#231820]/75 hover:text-[#231820] hover:bg-black/5"
+                }`}
                 title="Synthesize query in UVIBE"
                 aria-label="Synthesize query"
               >
@@ -524,7 +572,9 @@ export const CustomerHeader: React.FC = () => {
           <button
             aria-label="Notifications"
             onClick={() => setCustomerNotificationsOpen(true)}
-            className="p-1 text-[#FAF4ED]/85 hover:text-[#E8D2B7] transition-colors relative flex items-center justify-center cursor-pointer"
+            className={`p-1 transition-colors relative flex items-center justify-center cursor-pointer ${
+              isOverDarkHero ? "text-white/90 hover:text-white" : "text-[#231820]/85 hover:text-[#231820]"
+            }`}
             type="button"
             title="Salon Notifications"
           >
@@ -534,13 +584,15 @@ export const CustomerHeader: React.FC = () => {
           <button
             aria-label="Shopping Cart"
             onClick={() => setCartOpen(true)}
-            className="p-1 text-[#FAF4ED]/85 hover:text-[#E8D2B7] transition-colors relative flex items-center justify-center cursor-pointer"
+            className={`p-1 transition-colors relative flex items-center justify-center cursor-pointer ${
+              isOverDarkHero ? "text-white/90 hover:text-white" : "text-[#231820]/85 hover:text-[#231820]"
+            }`}
             type="button"
             title="Shopping Cart"
           >
             <LuxuryCartIcon className="w-[17px] h-[17px]" strokeWidth={1.65} />
             {cartCount > 0 && (
-              <span className="absolute -top-1 -right-1.5 min-w-[14px] h-[14px] px-0.5 rounded-full bg-[#C8A463] text-[#38151D] text-[8px] flex items-center justify-center font-bold font-sans">
+              <span className="absolute -top-1 -right-1.5 min-w-[14px] h-[14px] px-0.5 rounded-full bg-[#C8A463] text-[#231820] text-[8px] flex items-center justify-center font-bold font-sans">
                 {cartCount}
               </span>
             )}
@@ -552,7 +604,9 @@ export const CustomerHeader: React.FC = () => {
               aria-label="User Profile"
               aria-expanded={userMenuOpen}
               onClick={() => setUserMenuOpen((prev) => !prev)}
-              className="p-1 text-[#FAF4ED]/85 hover:text-[#E8D2B7] transition-colors flex items-center justify-center cursor-pointer"
+              className={`p-1 transition-colors flex items-center justify-center cursor-pointer ${
+                isOverDarkHero ? "text-white/90 hover:text-white" : "text-[#231820]/85 hover:text-[#231820]"
+              }`}
               type="button"
               title="Customer Profile & Session"
             >
@@ -737,14 +791,23 @@ export const CustomerHeader: React.FC = () => {
           <button
             type="button"
             onClick={requestStudioAccess}
-            className="px-3.5 py-1.5 bg-transparent hover:bg-[#FAF4ED] text-[#FAF4ED] hover:text-[#44141C] border border-[#E8D2B7]/50 rounded-[2px] text-[10px] font-sans font-medium uppercase tracking-[0.2em] transition-colors duration-300 cursor-pointer flex items-center gap-1.5"
+            className={`px-3.5 py-1.5 bg-transparent rounded-[2px] text-[10px] font-sans font-medium uppercase tracking-[0.2em] transition-colors duration-300 cursor-pointer flex items-center gap-1.5 border ${
+              isOverDarkHero
+                ? "text-white border-white/45 hover:bg-white hover:text-[#231820]"
+                : "text-[#231820] border-[#231820]/30 hover:bg-[#231820] hover:text-white"
+            }`}
             title="Protected Couturier Studio (Passkey Required)"
           >
             <span>STUDIO</span>
           </button>
         </div>
       </div>
-      <nav aria-label="Mobile storefront navigation" className="lg:hidden border-t border-[#E8D2B7]/15">
+      <nav
+        aria-label="Mobile storefront navigation"
+        className={`lg:hidden border-t ${
+          isOverDarkHero ? "border-white/15" : "border-[#231820]/10"
+        }`}
+      >
         <div className="flex items-center justify-around gap-2 px-3">
           {navItems.map((item) => (
             <button
@@ -752,7 +815,11 @@ export const CustomerHeader: React.FC = () => {
               type="button"
               onClick={item.onClick}
               aria-current={(item.id === "home" ? customerSection === "discover" : customerSection === item.id) ? "page" : undefined}
-              className="min-h-11 px-2 text-[9px] uppercase tracking-wider text-[#EEDFD5]/80 aria-[current=page]:text-[#F2D8A7] aria-[current=page]:border-b aria-[current=page]:border-[#C5A059]"
+              className={`min-h-11 px-2 text-[9px] uppercase tracking-wider border-b border-transparent ${
+                isOverDarkHero
+                  ? "text-white/80 aria-[current=page]:text-white aria-[current=page]:border-white"
+                  : "text-[#231820]/75 aria-[current=page]:text-[#231820] aria-[current=page]:border-[#231820]"
+              }`}
             >
               {item.label}
             </button>
@@ -767,7 +834,11 @@ export const CustomerHeader: React.FC = () => {
               animate={{ height: "auto", opacity: 1, x: 0 }}
               exit={{ height: 0, opacity: 0, x: -24 }}
               transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-              className="overflow-hidden border-t border-[#E8D2B7]/10 bg-[#250812]/60"
+              className={`overflow-hidden border-t ${
+                isOverDarkHero
+                  ? "border-white/10 bg-white/10"
+                  : "border-[#231820]/10 bg-black/[0.03]"
+              }`}
             >
               <div className="flex items-center justify-center gap-4 py-2 px-4 text-[9px] tracking-[0.2em] uppercase">
                 {(["men", "women", "kids"] as const).map((g, idx) => (
@@ -777,13 +848,21 @@ export const CustomerHeader: React.FC = () => {
                       onClick={() => handleGenderTrainClick(g)}
                       className={`transition-colors cursor-pointer ${
                         activeGender === g || openGenderDrawer === g
-                          ? "text-[#FAF4ED] font-semibold"
-                          : "text-[#EEDFD5]/75 hover:text-[#FAF4ED]"
+                          ? isOverDarkHero
+                            ? "text-white font-semibold"
+                            : "text-[#231820] font-semibold"
+                          : isOverDarkHero
+                            ? "text-white/75 hover:text-white"
+                            : "text-[#231820]/70 hover:text-[#231820]"
                       }`}
                     >
                       {g.toUpperCase()}
                     </button>
-                    {idx < 2 && <span className="text-[#E8D2B7]/30">|</span>}
+                    {idx < 2 && (
+                      <span className={isOverDarkHero ? "text-white/30" : "text-[#231820]/25"}>
+                        |
+                      </span>
+                    )}
                   </React.Fragment>
                 ))}
               </div>
