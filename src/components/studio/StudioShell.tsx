@@ -247,8 +247,10 @@ export function StudioShell() {
         portalMode === "customer" && (customerSection === "discover" || customerSection === "catalog" || customerSection === "top-deals") && selectedProductId === null
           ? "w-full p-0 m-0 max-w-none"
           : portalMode === "customer" && (customerSection === "uvibe" || selectedProductId !== null)
-            ? "max-w-[1520px] px-4 sm:px-6 lg:px-8 py-6 sm:py-8"
-            : "max-w-7xl px-4 sm:px-6 lg:px-8 py-8 md:py-10"
+            ? "max-w-[1520px] px-4 sm:px-6 lg:px-8 pt-24 pb-8"
+            : portalMode === "customer"
+              ? "max-w-7xl px-4 sm:px-6 lg:px-8 pt-24 pb-10"
+              : "max-w-7xl px-4 sm:px-6 lg:px-8 py-8 md:py-10"
       }`}>
         <AnimatePresence mode="wait">
           <motion.div

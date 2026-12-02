@@ -422,7 +422,7 @@ function matchCategory(selectedCat: string, product: CatalogProduct): boolean {
   return (
     <div className="w-full">
       {/* Top Header & Breadcrumb Strip: Kept in Original Warm Off-White (#FAF7F2) */}
-      <div className="w-full bg-[#FAF7F2] pt-6 sm:pt-8 pb-5 border-b border-[#E8D2B7]">
+      <div className="w-full bg-[#FAF7F2] pt-20 sm:pt-24 pb-5 border-b border-[#E8D2B7]">
         <div className="max-w-[1520px] mx-auto px-4 sm:px-6 lg:px-8">
           {/* Header & Breadcrumb Strip (Photo 2) */}
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">

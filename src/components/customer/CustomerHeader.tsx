@@ -70,6 +70,16 @@ export const CustomerHeader: React.FC = () => {
 
   const [searchDropdownOpen, setSearchDropdownOpen] = useState(false);
   const searchContainerRef = useRef<HTMLDivElement>(null);
+  const [isScrolled, setIsScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => {
+      setIsScrolled(window.scrollY > 36);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -170,12 +180,14 @@ export const CustomerHeader: React.FC = () => {
 
   return (
     <header
-      className="sticky top-0 left-0 right-0 w-full z-50 border-b"
+      className="fixed top-0 left-0 right-0 w-full z-50 border-b backdrop-blur-[7px] transition-all duration-300"
       style={{
-        background:
-          "linear-gradient(105deg, #240711 0%, #310C19 32%, #3D1020 58%, #310C19 82%, #240711 100%)",
-        backgroundColor: "#310C19",
-        borderColor: "rgba(232, 210, 183, 0.18)"
+        background: isScrolled
+          ? "linear-gradient(105deg, rgba(36, 7, 17, 0.62) 0%, rgba(49, 12, 25, 0.68) 50%, rgba(36, 7, 17, 0.62) 100%)"
+          : "linear-gradient(105deg, rgba(36, 7, 17, 0.34) 0%, rgba(49, 12, 25, 0.40) 50%, rgba(36, 7, 17, 0.34) 100%)",
+        WebkitBackdropFilter: "blur(7px) saturate(125%)",
+        backdropFilter: "blur(7px) saturate(125%)",
+        borderColor: "rgba(232, 210, 183, 0.2)"
       }}
     >
       <div className="h-[58px] max-w-[1240px] mx-auto px-5 sm:px-8 flex items-center justify-between gap-4">
