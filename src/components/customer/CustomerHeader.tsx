@@ -346,8 +346,8 @@ export const CustomerHeader: React.FC = () => {
           </div>
         </nav>
 
-        {/* Text Synthesis Rectangular Search Bar */}
-        <div ref={searchContainerRef} className="relative hidden sm:block flex-1 max-w-[200px] xl:max-w-[300px] ml-auto mr-2">
+        {/* Editorial Pill Search Bar matching reference */}
+        <div ref={searchContainerRef} className="relative hidden sm:block flex-1 max-w-[210px] xl:max-w-[300px] ml-auto mr-2">
           <div className="relative flex items-center">
             <input
               type="text"
@@ -366,41 +366,31 @@ export const CustomerHeader: React.FC = () => {
                   setSearchDropdownOpen(false);
                 }
               }}
-              placeholder="Search designers, silhouettes, etc."
-              className={`w-full h-8 pl-3 pr-16 text-[11px] focus:outline-none transition-colors rounded-[2px] border font-sans ${
-                isOverDarkHero
-                  ? "bg-white/10 hover:bg-white/15 focus:bg-white/20 text-white placeholder:text-white/65 border-white/25 focus:border-white/60"
-                  : "bg-black/[0.04] hover:bg-black/[0.06] focus:bg-white/90 text-[#231820] placeholder:text-[#231820]/50 border-[#231820]/15 focus:border-[#231820]/45"
-              }`}
+              placeholder="What are you looking for?"
+              className="w-full h-9 pl-4 sm:pl-5 pr-12 rounded-full bg-[#F7F4F0]/95 hover:bg-[#FAF8F5] focus:bg-white text-[12px] text-[#231820] placeholder:text-[#6E6762] border border-[#E5DDD3] focus:border-[#C5A059]/60 shadow-[0_2px_12px_rgba(0,0,0,0.08),inset_0_1px_1px_rgba(255,255,255,0.85)] focus:outline-none transition-all font-sans"
             />
 
-            <div className="absolute right-1.5 flex items-center gap-1">
+            <div className="absolute right-3 flex items-center gap-1">
               {customerSearchQuery && (
                 <button
                   type="button"
                   onClick={() => {
                     setCustomerSearchQuery("");
                   }}
-                  className={`p-1 transition-colors cursor-pointer ${
-                    isOverDarkHero ? "text-white/60 hover:text-white" : "text-[#231820]/50 hover:text-[#231820]"
-                  }`}
+                  className="p-1 text-[#7A716A] hover:text-[#231820] transition-colors cursor-pointer"
                   title="Clear search"
                 >
-                  <X className="w-3 h-3" />
+                  <X className="w-3.5 h-3.5" />
                 </button>
               )}
               <button
                 type="button"
                 onClick={() => handleTriggerSynthesis()}
-                className={`p-1 rounded transition-colors cursor-pointer ${
-                  isOverDarkHero
-                    ? "text-white/85 hover:text-white hover:bg-white/10"
-                    : "text-[#231820]/75 hover:text-[#231820] hover:bg-black/5"
-                }`}
+                className="p-1 text-[#5A534E] hover:text-[#231820] rounded-full transition-colors cursor-pointer"
                 title="Synthesize query in UVIBE"
                 aria-label="Synthesize query"
               >
-                <Search className="w-3.5 h-3.5" />
+                <Search className="w-4 h-4" strokeWidth={1.75} />
               </button>
             </div>
           </div>
