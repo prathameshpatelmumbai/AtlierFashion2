@@ -56,7 +56,7 @@ export const CINEMATIC_HERO_SLIDES: CinematicHeroSlide[] = [
     ctaText: "COMMISSION BESPOKE",
     ctaAction: "custom-orders",
     image: "/images/hero/slide-3-bespoke-atelier.jpg",
-    alt: "STYTELL Bespoke Commissions - Draped Silk Atelier Gown",
+    alt: "STYTELL Bespoke Commissions - Brass Couture Rack & Sunlit Studio",
   },
   {
     id: "slide-4",
@@ -68,7 +68,7 @@ export const CINEMATIC_HERO_SLIDES: CinematicHeroSlide[] = [
     ctaText: "EXPERIENCE UVIBE",
     ctaAction: "uvibe",
     image: "/images/hero/slide-4-neural-synthesis.jpg",
-    alt: "STYTELL UVIBE - Neural AI Fashion Synthesis Studio",
+    alt: "STYTELL UVIBE - Crimson Silk Drape & Holographic AI Pattern Studio",
   },
 ];
 
@@ -195,10 +195,23 @@ export default function CinematicHeroSlider({
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
       className={`relative w-full overflow-hidden ${
-        currentIndex === 0 ? "bg-[#BBAE9E]" : currentIndex === 1 ? "bg-[#3A1E22]" : "bg-[#20140D]"
+        currentIndex === 0
+          ? "bg-[#BBAE9E]"
+          : currentIndex === 1
+          ? "bg-[#3A1E22]"
+          : currentIndex === 3
+          ? "bg-[#14070B]"
+          : "bg-[#1F1610]"
       } select-none min-h-[590px] sm:min-h-[640px] md:min-h-[680px] lg:min-h-[750px] xl:min-h-[810px] flex items-center`}
       style={{
-        backgroundColor: currentIndex === 0 ? "#BBAE9E" : currentIndex === 1 ? "#3A1E22" : "#20140D",
+        backgroundColor:
+          currentIndex === 0
+            ? "#BBAE9E"
+            : currentIndex === 1
+            ? "#3A1E22"
+            : currentIndex === 3
+            ? "#14070B"
+            : "#1F1610",
       }}
     >
       <style>{`
@@ -269,17 +282,19 @@ export default function CinematicHeroSlider({
               <img
                 src={asset(slide.image)}
                 alt={slide.alt}
-                loading={idx === 0 || idx === 1 ? "eager" : "lazy"}
+                loading={idx <= 1 ? "eager" : "lazy"}
                 className={`w-full h-full object-cover transform scale-100 will-change-transform ${
                   idx === 0
                     ? "object-[79%_bottom] lg:object-right-bottom"
                     : idx === 1
                     ? "object-[72%_center] md:object-center"
-                    : "object-right md:object-center"
+                    : idx === 2
+                    ? "object-[76%_center] md:object-center"
+                    : "object-[74%_center] md:object-center"
                 }`}
               />
 
-              {/* Seamless Studio Gradient Overlay: sunlit limestone Slide 1, rose-mauve atelier Slide 2, rich espresso Slides 3-4 */}
+              {/* Seamless Studio Gradient Overlay tailored per slide palette */}
               <div
                 className="absolute inset-0 pointer-events-none"
                 style={{
@@ -288,7 +303,9 @@ export default function CinematicHeroSlider({
                       ? "linear-gradient(to top, rgba(43, 27, 20, 0.14) 0%, transparent 16%)"
                       : idx === 1
                       ? "linear-gradient(to right, rgba(38, 15, 19, 0.68) 0%, rgba(38, 15, 19, 0.38) 38%, rgba(38, 15, 19, 0.10) 58%, transparent 74%), linear-gradient(to top, rgba(38, 15, 19, 0.66) 0%, rgba(38, 15, 19, 0.25) 14%, transparent 28%), linear-gradient(to bottom, rgba(38, 15, 19, 0.44) 0%, transparent 16%)"
-                      : "linear-gradient(to right, #20140D 0%, rgba(32, 20, 13, 0.96) 24%, rgba(32, 20, 13, 0.72) 42%, rgba(32, 20, 13, 0.22) 68%, transparent 88%), linear-gradient(to top, #20140D 0%, rgba(32, 20, 13, 0.55) 12%, transparent 28%), linear-gradient(to bottom, rgba(32, 20, 13, 0.6) 0%, transparent 16%)",
+                      : idx === 2
+                      ? "linear-gradient(to right, rgba(22, 14, 10, 0.56) 0%, rgba(22, 14, 10, 0.28) 36%, rgba(22, 14, 10, 0.06) 58%, transparent 74%), linear-gradient(to top, rgba(22, 14, 10, 0.58) 0%, transparent 24%), linear-gradient(to bottom, rgba(22, 14, 10, 0.38) 0%, transparent 15%)"
+                      : "linear-gradient(to right, rgba(16, 6, 9, 0.50) 0%, rgba(16, 6, 9, 0.24) 36%, rgba(16, 6, 9, 0.05) 56%, transparent 72%), linear-gradient(to top, rgba(16, 6, 9, 0.52) 0%, transparent 24%), linear-gradient(to bottom, rgba(16, 6, 9, 0.36) 0%, transparent 15%)",
                 }}
               />
             </div>
