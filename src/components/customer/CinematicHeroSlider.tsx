@@ -44,7 +44,7 @@ export const CINEMATIC_HERO_SLIDES: CinematicHeroSlide[] = [
     ctaText: "EXPLORE COLLECTIONS",
     ctaAction: "catalog",
     image: "/images/hero/slide-2-exclusive-curation.jpg",
-    alt: "STYTELL Exclusive Curation - Designer Wardrobe Collection",
+    alt: "STYTELL Exclusive Curation - Rose Couture Atelier Table & Beadwork",
   },
   {
     id: "slide-3",
@@ -82,7 +82,12 @@ export default function CinematicHeroSlider({
   onOpenLookbook,
 }: CinematicHeroSliderProps) {
   const { setCustomerSection, setHeroSlideIndex } = useStudio();
-  const [currentIndex, setCurrentIndex] = useState(0);
+  const [slideState, setSlideState] = useState<{
+    currentIndex: number;
+    prevIndex: number | null;
+    transitionTick: number;
+  }>({ currentIndex: 0, prevIndex: null, transitionTick: 0 });
+  const { currentIndex, prevIndex, transitionTick } = slideState;
   const touchStartXRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -90,29 +95,46 @@ export default function CinematicHeroSlider({
     return () => setHeroSlideIndex(0);
   }, [currentIndex, setHeroSlideIndex]);
 
+  const advanceToIndex = useCallback((nextIdx: number) => {
+    setSlideState((prev) => {
+      if (prev.currentIndex === nextIdx) return prev;
+      return {
+        currentIndex: nextIdx,
+        prevIndex: prev.currentIndex,
+        transitionTick: prev.transitionTick + 1,
+      };
+    });
+  }, []);
+
   // Navigate to next / previous
   const goToNext = useCallback(() => {
-    setCurrentIndex((prev) => (prev + 1) % CINEMATIC_HERO_SLIDES.length);
+    setSlideState((prev) => ({
+      currentIndex: (prev.currentIndex + 1) % CINEMATIC_HERO_SLIDES.length,
+      prevIndex: prev.currentIndex,
+      transitionTick: prev.transitionTick + 1,
+    }));
   }, []);
 
   const goToPrev = useCallback(() => {
-    setCurrentIndex(
-      (prev) => (prev - 1 + CINEMATIC_HERO_SLIDES.length) % CINEMATIC_HERO_SLIDES.length
-    );
+    setSlideState((prev) => ({
+      currentIndex: (prev.currentIndex - 1 + CINEMATIC_HERO_SLIDES.length) % CINEMATIC_HERO_SLIDES.length,
+      prevIndex: prev.currentIndex,
+      transitionTick: prev.transitionTick + 1,
+    }));
   }, []);
 
   const selectIndex = (index: number) => {
-    setCurrentIndex(index);
+    advanceToIndex(index);
   };
 
   // Rock-solid 7-second slide timer - always auto-transitions every 7000ms
   useEffect(() => {
     const timer = setTimeout(() => {
-      setCurrentIndex((prev) => (prev + 1) % CINEMATIC_HERO_SLIDES.length);
+      goToNext();
     }, SLIDE_DURATION);
 
     return () => clearTimeout(timer);
-  }, [currentIndex]);
+  }, [currentIndex, goToNext]);
 
   // Handle keyboard arrow navigation
   useEffect(() => {
@@ -164,16 +186,19 @@ export default function CinematicHeroSlider({
     }
   };
 
+  const tickSuffix = transitionTick % 2 === 0 ? "A" : "B";
+  const hasTransitioned = transitionTick > 0;
+
   return (
     <section
       aria-label="STYTELL Cinematic Haute Couture Hero Showcase"
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
       className={`relative w-full overflow-hidden ${
-        currentIndex === 0 ? "bg-[#BBAE9E]" : "bg-[#20140D]"
+        currentIndex === 0 ? "bg-[#BBAE9E]" : currentIndex === 1 ? "bg-[#3A1E22]" : "bg-[#20140D]"
       } select-none min-h-[590px] sm:min-h-[640px] md:min-h-[680px] lg:min-h-[750px] xl:min-h-[810px] flex items-center`}
       style={{
-        backgroundColor: "#20140D",
+        backgroundColor: currentIndex === 0 ? "#BBAE9E" : currentIndex === 1 ? "#3A1E22" : "#20140D",
       }}
     >
       <style>{`
@@ -181,39 +206,88 @@ export default function CinematicHeroSlider({
           0% { width: 0%; }
           100% { width: 100%; }
         }
+        @keyframes heroTrainEnterA {
+          0% { transform: translate3d(-100%, 0, 0) scale(1.04); opacity: 0.92; }
+          72% { transform: translate3d(0.6%, 0, 0) scale(1); opacity: 1; }
+          100% { transform: translate3d(0%, 0, 0) scale(1); opacity: 1; }
+        }
+        @keyframes heroTrainEnterB {
+          0% { transform: translate3d(-100%, 0, 0) scale(1.04); opacity: 0.92; }
+          72% { transform: translate3d(0.6%, 0, 0) scale(1); opacity: 1; }
+          100% { transform: translate3d(0%, 0, 0) scale(1); opacity: 1; }
+        }
+        @keyframes heroTrainExitA {
+          0% { transform: translate3d(0%, 0, 0) scale(1); opacity: 1; }
+          100% { transform: translate3d(100%, 0, 0) scale(0.98); opacity: 0.72; }
+        }
+        @keyframes heroTrainExitB {
+          0% { transform: translate3d(0%, 0, 0) scale(1); opacity: 1; }
+          100% { transform: translate3d(100%, 0, 0) scale(0.98); opacity: 0.72; }
+        }
+        @keyframes heroCarPopA {
+          0% { opacity: 0; transform: translate3d(-44px, 24px, 0) scale(0.92); }
+          68% { opacity: 1; transform: translate3d(4px, -3px, 0) scale(1.015); }
+          100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+        }
+        @keyframes heroCarPopB {
+          0% { opacity: 0; transform: translate3d(-44px, 24px, 0) scale(0.92); }
+          68% { opacity: 1; transform: translate3d(4px, -3px, 0) scale(1.015); }
+          100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+        }
+        @keyframes heroCarExitA {
+          0% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+          100% { opacity: 0; transform: translate3d(72px, 0, 0) scale(0.97); }
+        }
+        @keyframes heroCarExitB {
+          0% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+          100% { opacity: 0; transform: translate3d(72px, 0, 0) scale(0.97); }
+        }
       `}</style>
-      {/* 1. CINEMATIC BACKGROUND SLIDES (4 Studio Photos with Fast 0.35s Fade-In Transition) */}
+      {/* 1. CINEMATIC BACKGROUND SLIDES (Left-to-Right Train Transition Across All 4 Slides) */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden z-0">
         {CINEMATIC_HERO_SLIDES.map((slide, idx) => {
           const isActive = idx === currentIndex;
+          const isExiting = hasTransitioned && idx === prevIndex;
+          const bgAnim = isActive && hasTransitioned
+            ? `heroTrainEnter${tickSuffix} 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards`
+            : isExiting
+            ? `heroTrainExit${tickSuffix} 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards`
+            : undefined;
+
           return (
             <div
               key={slide.id}
               aria-hidden={!isActive}
-              className="absolute inset-0 w-full h-full will-change-[opacity]"
+              className="absolute inset-0 w-full h-full will-change-[transform,opacity]"
               style={{
-                opacity: isActive ? 1 : 0,
-                // Fast fade in transition as explicitly requested
-                transition: "opacity 0.35s cubic-bezier(0.2, 0, 0.2, 1)",
-                zIndex: isActive ? 10 : 0,
+                opacity: isActive || isExiting ? 1 : 0,
+                transform: isActive ? "translate3d(0%, 0, 0)" : "translate3d(-100%, 0, 0)",
+                animation: bgAnim,
+                zIndex: isActive ? 10 : isExiting ? 5 : 0,
               }}
             >
               <img
                 src={asset(slide.image)}
                 alt={slide.alt}
-                loading={idx === 0 ? "eager" : "lazy"}
+                loading={idx === 0 || idx === 1 ? "eager" : "lazy"}
                 className={`w-full h-full object-cover transform scale-100 will-change-transform ${
-                  idx === 0 ? "object-[79%_bottom] lg:object-right-bottom" : "object-right md:object-center"
+                  idx === 0
+                    ? "object-[79%_bottom] lg:object-right-bottom"
+                    : idx === 1
+                    ? "object-[72%_center] md:object-center"
+                    : "object-right md:object-center"
                 }`}
               />
 
-              {/* Seamless Studio Gradient Overlay: subtle floor grounding on sunlit limestone Slide 1, rich espresso gradient on Slides 2-4 */}
+              {/* Seamless Studio Gradient Overlay: sunlit limestone Slide 1, rose-mauve atelier Slide 2, rich espresso Slides 3-4 */}
               <div
                 className="absolute inset-0 pointer-events-none"
                 style={{
                   background:
                     idx === 0
                       ? "linear-gradient(to top, rgba(43, 27, 20, 0.14) 0%, transparent 16%)"
+                      : idx === 1
+                      ? "linear-gradient(to right, rgba(38, 15, 19, 0.68) 0%, rgba(38, 15, 19, 0.38) 38%, rgba(38, 15, 19, 0.10) 58%, transparent 74%), linear-gradient(to top, rgba(38, 15, 19, 0.66) 0%, rgba(38, 15, 19, 0.25) 14%, transparent 28%), linear-gradient(to bottom, rgba(38, 15, 19, 0.44) 0%, transparent 16%)"
                       : "linear-gradient(to right, #20140D 0%, rgba(32, 20, 13, 0.96) 24%, rgba(32, 20, 13, 0.72) 42%, rgba(32, 20, 13, 0.22) 68%, transparent 88%), linear-gradient(to top, #20140D 0%, rgba(32, 20, 13, 0.55) 12%, transparent 28%), linear-gradient(to bottom, rgba(32, 20, 13, 0.6) 0%, transparent 16%)",
                 }}
               />
@@ -222,13 +296,19 @@ export default function CinematicHeroSlider({
         })}
       </div>
 
-      {/* 1B. SLIDE 1 BEHIND-MODEL MONUMENTAL WORDMARK LAYER (z-[12] sits behind model cutout z-[16]) */}
+      {/* 1B. SLIDE 1 BEHIND-MODEL MONUMENTAL WORDMARK LAYER (z-[12] synced with Slide 1 train rail) */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 pointer-events-none z-[12] flex items-center"
+        className="absolute inset-0 pointer-events-none z-[12] flex items-center will-change-[transform,opacity]"
         style={{
-          opacity: currentIndex === 0 ? 1 : 0,
-          transition: "opacity 0.35s cubic-bezier(0.2, 0, 0.2, 1)",
+          opacity: currentIndex === 0 || (hasTransitioned && prevIndex === 0) ? 1 : 0,
+          transform: currentIndex === 0 ? "translate3d(0%, 0, 0)" : "translate3d(-100%, 0, 0)",
+          animation:
+            currentIndex === 0 && hasTransitioned
+              ? `heroTrainEnter${tickSuffix} 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards`
+              : hasTransitioned && prevIndex === 0
+              ? `heroTrainExit${tickSuffix} 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards`
+              : undefined,
         }}
       >
         <div className="max-w-[1360px] w-full mx-auto px-6 sm:px-10 lg:px-14 pt-36 sm:pt-28 md:pt-16 pb-20 sm:pb-24 flex flex-col justify-between min-h-[560px] sm:min-h-[600px] lg:min-h-[680px]">
@@ -259,13 +339,19 @@ export default function CinematicHeroSlider({
         </div>
       </div>
 
-      {/* 1C. SLIDE 1 FOREGROUND MODEL CUTOUT LAYER (z-[16] renders seated model + stone block in front of STYTELL) */}
+      {/* 1C. SLIDE 1 FOREGROUND MODEL CUTOUT LAYER (z-[16] synced with Slide 1 train rail) */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 pointer-events-none overflow-hidden z-[16]"
+        className="absolute inset-0 pointer-events-none overflow-hidden z-[16] will-change-[transform,opacity]"
         style={{
-          opacity: currentIndex === 0 ? 1 : 0,
-          transition: "opacity 0.35s cubic-bezier(0.2, 0, 0.2, 1)",
+          opacity: currentIndex === 0 || (hasTransitioned && prevIndex === 0) ? 1 : 0,
+          transform: currentIndex === 0 ? "translate3d(0%, 0, 0)" : "translate3d(-100%, 0, 0)",
+          animation:
+            currentIndex === 0 && hasTransitioned
+              ? `heroTrainEnter${tickSuffix} 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards`
+              : hasTransitioned && prevIndex === 0
+              ? `heroTrainExit${tickSuffix} 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards`
+              : undefined,
         }}
       >
         <img
@@ -292,27 +378,37 @@ export default function CinematicHeroSlider({
         <div className="w-full relative">
           {CINEMATIC_HERO_SLIDES.map((slide, idx) => {
             const isActive = idx === currentIndex;
+            const isExiting = hasTransitioned && idx === prevIndex;
+            const popStyle = (delayMs: number): React.CSSProperties =>
+              isActive
+                ? { animation: `heroCarPop${tickSuffix} 0.62s cubic-bezier(0.22, 1, 0.36, 1) ${delayMs}ms both` }
+                : {};
+
             return (
               <div
                 key={slide.id}
-                className="transition-all will-change-[opacity,transform]"
+                className="will-change-[opacity,transform]"
                 style={{
-                  opacity: isActive ? 1 : 0,
-                  transform: isActive ? "translateY(0px)" : "translateY(8px)",
-                  transition: "opacity 0.35s cubic-bezier(0.2, 0, 0.2, 1), transform 0.35s cubic-bezier(0.2, 0, 0.2, 1)",
+                  opacity: isActive || isExiting ? 1 : 0,
+                  animation: isExiting
+                    ? `heroCarExit${tickSuffix} 0.4s cubic-bezier(0.4, 0, 1, 1) forwards`
+                    : undefined,
                   position: isActive ? "relative" : "absolute",
                   top: 0,
                   left: 0,
                   width: "100%",
                   pointerEvents: isActive ? "auto" : "none",
-                  zIndex: isActive ? 20 : 0,
+                  zIndex: isActive ? 20 : isExiting ? 15 : 0,
                 }}
               >
                 {idx === 0 ? (
-                  /* SLIDE 1 FOREGROUND LAYOUT — EXACT SPACING & LAYER ALIGNMENT MATCHING REFERENCE */
+                  /* SLIDE 1 FOREGROUND LAYOUT — STAGGERED TRAIN CAR POP-UP */
                   <div className="w-full pt-2 sm:pt-6 md:pt-8">
-                    {/* Horizontal Espresso Rule + Calligraphy Tagline (high-contrast over sunlit limestone) */}
-                    <div className="flex items-center gap-4 sm:gap-5 mb-2.5 sm:mb-3.5 relative z-10">
+                    {/* Horizontal Espresso Rule + Calligraphy Tagline (Car 1) */}
+                    <div
+                      className="flex items-center gap-4 sm:gap-5 mb-2.5 sm:mb-3.5 relative z-10"
+                      style={popStyle(120)}
+                    >
                       <span className="w-14 sm:w-24 md:w-28 h-[1.5px] bg-[#2B1B14]/75 shrink-0" />
                       <h1 className="m-0">
                         <span className="sr-only">STYTELL — </span>
@@ -339,8 +435,8 @@ export default function CinematicHeroSlider({
                       STYTELL
                     </div>
 
-                    {/* Pill Outline CTA Button with generous breathing space below STYTELL */}
-                    <div>
+                    {/* Pill Outline CTA Button (Car 2) */}
+                    <div style={popStyle(260)}>
                       <button
                         onClick={() => handleCta(slide.ctaAction)}
                         className="group min-h-[44px] px-7 sm:px-8 py-3 sm:py-3.5 rounded-full border border-[#2B1B14]/70 hover:border-[#2B1B14] bg-[#FBF4EC]/35 hover:bg-[#2B1B14] backdrop-blur-xs text-[#2B1B14] hover:text-[#FBF4EC] text-[11px] sm:text-xs font-medium tracking-[0.16em] uppercase transition-all duration-300 inline-flex items-center gap-3.5 cursor-pointer shadow-xs"
@@ -351,10 +447,10 @@ export default function CinematicHeroSlider({
                     </div>
                   </div>
                 ) : (
-                  /* SLIDES 2, 3, 4 — UNCHANGED */
+                  /* SLIDES 2, 3, 4 — STAGGERED TRAIN POP-UP TYPOGRAPHY CARS */
                   <div className="max-w-[620px] w-full">
-                    {/* EYEBROW / BADGE MATCHING IMAGE 6 (— TIMELESS FASHION —) */}
-                    <div className="inline-flex items-center gap-2.5 mb-5 sm:mb-6">
+                    {/* EYEBROW / BADGE (Car 1) */}
+                    <div className="inline-flex items-center gap-2.5 mb-5 sm:mb-6" style={popStyle(140)}>
                       <span className="w-6 h-px bg-[#C5A059]/80" />
                       <span className="text-[11px] sm:text-xs font-semibold tracking-[0.22em] uppercase text-[#D4AF37]/90 font-outfit">
                         {slide.badge}
@@ -362,24 +458,32 @@ export default function CinematicHeroSlider({
                       <span className="w-6 h-px bg-[#C5A059]/80" />
                     </div>
 
-                    {/* SIGNATURE TWO-LINE HEADLINE MATCHING IMAGE 6 */}
-                    {/* Line 1: Serif Light • Line 2: Italic Serif Flourish */}
+                    {/* SIGNATURE TWO-LINE HEADLINE (Cars 2 & 3) */}
                     <h1 className="mb-4 sm:mb-5 tracking-tight leading-[1.04]">
-                      <span className="block text-4xl sm:text-5xl md:text-6xl lg:text-[68px] xl:text-[74px] font-serif font-light text-[#FBF4EC] drop-shadow-sm">
+                      <span
+                        className="block text-4xl sm:text-5xl md:text-6xl lg:text-[68px] xl:text-[74px] font-serif font-light text-[#FBF4EC] drop-shadow-sm"
+                        style={popStyle(210)}
+                      >
                         {slide.titleLine1}
                       </span>
-                      <span className="block text-4xl sm:text-5xl md:text-6xl lg:text-[68px] xl:text-[74px] font-serif italic text-[#E8D2B7] font-normal drop-shadow-sm mt-0.5">
+                      <span
+                        className="block text-4xl sm:text-5xl md:text-6xl lg:text-[68px] xl:text-[74px] font-serif italic text-[#E8D2B7] font-normal drop-shadow-sm mt-0.5"
+                        style={popStyle(285)}
+                      >
                         {slide.titleLine2}
                       </span>
                     </h1>
 
-                    {/* EDITORIAL NARRATIVE SUBTITLE */}
-                    <p className="text-sm sm:text-[15px] md:text-base leading-[1.65] text-[#D6C5B8] max-w-[460px] font-light mb-8 sm:mb-9 font-outfit">
+                    {/* EDITORIAL NARRATIVE SUBTITLE (Car 4) */}
+                    <p
+                      className="text-sm sm:text-[15px] md:text-base leading-[1.65] text-[#D6C5B8] max-w-[460px] font-light mb-8 sm:mb-9 font-outfit"
+                      style={popStyle(360)}
+                    >
                       {slide.description}
                     </p>
 
-                    {/* LUXURY PILL CTA BUTTON MATCHING IMAGE 6 */}
-                    <div className="flex items-center gap-4">
+                    {/* LUXURY PILL CTA BUTTON (Car 5) */}
+                    <div className="flex items-center gap-4" style={popStyle(435)}>
                       <button
                         onClick={() => handleCta(slide.ctaAction)}
                         className="group px-7 sm:px-8 py-3.5 sm:py-4 rounded-full border border-[#C5A059]/75 hover:border-[#D4AF37] bg-black/20 hover:bg-[#C5A059]/15 backdrop-blur-xs text-[#FBF4EC] hover:text-white text-xs font-semibold tracking-[0.18em] uppercase transition-all duration-300 flex items-center gap-3 cursor-pointer shadow-sm hover:shadow-[0_0_20px_rgba(212,175,55,0.25)]"
