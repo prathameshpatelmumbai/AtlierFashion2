@@ -186,13 +186,10 @@ export const CustomerHeader: React.FC = () => {
     <header
       className="fixed top-0 left-0 right-0 w-full z-50 border-b transition-all duration-300"
       style={{
-        background: isOverDarkHero
-          ? "linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0%, rgba(232, 234, 238, 0.10) 50%, rgba(255, 255, 255, 0.15) 100%)"
-          : "linear-gradient(135deg, rgba(255, 255, 255, 0.72) 0%, rgba(235, 236, 240, 0.66) 50%, rgba(255, 255, 255, 0.74) 100%)",
-        WebkitBackdropFilter: isOverDarkHero ? "blur(7px) saturate(115%)" : "blur(9px) saturate(120%)",
-        backdropFilter: isOverDarkHero ? "blur(7px) saturate(115%)" : "blur(9px) saturate(120%)",
-        borderColor: isOverDarkHero ? "rgba(255, 255, 255, 0.22)" : "rgba(35, 24, 32, 0.10)",
-        boxShadow: isOverDarkHero ? "none" : "0 4px 20px rgba(0, 0, 0, 0.05)"
+        background: "rgba(255, 255, 255, 0.02)",
+        WebkitBackdropFilter: "blur(8px) saturate(110%)",
+        backdropFilter: "blur(8px) saturate(110%)",
+        borderColor: isOverDarkHero ? "rgba(255, 255, 255, 0.14)" : "rgba(35, 24, 32, 0.08)"
       }}
     >
       <div className="h-[58px] max-w-[1240px] mx-auto px-5 sm:px-8 flex items-center justify-between gap-4">
