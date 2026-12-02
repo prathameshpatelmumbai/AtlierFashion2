@@ -11,6 +11,7 @@ import {
   MapPin,
   X,
   Star,
+  Heart,
   LayoutGrid,
   List
 } from "lucide-react";
@@ -26,6 +27,7 @@ import CinematicHeroSlider from "./CinematicHeroSlider";
 import SignatureCollectionsCluster from "./SignatureCollectionsCluster";
 import DesignerLogosMarquee from "./DesignerLogosMarquee";
 import { AddToBagButton } from "./AddToBagButton";
+import { LuxuryCartIcon } from "@/components/common/LuxuryCartIcon";
 
 const BASE_PATH =
   process.env.NEXT_PUBLIC_BASE_PATH ??
@@ -607,126 +609,107 @@ export const CustomerDiscover: React.FC<CustomerDiscoverProps> = ({
     }
   };
 
+  const handleHomeCartClick = (e: React.MouseEvent, item: SalonShowcaseItem) => {
+    e.stopPropagation();
+    addToCart({
+      id: item.linkedProductId || item.id,
+      title: item.title,
+      price: item.price,
+      image: asset(item.image),
+      size: "Custom",
+      color: "As pictured",
+      quantity: 1,
+    });
+    showToast(`Added "${item.title}" to your shopping cart`);
+  };
+
   const renderProductCard = (
     item: SalonShowcaseItem,
     index: number,
-    options: { showFooterBar?: boolean; showRating?: boolean }
+    _options: { showFooterBar?: boolean; showRating?: boolean }
   ) => {
+    const discount =
+      item.originalPrice && item.originalPrice > item.price
+        ? Math.round((1 - item.price / item.originalPrice) * 100)
+        : 0;
+    const pillLabel = discount > 0 ? `${discount}% OFF` : item.badge;
+    const isSaved = savedIds.includes(item.id);
+
     return (
       <motion.article
         key={item.id}
-        initial={{ opacity: 0, y: 24 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.15 }}
-        transition={{ duration: 0.65, delay: index * 0.08, ease: EASE_LUXURY }}
+        initial={{ opacity: 0, scale: 0.95 }}
+        whileInView={{ opacity: 1, scale: 1 }}
+        viewport={{ once: true, amount: 0.12 }}
+        transition={{ duration: 0.4, delay: (index % 4) * 0.04, ease: EASE_LUXURY }}
         onClick={() => handleInspectProduct(item)}
-        className="group bg-[#FDF9F5] p-2.5 border-[1.5px] border-[#C59347]/65 flex flex-col cursor-pointer transition-all duration-500 hover:-translate-y-1.5 hover:border-[#C59347] hover:shadow-[0_14px_28px_-6px_rgba(69,20,28,0.14)] gold-lined-card"
+        className="group bg-white rounded-2xl sm:rounded-[22px] overflow-hidden border border-[#ECE0D4]/80 shadow-[0_4px_20px_rgba(45,15,25,0.05)] hover:shadow-[0_12px_32px_rgba(45,15,25,0.1)] hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between cursor-pointer"
       >
-        {/* Product Photograph */}
-        <div className="relative aspect-[4/4.35] w-full overflow-hidden bg-[#EFE6DC]">
+        {/* Top: Product Image with Floating Pill & Wishlist Heart */}
+        <div className="relative aspect-square sm:aspect-[4/4.2] w-full overflow-hidden bg-[#F6EFE8]">
           <img
             src={asset(item.image)}
             alt={item.title}
-            className="w-full h-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.045]"
+            className="w-full h-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.04]"
           />
 
-          {/* Top-left Dark Burgundy Badge */}
-          {item.badge && (
-            <span className="absolute top-2 left-2 bg-[#4B1A22] text-[#FAF4ED] text-[7.5px] sm:text-[8px] tracking-[0.14em] uppercase font-sans font-medium px-2 py-0.5 shadow-sm">
-              {item.badge}
+          {/* Top-Left: Wine Pill Badge */}
+          {pillLabel && (
+            <span className="absolute top-2.5 sm:top-3 left-2.5 sm:left-3 bg-[#541424] text-white text-[9.5px] sm:text-[11px] font-bold tracking-wider uppercase font-sans px-2.5 sm:px-3 py-1 rounded-full shadow-sm select-none">
+              {pillLabel}
             </span>
           )}
 
-          {/* Subtle hover quick-inspect sheen for cards without footer bar */}
-          {!options.showFooterBar && (
-            <div className="absolute inset-x-2 bottom-2 opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-[opacity,transform] duration-300 flex justify-between items-center bg-[#FDF9F5]/95 backdrop-blur-sm border border-[#E6D9CD] px-2.5 py-1.5">
-              <AddToBagButton product={item} variant="sheen" />
-              <ArrowRight className="w-3 h-3 text-[#4B1A22]" />
-            </div>
-          )}
+          {/* Top-Right: Circular Wishlist Heart Button */}
+          <button
+            type="button"
+            onClick={(e) => toggleSaved(e, item)}
+            aria-label={isSaved ? "Remove from wishlist" : "Add to wishlist"}
+            title="Save to wishlist"
+            className="absolute top-2.5 sm:top-3 right-2.5 sm:right-3 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/85 hover:bg-white backdrop-blur-xs flex items-center justify-center shadow-xs transition-all duration-200 hover:scale-110 active:scale-95 cursor-pointer z-10"
+          >
+            <Heart
+              className={`w-4 h-4 transition-colors ${
+                isSaved ? "fill-[#A11D33] text-[#A11D33]" : "text-[#2B0E16]"
+              }`}
+              strokeWidth={1.8}
+            />
+          </button>
         </div>
 
-        {/* Metadata Block */}
-        <div className="pt-2.5 px-0.5 flex-1 flex flex-col">
-          {/* Bestseller 5-star Rating */}
-          {options.showRating && (
-            <div className="flex items-center gap-1.5 mb-1">
-              <div className="flex items-center gap-[1.5px] text-[#C59347]">
-                {Array.from({ length: item.rating ?? 5 }).map((_, starIdx) => (
-                  <Star key={starIdx} className="w-2.5 h-2.5 fill-[#C59347] text-[#C59347]" />
-                ))}
-              </div>
-              <span className="text-[9px] text-[#8E6F64] font-sans tracking-wide">
-                {item.reviews ?? 42}+
-              </span>
-            </div>
-          )}
-
-          <h3 className="text-[11px] font-medium text-[#321218] font-sans leading-snug truncate group-hover:text-[#5B1D27] transition-colors">
-            {item.title}
-          </h3>
-
-          {/* Price & Rightmost Verified/PRO Badge */}
-          <div className="mt-1 flex items-center justify-between font-sans">
-            <div className="flex items-baseline gap-1.5">
-              <span className="text-[11px] font-semibold text-[#3B171D]">
+        {/* Bottom: Title, Price & Circular Soft-Peach Shopping Cart Button */}
+        <div className="p-3 sm:p-4 flex items-center justify-between gap-2.5 bg-white">
+          {/* Left: Title & Pricing */}
+          <div className="min-w-0 flex-1">
+            <h3 className="text-[13px] sm:text-[14.5px] font-medium text-[#1A0B10] font-sans truncate mb-1 group-hover:text-[#5B1D27] transition-colors">
+              {item.title}
+            </h3>
+            <div className="flex items-baseline gap-1.5 sm:gap-2 font-sans flex-wrap">
+              <span className="text-[14.5px] sm:text-[17px] font-bold text-[#1A0B10]">
                 {formatINR(item.price)}
               </span>
               {item.originalPrice && (
-                <span className="text-[9.5px] text-[#A48C84] line-through">
+                <span className="text-[11px] sm:text-[13px] text-[#8E7E7A] line-through font-normal">
                   {formatINR(item.originalPrice)}
                 </span>
               )}
             </div>
-
-            {/* Rightmost badge aligned on the same horizontal line */}
-            {item.verifiedBadge === "blue-tick" && (
-              <span
-                className="inline-flex items-center shrink-0"
-                title="Verified Atelier Heritage Guild"
-              >
-                <svg
-                  viewBox="0 0 24 24"
-                  className="w-3.5 h-3.5 drop-shadow-[0_1px_2px_rgba(29,155,240,0.28)]"
-                  fill="none"
-                >
-                  <path
-                    d="M22.5 12.5c0-1.58-.8-2.95-2-3.77.54-1.51.16-3.28-.97-4.41s-2.9-1.51-4.41-.97C14.3 2.15 12.93 1.35 11.35 1.35s-2.95.8-3.77 2c-1.51-.54-3.28-.16-4.41.97s-1.51 2.9-.97 4.41c-1.2.82-2 2.19-2 3.77s.8 2.95 2 3.77c-.54 1.51-.16 3.28.97 4.41s2.9 1.51 4.41.97c.82 1.2 2.19 2 3.77 2s2.95-.8 3.77-2c1.51.54 3.28.16 4.41-.97s1.51-2.9.97-4.41c1.2-.82 2-2.19 2-3.77z"
-                    fill="#1D9BF0"
-                  />
-                  <path
-                    d="M10.2 16.2l-3.6-3.6 1.4-1.4 2.2 2.2 5.6-5.6 1.4 1.4-7 7z"
-                    fill="#FFFFFF"
-                  />
-                </svg>
-              </span>
-            )}
-
-            {item.verifiedBadge === "gold-pro" && (
-              <span
-                className="inline-flex items-center justify-center px-1.5 py-[1.5px] rounded-[3px] text-[7.5px] font-bold tracking-[0.14em] uppercase font-sans text-[#2B1403] border border-[#C99726]/60 shadow-[0_1px_2px_rgba(180,126,16,0.2)] shrink-0 select-none"
-                style={{
-                  background:
-                    "linear-gradient(135deg, #FDF0CD 0%, #E5B842 50%, #B88114 100%)",
-                }}
-                title="Pro Atelier Couturier"
-              >
-                PRO
-              </span>
-            )}
           </div>
-        </div>
 
-        {/* Bottom (+) ADD TO CART -> Footer Bar */}
-        {options.showFooterBar && (
-          <div className="mt-2.5 pt-2 border-t border-[#ECE2D6] flex items-center justify-between px-0.5">
-            <AddToBagButton product={item} variant="footer-bar" />
-            <ArrowRight
-              className="w-3 h-3 text-[#3B171D]/70 group-hover:translate-x-1 transition-transform"
-              strokeWidth={1.6}
+          {/* Right: Circular Soft-Peach Shopping Cart Button */}
+          <button
+            type="button"
+            onClick={(e) => handleHomeCartClick(e, item)}
+            aria-label={`Add ${item.title} to shopping cart`}
+            title="Add to shopping cart"
+            className="w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-[#F6E3D1] hover:bg-[#EED5BF] active:scale-95 text-[#2E0B16] flex items-center justify-center shrink-0 transition-all duration-200 shadow-xs cursor-pointer group/bag"
+          >
+            <LuxuryCartIcon
+              className="w-4 h-4 sm:w-5 sm:h-5 text-[#2E0B16] group-hover/bag:scale-110 transition-transform duration-200"
+              strokeWidth={1.7}
             />
-          </div>
-        )}
+          </button>
+        </div>
       </motion.article>
     );
   };
@@ -1093,7 +1076,7 @@ export const CustomerDiscover: React.FC<CustomerDiscoverProps> = ({
               </button>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5">
               {(activeGender === "kids" ? KIDS_NEW_ARRIVALS : NEW_ARRIVALS).map((item, idx) =>
                 renderProductCard(item, idx, { showFooterBar: true, showRating: false })
               )}
@@ -1126,7 +1109,7 @@ export const CustomerDiscover: React.FC<CustomerDiscoverProps> = ({
               </button>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5">
               {(activeGender === "kids" ? KIDS_TRENDING : TRENDING_OUTFITS).map((item, idx) =>
                 renderProductCard(item, idx, { showFooterBar: false, showRating: false })
               )}
@@ -1174,7 +1157,7 @@ export const CustomerDiscover: React.FC<CustomerDiscoverProps> = ({
               </button>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5">
               {BESTSELLERS.map((item, idx) =>
                 renderProductCard(item, idx, { showFooterBar: true, showRating: false })
               )}
