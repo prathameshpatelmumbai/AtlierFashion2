@@ -1,11 +1,12 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { ArrowRight, ArrowUpDown, ChevronLeft, ChevronRight, Heart, Pause, Play, ShoppingBag, Sparkles } from "lucide-react";
+import { ArrowRight, ArrowUpDown, ChevronLeft, ChevronRight, Heart, Pause, Play, Sparkles } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useStudio } from "@/context/StudioContext";
 import { ListedProduct } from "@/types/studio";
 import { CATALOG_PRODUCTS, CatalogProduct } from "@/data/catalogProducts";
+import { LuxuryCartIcon } from "@/components/common/LuxuryCartIcon";
 import "./CustomerTopDeals.css";
 
 const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? (process.env.NODE_ENV === "production" ? "/AtlierFashion2" : "");
@@ -60,7 +61,7 @@ export const CustomerTopDeals: React.FC<CustomerTopDealsProps> = ({ onOpenCustom
       color: "As pictured",
       quantity: 1,
     });
-    showToast(`Added "${product.title}" to your bag`);
+    showToast(`Added "${product.title}" to your shopping cart`);
   };
 
   useEffect(() => {
@@ -109,7 +110,7 @@ export const CustomerTopDeals: React.FC<CustomerTopDealsProps> = ({ onOpenCustom
 
   const addToBag = (product: CatalogProduct) => {
     addToCart({ id: product.id, title: product.title, price: product.price, image: asset(product.images[0] || product.image), size: product.sizes[0] || "Custom", color: "As pictured", quantity: 1 });
-    showToast('Added "' + product.title + '" to your bag');
+    showToast('Added "' + product.title + '" to your shopping cart');
   };
 
   return (
@@ -369,15 +370,15 @@ export const CustomerTopDeals: React.FC<CustomerTopDealsProps> = ({ onOpenCustom
                       </div>
                     </div>
 
-                    {/* Right: Circular Soft-Peach Shopping Bag Button matching reference */}
+                    {/* Right: Circular Soft-Peach Shopping Cart Button */}
                     <button
                       type="button"
                       onClick={(e) => handleBagClick(e, product)}
-                      aria-label={`Add ${product.title} to bag`}
-                      title="Add to shopping bag"
+                      aria-label={`Add ${product.title} to shopping cart`}
+                      title="Add to shopping cart"
                       className="w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-[#F6E3D1] hover:bg-[#EED5BF] active:scale-95 text-[#2E0B16] flex items-center justify-center shrink-0 transition-all duration-200 shadow-xs cursor-pointer group/bag"
                     >
-                      <ShoppingBag className="w-4 h-4 sm:w-5 sm:h-5 text-[#2E0B16] group-hover/bag:scale-110 transition-transform duration-200" strokeWidth={1.7} />
+                      <LuxuryCartIcon className="w-4 h-4 sm:w-5 sm:h-5 text-[#2E0B16] group-hover/bag:scale-110 transition-transform duration-200" strokeWidth={1.7} />
                     </button>
                   </div>
                 </motion.article>

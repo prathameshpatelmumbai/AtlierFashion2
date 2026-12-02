@@ -24,6 +24,7 @@ import {
 import { motion, AnimatePresence } from "framer-motion";
 import confetti from "canvas-confetti";
 import { AddToBagButton } from "./AddToBagButton";
+import { LuxuryCartIcon } from "@/components/common/LuxuryCartIcon";
 
 interface CustomerCatalogProps {
   onOpenBuyNow: (product: ListedProduct) => void;
@@ -962,9 +963,9 @@ function matchCategory(selectedCat: string, product: CatalogProduct): boolean {
                           confetti({ particleCount: 30, spread: 50, origin: { y: 0.8 } });
                         }}
                         className="p-1.5 rounded-lg bg-[#3A0E1E] text-[#F6DFC4] hover:bg-[#542333] shadow-md text-center cursor-pointer"
-                        title="Add to Atelier Bag"
+                        title="Add to Shopping Cart"
                       >
-                        <ShoppingBag className="w-3.5 h-3.5" />
+                        <LuxuryCartIcon className="w-3.5 h-3.5" />
                       </button>
                     </div>
                   </div>

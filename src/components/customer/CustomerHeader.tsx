@@ -22,6 +22,7 @@ import {
   HelpCircle
 } from "lucide-react";
 import { StytellLogo } from "@/components/common/AltierLogo";
+import { LuxuryCartIcon } from "@/components/common/LuxuryCartIcon";
 import { rankGarmentsByQuery } from "@/lib/uvibe-search";
 import { parseFashionQuery } from "@/lib/uvibe-ai-engine";
 
@@ -422,7 +423,7 @@ export const CustomerHeader: React.FC = () => {
             type="button"
             title="Shopping Cart"
           >
-            <ShoppingCart className="w-[16px] h-[16px]" strokeWidth={1.6} />
+            <LuxuryCartIcon className="w-[17px] h-[17px]" strokeWidth={1.65} />
             {cartCount > 0 && (
               <span className="absolute -top-1 -right-1.5 min-w-[14px] h-[14px] px-0.5 rounded-full bg-[#C8A463] text-[#38151D] text-[8px] flex items-center justify-center font-bold font-sans">
                 {cartCount}

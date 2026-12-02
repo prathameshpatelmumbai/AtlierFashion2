@@ -2,8 +2,9 @@
 
 import React from "react";
 import { useStudio } from "@/context/StudioContext";
-import { ShoppingBag, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import confetti from "canvas-confetti";
+import { LuxuryCartIcon } from "@/components/common/LuxuryCartIcon";
 
 export interface AddToBagProduct {
   id: string;
@@ -133,8 +134,8 @@ export const AddToBagButton: React.FC<AddToBagButtonProps> = ({
         onClick={handleAdd}
         className={`px-3.5 py-1.5 rounded-full bg-[#FAF7F2] hover:bg-[#3A0E1E] text-[#3A0E1E] hover:text-[#F6DFC4] border border-[#E8D2B7] hover:border-[#3A0E1E] text-[11px] font-serif font-bold tracking-wider transition-all duration-200 cursor-pointer flex items-center gap-1.5 active:scale-95 shadow-xs select-none ${className}`}
       >
-        <ShoppingBag className="w-3 h-3 text-[#C5A059]" />
-        <span>ADD TO BAG</span>
+        <LuxuryCartIcon className="w-3.5 h-3.5 text-[#C5A059]" />
+        <span>ADD TO SHOPPING CART</span>
       </button>
     );
   }
@@ -158,7 +159,7 @@ export const AddToBagButton: React.FC<AddToBagButtonProps> = ({
             −
           </button>
           <div className="flex items-center gap-1.5 font-mono">
-            <span className="text-[10px] text-[#D4AF37] uppercase tracking-widest font-sans font-semibold">IN BAG:</span>
+            <span className="text-[10px] text-[#D4AF37] uppercase tracking-widest font-sans font-semibold">IN CART:</span>
             <span className="text-sm font-bold text-[#FFFFFF] px-1">{quantity}</span>
           </div>
           <button
@@ -179,8 +180,8 @@ export const AddToBagButton: React.FC<AddToBagButtonProps> = ({
         onClick={handleAdd}
         className={`py-3.5 rounded-full bg-gradient-to-r from-[#2B0B17] to-[#3A0E1E] hover:from-[#3A0E1E] hover:to-[#542333] text-[#F6DFC4] border border-[#D4AF37]/50 font-serif font-bold text-xs uppercase tracking-wider shadow-lg transition-all text-center flex items-center justify-center gap-2 cursor-pointer select-none active:scale-[0.99] ${className}`}
       >
-        <ShoppingBag className="w-4 h-4 text-[#D4AF37]" />
-        <span>Add to Cart</span>
+        <LuxuryCartIcon className="w-4 h-4 text-[#D4AF37]" />
+        <span>Add to Shopping Cart</span>
       </button>
     );
   }
@@ -227,7 +228,7 @@ export const AddToBagButton: React.FC<AddToBagButtonProps> = ({
         <span className="w-3.5 h-3.5 rounded-full border border-[#3B171D]/45 flex items-center justify-center">
           <Plus className="w-2 h-2" strokeWidth={2.2} />
         </span>
-        ADD TO CART
+        ADD TO SHOPPING CART
       </button>
     );
   }
@@ -271,8 +272,8 @@ export const AddToBagButton: React.FC<AddToBagButtonProps> = ({
         onClick={handleAdd}
         className={`w-full py-1.5 rounded-lg bg-[#FFF0F4] hover:bg-[#FFE4EC] text-[#542333] text-[10px] font-semibold uppercase tracking-wider transition-colors flex items-center justify-center gap-1.5 border border-[#E8D2B7] cursor-pointer select-none active:scale-[0.99] ${className}`}
       >
-        <ShoppingBag className="w-3 h-3 text-[#D4AF37]" />
-        <span>Add to Cart</span>
+        <LuxuryCartIcon className="w-3.5 h-3.5 text-[#D4AF37]" />
+        <span>Add to Shopping Cart</span>
       </button>
     );
   }
@@ -316,7 +317,7 @@ export const AddToBagButton: React.FC<AddToBagButtonProps> = ({
         onClick={handleAdd}
         className={`py-2 px-2.5 rounded-[2px] bg-[#44141C] hover:bg-[#5E1E28] text-[#FAF4ED] text-[10px] font-sans font-semibold tracking-wider uppercase transition-colors shadow-xs text-center cursor-pointer select-none ${className}`}
       >
-        Add to Bag
+        Add to Shopping Cart
       </button>
     );
   }
@@ -356,7 +357,7 @@ export const AddToBagButton: React.FC<AddToBagButtonProps> = ({
         onClick={handleAdd}
         className={`text-[8px] tracking-[0.16em] uppercase text-[#4B1A22] font-semibold flex items-center gap-1 hover:text-[#2B0C11] cursor-pointer select-none ${className}`}
       >
-        <Plus className="w-2.5 h-2.5" /> Add to Bag
+        <Plus className="w-2.5 h-2.5" /> Add to Shopping Cart
       </button>
     );
   }
