@@ -285,7 +285,7 @@ export default function CinematicHeroSlider({
                 loading={idx <= 1 ? "eager" : "lazy"}
                 className={`w-full h-full object-cover transform scale-100 will-change-transform ${
                   idx === 0
-                    ? "object-[79%_bottom] lg:object-right-bottom"
+                    ? "object-[68%_bottom] sm:object-[79%_bottom] lg:object-right-bottom"
                     : idx === 1
                     ? "object-[72%_center] md:object-center"
                     : idx === 2
@@ -328,13 +328,13 @@ export default function CinematicHeroSlider({
               : undefined,
         }}
       >
-        <div className="max-w-[1360px] w-full mx-auto px-6 sm:px-10 lg:px-14 pt-36 sm:pt-28 md:pt-16 pb-20 sm:pb-24 flex flex-col justify-between min-h-[560px] sm:min-h-[600px] lg:min-h-[680px]">
+        <div className="max-w-[1360px] w-full mx-auto px-6 sm:px-10 lg:px-14 pt-44 sm:pt-28 md:pt-16 pb-20 sm:pb-24 flex flex-col justify-between min-h-[560px] sm:min-h-[600px] lg:min-h-[680px]">
           <div className="w-full pt-2 sm:pt-6 md:pt-8">
             {/* Invisible spacer matching exact calligraphy eyebrow height + gap */}
-            <div className="flex items-center gap-4 sm:gap-5 mb-2.5 sm:mb-3.5 invisible">
-              <span className="w-14 sm:w-24 md:w-28 h-[1.5px] shrink-0" />
+            <div className="flex items-center gap-3 sm:gap-5 mb-2.5 sm:mb-3.5 invisible">
+              <span className="w-10 sm:w-24 md:w-28 h-[1.5px] shrink-0" />
               <span
-                className="text-2xl sm:text-4xl md:text-[46px] lg:text-[52px] leading-none"
+                className="text-[21px] sm:text-4xl md:text-[46px] lg:text-[52px] leading-none"
                 style={{ fontFamily: "var(--font-alex-brush), 'Alex Brush', cursive" }}
               >
                 Where Art meets Attire...
@@ -372,7 +372,7 @@ export default function CinematicHeroSlider({
           src={asset("/images/hero/slide-1-subject-cutout.png")}
           alt=""
           loading="eager"
-          className="w-full h-full object-cover object-[79%_bottom] lg:object-right-bottom transform scale-100 will-change-transform"
+          className="w-full h-full object-cover object-[68%_bottom] sm:object-[79%_bottom] lg:object-right-bottom transform scale-100 will-change-transform"
         />
       </div>
 
@@ -387,7 +387,7 @@ export default function CinematicHeroSlider({
       />
 
       {/* 3. HERO CONTENT CONTAINER (Interactive Layer z-[25] above cutout & background) */}
-      <div className="relative z-[25] max-w-[1360px] w-full mx-auto px-6 sm:px-10 lg:px-14 pt-36 sm:pt-28 md:pt-16 pb-20 sm:pb-24 flex flex-col justify-between min-h-[560px] sm:min-h-[600px] lg:min-h-[680px]">
+      <div className="relative z-[25] max-w-[1360px] w-full mx-auto px-6 sm:px-10 lg:px-14 pt-44 sm:pt-28 md:pt-16 pb-20 sm:pb-24 flex flex-col justify-between min-h-[560px] sm:min-h-[600px] lg:min-h-[680px]">
         {/* Top/Middle: Editorial Typography & Call-To-Action */}
         <div className="w-full relative">
           {CINEMATIC_HERO_SLIDES.map((slide, idx) => {
@@ -420,14 +420,14 @@ export default function CinematicHeroSlider({
                   <div className="w-full pt-2 sm:pt-6 md:pt-8">
                     {/* Horizontal Espresso Rule + Calligraphy Tagline (Car 1) */}
                     <div
-                      className="flex items-center gap-4 sm:gap-5 mb-2.5 sm:mb-3.5 relative z-10"
+                      className="flex items-center gap-3 sm:gap-5 mb-2.5 sm:mb-3.5 relative z-10"
                       style={popStyle(120)}
                     >
-                      <span className="w-14 sm:w-24 md:w-28 h-[1.5px] bg-[#2B1B14]/75 shrink-0" />
+                      <span className="w-10 sm:w-24 md:w-28 h-[1.5px] bg-[#2B1B14]/75 shrink-0" />
                       <h1 className="m-0">
                         <span className="sr-only">STYTELL — </span>
                         <span
-                          className="text-2xl sm:text-4xl md:text-[46px] lg:text-[52px] text-[#2B1B14] leading-none drop-shadow-[0_1px_14px_rgba(246,238,228,0.55)] font-normal block"
+                          className="text-[21px] sm:text-4xl md:text-[46px] lg:text-[52px] text-[#2B1B14] leading-none drop-shadow-[0_1px_14px_rgba(246,238,228,0.55)] font-normal block"
                           style={{
                             fontFamily: "var(--font-alex-brush), 'Alex Brush', cursive",
                           }}
