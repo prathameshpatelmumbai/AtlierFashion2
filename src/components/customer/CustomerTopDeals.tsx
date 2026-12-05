@@ -376,12 +376,12 @@ export const CustomerTopDeals: React.FC<CustomerTopDealsProps> = ({ onOpenCustom
                       </div>
                     </div>
 
-                    {/* Right: Gilded Champagne Medallion Add-to-Bag Button */}
+                    {/* Right: Gilded Champagne Medallion Add-to-Cart Button */}
                     <button
                       type="button"
                       onClick={(e) => handleBagClick(e, product)}
-                      aria-label={`Add ${product.title} to shopping bag`}
-                      title="Add to Atelier Bag"
+                      aria-label={`Add ${product.title} to shopping cart`}
+                      title="Add to Shopping Cart"
                       className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-gradient-to-br from-[#FDF5EB] via-[#F5E0C8] to-[#EAD0B3] hover:from-[#3A0E1E] hover:via-[#4F162B] hover:to-[#290813] border border-[#D4B07A]/80 hover:border-[#D4AF37] active:scale-95 text-[#2B0E16] hover:text-[#F6DFC4] flex items-center justify-center shrink-0 transition-all duration-250 shadow-[0_3px_12px_-3px_rgba(88,52,20,0.2),inset_0_1px_0_rgba(255,255,255,0.85)] hover:shadow-[0_8px_18px_-4px_rgba(58,14,30,0.4)] cursor-pointer group/bag"
                     >
                       <LuxuryCartIcon variant="add" className="w-[18px] h-[18px] sm:w-[20px] sm:h-[20px] group-hover/bag:scale-110 transition-transform duration-200" strokeWidth={1.65} />

@@ -3,13 +3,13 @@ import React from "react";
 interface LuxuryCartIconProps {
   className?: string;
   strokeWidth?: number;
-  variant?: "bag" | "add";
+  variant?: "cart" | "add";
 }
 
 export const LuxuryCartIcon: React.FC<LuxuryCartIconProps> = ({
   className = "w-4 h-4",
-  strokeWidth = 1.55,
-  variant = "bag",
+  strokeWidth = 1.65,
+  variant = "cart",
 }) => {
   if (variant === "add") {
     return (
@@ -23,17 +23,17 @@ export const LuxuryCartIcon: React.FC<LuxuryCartIconProps> = ({
         className={className}
         aria-hidden="true"
       >
-        {/* Twin rolled saddle-stitched couture handles */}
-        <path d="M8.1 8V6.15a3.4 3.4 0 0 1 6.8 0V8" />
-        {/* Structured trapezoid maison atelier handbag */}
-        <path d="M4.85 8.5h13.3l.95 10.1a1.85 1.85 0 0 1-1.84 2.02H5.74a1.85 1.85 0 0 1-1.84-2.02l.95-10.1Z" />
-        {/* Delicate horizontal Kelly flap belt */}
-        <path d="M4.55 11.95h13.9" strokeOpacity="0.5" strokeWidth={Math.max(1, strokeWidth - 0.35)} />
-        {/* Signature faceted diamond jewel turnlock clasp */}
-        <path d="M11.5 10.25L12.85 11.95L11.5 13.65L10.15 11.95Z" fill="currentColor" stroke="none" />
-        {/* Crisp Atelier '+' Add badge at top-right */}
-        <circle cx="18.75" cy="5.4" r="3.1" fill="currentColor" stroke="none" opacity="0.16" />
-        <path d="M18.75 3.65v3.5M17 5.4h3.5" strokeWidth={strokeWidth + 0.15} />
+        {/* Crisp architectural '+' emblem poised cleanly above the cart mouth */}
+        <path d="M13.4 2.75v3.7M11.55 4.6h3.7" strokeWidth={strokeWidth + 0.15} />
+        {/* Sculpted handle & chamfered atelier carriage frame */}
+        <path d="M2.2 5.2h2.05a1.25 1.25 0 0 1 1.21.95l2.12 8.4a1.45 1.45 0 0 0 1.4 1.1h8.55a1.45 1.45 0 0 0 1.4-1.05l1.62-5.4a.85.85 0 0 0-.82-1.1H6.05" />
+        {/* Delicate couture trim rail inside carriage */}
+        <path d="M8.6 11.95h9.65" strokeOpacity="0.55" strokeWidth={Math.max(1, strokeWidth - 0.35)} />
+        {/* Concentric precision jeweler caster wheels */}
+        <circle cx="9.6" cy="19.6" r="1.45" />
+        <circle cx="17.2" cy="19.6" r="1.45" />
+        <circle cx="9.6" cy="19.6" r="0.38" fill="currentColor" stroke="none" />
+        <circle cx="17.2" cy="19.6" r="0.38" fill="currentColor" stroke="none" />
       </svg>
     );
   }
@@ -49,14 +49,15 @@ export const LuxuryCartIcon: React.FC<LuxuryCartIconProps> = ({
       className={className}
       aria-hidden="true"
     >
-      {/* Twin rolled saddle-stitched couture handles */}
-      <path d="M8.5 8V6a3.5 3.5 0 0 1 7 0v2" />
-      {/* Structured trapezoid maison atelier handbag */}
-      <path d="M5.1 8.5h13.8l1.02 10.1a1.85 1.85 0 0 1-1.84 2.02H5.92a1.85 1.85 0 0 1-1.84-2.02L5.1 8.5Z" />
-      {/* Delicate horizontal Kelly flap belt */}
-      <path d="M4.85 11.95h14.3" strokeOpacity="0.5" strokeWidth={Math.max(1, strokeWidth - 0.35)} />
-      {/* Signature faceted diamond jewel turnlock clasp */}
-      <path d="M12 10.25L13.35 11.95L12 13.65L10.65 11.95Z" fill="currentColor" stroke="none" />
+      {/* Sculpted handle & chamfered atelier carriage frame */}
+      <path d="M2.25 4.2h2.2a1.25 1.25 0 0 1 1.21.95L7.85 14a1.45 1.45 0 0 0 1.4 1.1h8.6a1.45 1.45 0 0 0 1.4-1.06l1.7-5.85a.85.85 0 0 0-.82-1.09H6.2" />
+      {/* Delicate couture trim rail inside carriage */}
+      <path d="M8.75 11.2h9.9" strokeOpacity="0.55" strokeWidth={Math.max(1, strokeWidth - 0.35)} />
+      {/* Concentric precision jeweler caster wheels */}
+      <circle cx="9.75" cy="19.35" r="1.45" />
+      <circle cx="17.35" cy="19.35" r="1.45" />
+      <circle cx="9.75" cy="19.35" r="0.38" fill="currentColor" stroke="none" />
+      <circle cx="17.35" cy="19.35" r="0.38" fill="currentColor" stroke="none" />
     </svg>
   );
 };

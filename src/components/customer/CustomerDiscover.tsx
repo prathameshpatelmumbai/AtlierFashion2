@@ -671,9 +671,8 @@ export const CustomerDiscover: React.FC<CustomerDiscoverProps> = ({
             className="absolute top-2.5 sm:top-3 right-2.5 sm:right-3 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/85 hover:bg-white backdrop-blur-xs flex items-center justify-center shadow-xs transition-all duration-200 hover:scale-110 active:scale-95 cursor-pointer z-10"
           >
             <Heart
-              className={`w-4 h-4 transition-colors ${
-                isSaved ? "fill-[#A11D33] text-[#A11D33]" : "text-[#2B0E16]"
-              }`}
+              className={`w-4 h-4 transition-colors ${isSaved ? "fill-[#A11D33] text-[#A11D33]" : "text-[#2B0E16]"
+                }`}
               strokeWidth={1.8}
             />
           </button>
@@ -703,12 +702,12 @@ export const CustomerDiscover: React.FC<CustomerDiscoverProps> = ({
             </div>
           </div>
 
-          {/* Right: Gilded Champagne Medallion Add-to-Bag Button */}
+          {/* Right: Gilded Champagne Medallion Add-to-Cart Button */}
           <button
             type="button"
             onClick={(e) => handleHomeCartClick(e, item)}
-            aria-label={`Add ${item.title} to shopping bag`}
-            title="Add to Atelier Bag"
+            aria-label={`Add ${item.title} to shopping cart`}
+            title="Add to Shopping Cart"
             className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-gradient-to-br from-[#FDF5EB] via-[#F5E0C8] to-[#EAD0B3] hover:from-[#3A0E1E] hover:via-[#4F162B] hover:to-[#290813] border border-[#D4B07A]/80 hover:border-[#D4AF37] active:scale-95 text-[#2B0E16] hover:text-[#F6DFC4] flex items-center justify-center shrink-0 transition-all duration-250 shadow-[0_3px_12px_-3px_rgba(88,52,20,0.2),inset_0_1px_0_rgba(255,255,255,0.85)] hover:shadow-[0_8px_18px_-4px_rgba(58,14,30,0.4)] cursor-pointer group/bag"
           >
             <LuxuryCartIcon
@@ -724,109 +723,107 @@ export const CustomerDiscover: React.FC<CustomerDiscoverProps> = ({
 
   return (
     <MotionConfig reducedMotion="user">
-    <div className="relative w-full min-h-[100dvh] bg-transparent text-[#321218] selection:bg-[#45141C] selection:text-[#FAF2E8]">
-      {/* Scroll Progress Hairline */}
-      <motion.div
-        style={{ scaleX: smoothProgress, transformOrigin: "0% 50%" }}
-        className="fixed top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-[#C89F5D] via-[#F2DEC0] to-[#C89F5D] z-[60] pointer-events-none"
-      />
+      <div className="relative w-full min-h-[100dvh] bg-transparent text-[#321218] selection:bg-[#45141C] selection:text-[#FAF2E8]">
+        {/* Scroll Progress Hairline */}
+        <motion.div
+          style={{ scaleX: smoothProgress, transformOrigin: "0% 50%" }}
+          className="fixed top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-[#C89F5D] via-[#F2DEC0] to-[#C89F5D] z-[60] pointer-events-none"
+        />
 
-      {/* Luxury Entry Veil */}
-      <AnimatePresence>
-        {showCurtain && (
-          <motion.div
-            initial={{ opacity: 1 }}
-            exit={{ opacity: 0, transition: { duration: 0.55, ease: EASE_LUXURY } }}
-            onClick={() => setShowCurtain(false)}
-            className="fixed inset-0 z-[70] bg-[#3E1017] flex flex-col items-center justify-center cursor-pointer"
-          >
-            <motion.div
-              initial={{ opacity: 0, y: 12, scale: 0.96 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -12 }}
-              transition={{ duration: 0.65, ease: EASE_LUXURY }}
-              className="text-center px-6 flex flex-col items-center"
-            >
-              <img
-                src={asset("/images/stytell-logo.png")}
-                alt="STYTELL"
-                className="h-28 sm:h-40 w-auto object-contain"
-              />
-              <motion.div
-                initial={{ scaleX: 0 }}
-                animate={{ scaleX: 1 }}
-                transition={{ duration: 0.75, ease: EASE_LUXURY }}
-                className="h-px w-48 mx-auto mt-5 bg-gradient-to-r from-transparent via-[#E5C99B] to-transparent"
-              />
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* ======================================================== */}
-      {/* 1. GENDER ARCHIVE SLIDE-DOWN DRAWER (Triggered from Header)*/}
-      {/* ======================================================== */}
-      <div className="sticky top-[58px] z-40">
-        {/* Category & Features Slide-Down Drawer (Restored 12-Tile Category Grid & Dense List) */}
+        {/* Luxury Entry Veil */}
         <AnimatePresence>
-          {openGenderDrawer && (
+          {showCurtain && (
             <motion.div
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: "auto", opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              transition={{ duration: 0.35, ease: EASE_LUXURY }}
-              className="overflow-hidden bg-[#FDF9F4] border-b border-[#E5D5C5] shadow-[0_24px_48px_-16px_rgba(69,20,28,0.22)]"
+              initial={{ opacity: 1 }}
+              exit={{ opacity: 0, transition: { duration: 0.55, ease: EASE_LUXURY } }}
+              onClick={() => setShowCurtain(false)}
+              className="fixed inset-0 z-[70] bg-[#3E1017] flex flex-col items-center justify-center cursor-pointer"
             >
-              <div className="max-w-[1240px] mx-auto px-5 sm:px-8 py-5 space-y-5">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#EAE0D4] pb-3.5">
-                  <div className="flex items-center gap-3">
-                    <span
-                      className="text-[14px] sm:text-[15px] tracking-[0.14em] uppercase text-[#321218] font-normal"
-                      style={{ fontFamily: "var(--font-nevrada), 'Nevrada', var(--font-cormorant), 'Playfair Display', serif" }}
-                    >
-                      {openGenderDrawer === "kids" ? "KIDS’ ATELIER ARCHIVES" : `${openGenderDrawer ? openGenderDrawer.toUpperCase() : ""}'S ATELIER ARCHIVES`}
-                    </span>
-                    <span className="hidden sm:inline-block w-8 h-px bg-[#D9C4B2]" />
-                  </div>
+              <motion.div
+                initial={{ opacity: 0, y: 12, scale: 0.96 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -12 }}
+                transition={{ duration: 0.65, ease: EASE_LUXURY }}
+                className="text-center px-6 flex flex-col items-center"
+              >
+                <img
+                  src={asset("/images/stytell-logo.png")}
+                  alt="STYTELL"
+                  className="h-28 sm:h-40 w-auto object-contain"
+                />
+                <motion.div
+                  initial={{ scaleX: 0 }}
+                  animate={{ scaleX: 1 }}
+                  transition={{ duration: 0.75, ease: EASE_LUXURY }}
+                  className="h-px w-48 mx-auto mt-5 bg-gradient-to-r from-transparent via-[#E5C99B] to-transparent"
+                />
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
-                  <div className="flex items-center gap-3 shrink-0 self-end sm:self-center">
-                    <div className="flex items-center border border-[#DFCBB8] bg-white/80 p-0.5">
+        {/* ======================================================== */}
+        {/* 1. GENDER ARCHIVE SLIDE-DOWN DRAWER (Triggered from Header)*/}
+        {/* ======================================================== */}
+        <div className="sticky top-[58px] z-40">
+          {/* Category & Features Slide-Down Drawer (Restored 12-Tile Category Grid & Dense List) */}
+          <AnimatePresence>
+            {openGenderDrawer && (
+              <motion.div
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: "auto", opacity: 1 }}
+                exit={{ height: 0, opacity: 0 }}
+                transition={{ duration: 0.35, ease: EASE_LUXURY }}
+                className="overflow-hidden bg-[#FDF9F4] border-b border-[#E5D5C5] shadow-[0_24px_48px_-16px_rgba(69,20,28,0.22)]"
+              >
+                <div className="max-w-[1240px] mx-auto px-5 sm:px-8 py-5 space-y-5">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#EAE0D4] pb-3.5">
+                    <div className="flex items-center gap-3">
+                      <span
+                        className="text-[14px] sm:text-[15px] tracking-[0.14em] uppercase text-[#321218] font-normal"
+                        style={{ fontFamily: "var(--font-nevrada), 'Nevrada', var(--font-cormorant), 'Playfair Display', serif" }}
+                      >
+                        {openGenderDrawer === "kids" ? "KIDS’ ATELIER ARCHIVES" : `${openGenderDrawer ? openGenderDrawer.toUpperCase() : ""}'S ATELIER ARCHIVES`}
+                      </span>
+                      <span className="hidden sm:inline-block w-8 h-px bg-[#D9C4B2]" />
+                    </div>
+
+                    <div className="flex items-center gap-3 shrink-0 self-end sm:self-center">
+                      <div className="flex items-center border border-[#DFCBB8] bg-white/80 p-0.5">
+                        <button
+                          type="button"
+                          aria-label="Grid View"
+                          onClick={() => setCatalogLayout("grid")}
+                          className={`p-1.5 transition-colors cursor-pointer ${catalogLayout === "grid" ? "bg-[#45141C] text-white" : "text-[#6D4F4B]"
+                            }`}
+                          title="Grid View"
+                        >
+                          <LayoutGrid className="w-3.5 h-3.5" aria-hidden="true" />
+                        </button>
+                        <button
+                          type="button"
+                          aria-label="Dense List View"
+                          onClick={() => setCatalogLayout("dense")}
+                          className={`p-1.5 transition-colors cursor-pointer ${catalogLayout === "dense" ? "bg-[#45141C] text-white" : "text-[#6D4F4B]"
+                            }`}
+                          title="Dense List View"
+                        >
+                          <List className="w-3.5 h-3.5" aria-hidden="true" />
+                        </button>
+                      </div>
                       <button
                         type="button"
-                        aria-label="Grid View"
-                        onClick={() => setCatalogLayout("grid")}
-                        className={`p-1.5 transition-colors cursor-pointer ${
-                          catalogLayout === "grid" ? "bg-[#45141C] text-white" : "text-[#6D4F4B]"
-                        }`}
-                        title="Grid View"
+                        aria-label="Close drawer"
+                        onClick={() => setOpenGenderDrawer(null)}
+                        className="inline-flex items-center gap-1 px-2 py-1 text-[9px] tracking-[0.16em] uppercase text-[#6D4F4B] hover:text-[#321218] cursor-pointer"
                       >
-                        <LayoutGrid className="w-3.5 h-3.5" aria-hidden="true" />
-                      </button>
-                      <button
-                        type="button"
-                        aria-label="Dense List View"
-                        onClick={() => setCatalogLayout("dense")}
-                        className={`p-1.5 transition-colors cursor-pointer ${
-                          catalogLayout === "dense" ? "bg-[#45141C] text-white" : "text-[#6D4F4B]"
-                        }`}
-                        title="Dense List View"
-                      >
-                        <List className="w-3.5 h-3.5" aria-hidden="true" />
+                        Close <X className="w-3.5 h-3.5" aria-hidden="true" />
                       </button>
                     </div>
-                    <button
-                      type="button"
-                      aria-label="Close drawer"
-                      onClick={() => setOpenGenderDrawer(null)}
-                      className="inline-flex items-center gap-1 px-2 py-1 text-[9px] tracking-[0.16em] uppercase text-[#6D4F4B] hover:text-[#321218] cursor-pointer"
-                    >
-                      Close <X className="w-3.5 h-3.5" aria-hidden="true" />
-                    </button>
                   </div>
-                </div>
 
-                {/* Restored Visual Category Tiles for MEN / WOMEN / KIDS */}
-                {catalogLayout === "grid" ? (
+                  {/* Restored Visual Category Tiles for MEN / WOMEN / KIDS */}
+                  {catalogLayout === "grid" ? (
                     <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-x-5 gap-y-5">
                       {getCategoryTiles(openGenderDrawer).map((tile, idx) => (
                         <motion.button
@@ -893,357 +890,356 @@ export const CustomerDiscover: React.FC<CustomerDiscoverProps> = ({
                       ))}
                     </div>
                   )}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+
+        {/* ======================================================== */}
+        {/* 2. CINEMATIC HERO SLIDER (4 Editorial Slides • 7s Timer) */}
+        {/* ======================================================== */}
+        <div className="relative">
+          <CinematicHeroSlider
+            onOpenLookbook={() => {
+              setLookbookIndex(0);
+              setLookbookOpen(true);
+            }}
+          />
+          {/* Continuous Satin Silk Wave Seam Across Bottom */}
+          <div className="absolute left-0 right-0 -bottom-px z-30 pointer-events-none">
+            <SatinSilkWaveSeam variant="hero-to-body" />
+          </div>
+        </div>
+
+        {/* ======================================================== */}
+        {/* 3. ATELIER BODY CANVAS (Sections 1 - 5)                  */}
+        {/* ======================================================== */}
+        <div
+          className="relative overflow-hidden pb-14 sm:pb-20 bg-[#FAF7F2]"
+          style={{
+            backgroundColor: "#FAF7F2"
+          }}
+        >
+          {/* Continuous Left & Right Billowing Satin Silk Margin Curtains with Golden Botanicals */}
+          <LeftSilkMarginCurtain className="hidden xl:block absolute left-0 top-0 bottom-0 w-[105px] 2xl:w-[145px] z-0 opacity-100 pointer-events-none" />
+          <RightSilkMarginCurtain className="hidden xl:block absolute right-0 top-0 bottom-0 w-[105px] 2xl:w-[145px] z-0 opacity-100 pointer-events-none" />
+
+          <div className="relative z-10 max-w-[1240px] mx-auto px-5 sm:px-8 pt-6 sm:pt-10 space-y-12 sm:space-y-14">
+            {/* ------------------------------------------------------------- */}
+            {/* SECTION 1: 3D Clustered Signature Collections (Hover to Unfold) */}
+            {/* ------------------------------------------------------------- */}
+            <SignatureCollectionsCluster />
+
+            {/* Subtle Divider Rule: — SHOP BY CATEGORY — + Inline MEN | WOMEN | KIDS */}
+            <div className="space-y-4">
+              <div className="flex flex-wrap items-center justify-center gap-4 py-1">
+                <span className="h-px flex-1 max-w-[140px] bg-[#D8C3B2]" />
+                <div className="flex items-center gap-4 text-[9px] tracking-[0.24em] uppercase text-[#8A6D63] font-sans">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setInlineCategoryGender((prev) => (prev ? null : activeGender))
+                    }
+                    className="hover:text-[#45141C] transition-colors cursor-pointer"
+                  >
+                    SHOP BY CATEGORY
+                  </button>
+                  <span className="text-[#D8C3B2]" aria-hidden="true">•</span>
+                  {(["men", "women", "kids"] as const).map((g) => (
+                    <button
+                      key={g}
+                      type="button"
+                      onClick={() => {
+                        setActiveGender(g);
+                        setInlineCategoryGender((prev) => (prev === g ? null : g));
+                      }}
+                      className={`transition-colors cursor-pointer ${inlineCategoryGender === g
+                          ? "text-[#45141C] font-semibold underline underline-offset-4"
+                          : "hover:text-[#45141C]"
+                        }`}
+                    >
+                      {g.toUpperCase()}
+                    </button>
+                  ))}
+                </div>
+                <span className="h-px flex-1 max-w-[140px] bg-[#D8C3B2]" />
               </div>
+
+              <AnimatePresence>
+                {inlineCategoryGender && (
+                  <motion.div
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: "auto" }}
+                    exit={{ opacity: 0, height: 0 }}
+                    transition={{ duration: 0.35, ease: EASE_LUXURY }}
+                    className="overflow-hidden"
+                  >
+                    <div className="bg-[#FDF9F5] border-[1.5px] border-[#C59347]/65 p-4 sm:p-5 transition-all duration-500 hover:border-[#C59347] hover:shadow-md gold-lined-box">
+                      <div className="flex items-center justify-between mb-3.5 pb-2 border-b border-[#EFE3D7]">
+                        <span
+                          className="text-[15px] tracking-[0.08em] uppercase text-[#321218]"
+                          style={{ fontFamily: "var(--font-nevrada), 'Nevrada', var(--font-cormorant), 'Playfair Display', serif" }}
+                        >
+                          {inlineCategoryGender === "kids" ? "KIDS’ CATEGORY ARCHIVE" : `${inlineCategoryGender.toUpperCase()}’S CATEGORY ARCHIVE`}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setInlineCategoryGender(null)}
+                          className="text-[9px] tracking-[0.18em] uppercase text-[#8A6D63] hover:text-[#45141C] cursor-pointer"
+                        >
+                          HIDE
+                        </button>
+                      </div>
+                      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5">
+                        {getCategoryTiles(inlineCategoryGender).map((tile) => (
+                          <button
+                            key={tile.name}
+                            type="button"
+                            onClick={() => {
+                              handleCategorySelect(inlineCategoryGender, tile.name);
+                              showToast(`Exploring ${inlineCategoryGender.toUpperCase()}’s ${tile.name}`);
+                            }}
+                            className="group flex flex-col items-center text-center cursor-pointer"
+                          >
+                            <div className="w-full aspect-[4/3] bg-white border-[1.5px] border-[#C59347]/50 group-hover:border-[#C59347] group-hover:shadow-sm p-1.5 mb-1.5 flex items-center justify-center overflow-hidden transition-all duration-300">
+                              <img
+                                src={asset(tile.image)}
+                                alt={tile.name}
+                                className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500"
+                              />
+                            </div>
+                            <span
+                              className="text-[12px] text-[#321218] group-hover:text-[#6B1F2B] leading-snug"
+                              style={{ fontFamily: "var(--font-nevrada), 'Nevrada', var(--font-cormorant), 'Playfair Display', serif" }}
+                            >
+                              {tile.name}
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+
+            {/* ------------------------------- */}
+            {/* SECTION 2: New Arrivals          */}
+            {/* ------------------------------- */}
+            <section id="new-arrivals">
+              <div className="flex items-baseline justify-between mb-4">
+                <h2
+                  className="text-[22px] sm:text-[25px] text-[#321218] font-normal font-prata"
+                  style={{ fontFamily: "var(--font-prata), 'Prata', Georgia, serif" }}
+                >
+                  {activeGender === "kids" ? "New Arrivals • Kids’ Archival Collection" : "New Arrivals • Fresh from the ateliers"}
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveCategoryFilter(null);
+                    setCustomerSection("catalog");
+                    if (typeof window !== "undefined") {
+                      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+                    }
+                  }}
+                  className="inline-flex items-center gap-1 text-[8.5px] tracking-[0.18em] uppercase text-[#6D4F4B] hover:text-[#45141C] font-sans transition-colors cursor-pointer"
+                >
+                  VIEW ALL COLLECTIONS <ArrowRight className="w-2.5 h-2.5" />
+                </button>
+              </div>
+
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5">
+                {(activeGender === "kids" ? KIDS_NEW_ARRIVALS : NEW_ARRIVALS).map((item, idx) =>
+                  renderProductCard(item, idx, { showFooterBar: true, showRating: false })
+                )}
+              </div>
+            </section>
+
+            {/* ------------------------------- */}
+            {/* SECTION 3: Trending Designer     */}
+            {/* ------------------------------- */}
+            <section id="trending-outfits">
+              <div className="flex items-baseline justify-between mb-4">
+                <h2
+                  className="text-[22px] sm:text-[25px] text-[#321218] font-normal font-prata"
+                  style={{ fontFamily: "var(--font-prata), 'Prata', Georgia, serif" }}
+                >
+                  {activeGender === "kids" ? "Trending Kids’ Designer Outfits" : "Trending Designer Outfits"}
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveCategoryFilter(null);
+                    setCustomerSection("catalog");
+                    if (typeof window !== "undefined") {
+                      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+                    }
+                  }}
+                  className="inline-flex items-center gap-1.5 text-[8.5px] tracking-[0.18em] uppercase font-medium text-[#3B171D] hover:text-[#6B1F2B] font-sans transition-colors cursor-pointer"
+                >
+                  VIEW ALL COLLECTIONS <ArrowRight className="w-3 h-3" />
+                </button>
+              </div>
+
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5">
+                {(activeGender === "kids" ? KIDS_TRENDING : TRENDING_OUTFITS).map((item, idx) =>
+                  renderProductCard(item, idx, { showFooterBar: false, showRating: false })
+                )}
+              </div>
+            </section>
+          </div>
+
+          {/* ------------------------------------------------------------- */}
+          {/* SECTION 4: Continuous Moving Designer Logos Trail Strip       */}
+          {/* Full-Bleed: Touching leftmost end to rightmost end of screen  */}
+          {/* ------------------------------------------------------------- */}
+          <section
+            id="designer-ateliers-trail"
+            aria-label="Haute Couture Designer Ateliers"
+            className="relative w-full my-12 sm:my-14 overflow-hidden"
+          >
+            <DesignerLogosMarquee />
+          </section>
+
+          {/* Lower Discovery Sections (Contained to 1240px) */}
+          <div className="relative z-10 max-w-[1240px] mx-auto px-5 sm:px-8 space-y-12 sm:space-y-14">
+            {/* ------------------------------- */}
+            {/* SECTION 5: Bestsellers           */}
+            {/* ------------------------------- */}
+            <section id="bestsellers">
+              <div className="flex items-baseline justify-between mb-4">
+                <h2
+                  className="text-[22px] sm:text-[25px] text-[#321218] font-normal font-prata"
+                  style={{ fontFamily: "var(--font-prata), 'Prata', Georgia, serif" }}
+                >
+                  Bestsellers <span className="text-[#8A6D63] mx-1">•</span> Most Coveted Pieces
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveCategoryFilter(null);
+                    setCustomerSection("catalog");
+                    if (typeof window !== "undefined") {
+                      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+                    }
+                  }}
+                  className="inline-flex items-center gap-1 text-[8.5px] tracking-[0.18em] uppercase text-[#6D4F4B] hover:text-[#45141C] font-sans transition-colors cursor-pointer"
+                >
+                  VIEW ALL COLLECTIONS <ArrowRight className="w-2.5 h-2.5" />
+                </button>
+              </div>
+
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5">
+                {BESTSELLERS.map((item, idx) =>
+                  renderProductCard(item, idx, { showFooterBar: true, showRating: false })
+                )}
+              </div>
+            </section>
+          </div>
+        </div>
+
+        {/* ======================================================== */}
+        {/* 5. ARCHIVAL LOOKBOOK LIGHTBOX MODAL                      */}
+        <AnimatePresence>
+          {lookbookOpen && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setLookbookOpen(false)}
+              className="fixed inset-0 z-[80] bg-[#1F070B]/85 backdrop-blur-sm flex items-center justify-center p-4"
+            >
+              <motion.div
+                initial={{ opacity: 0, scale: 0.96, y: 12 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.96, y: 12 }}
+                transition={{ duration: 0.35, ease: EASE_LUXURY }}
+                onClick={(e) => e.stopPropagation()}
+                className="w-full max-w-[780px] bg-[#FAF2E8] border border-[#E0CEBC] shadow-2xl overflow-hidden grid grid-cols-1 md:grid-cols-12"
+              >
+                <div className="md:col-span-6 aspect-[4/4.6] bg-[#3E1017] overflow-hidden">
+                  <img
+                    src={asset(LOOKBOOK_PLATES[lookbookIndex].image)}
+                    alt={LOOKBOOK_PLATES[lookbookIndex].title}
+                    className="w-full h-full object-cover object-top"
+                  />
+                </div>
+
+                <div className="md:col-span-6 p-7 flex flex-col justify-between">
+                  <div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-[9px] tracking-[0.22em] uppercase text-[#8A6D63] font-sans">
+                        {LOOKBOOK_PLATES[lookbookIndex].plate}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setLookbookOpen(false)}
+                        className="p-1 text-[#6D4F4B] hover:text-[#321218] cursor-pointer"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    </div>
+
+                    <h3
+                      className="mt-4 text-[24px] leading-snug text-[#321218] font-normal font-prata"
+                      style={{ fontFamily: "var(--font-prata), 'Prata', Georgia, serif" }}
+                    >
+                      {LOOKBOOK_PLATES[lookbookIndex].title}
+                    </h3>
+                    <p className="mt-1 text-[10px] tracking-[0.16em] uppercase text-[#7B524D] font-sans">
+                      {LOOKBOOK_PLATES[lookbookIndex].atelier}
+                    </p>
+                    <p className="mt-4 text-[11.5px] leading-[1.65] text-[#5B423E] font-sans">
+                      {LOOKBOOK_PLATES[lookbookIndex].note}
+                    </p>
+                  </div>
+
+                  <div className="pt-6 border-t border-[#E6D6C7] space-y-4">
+                    <div className="flex items-center justify-between text-[9px] tracking-[0.18em] uppercase font-sans">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setLookbookIndex(
+                            (prev) => (prev - 1 + LOOKBOOK_PLATES.length) % LOOKBOOK_PLATES.length
+                          )
+                        }
+                        className="px-3 py-1.5 border border-[#D8C3B2] hover:bg-[#45141C] hover:text-white transition-colors cursor-pointer"
+                      >
+                        Previous Plate
+                      </button>
+                      <span className="text-[#8A6D63]">
+                        0{lookbookIndex + 1} / 0{LOOKBOOK_PLATES.length}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setLookbookIndex((prev) => (prev + 1) % LOOKBOOK_PLATES.length)
+                        }
+                        className="px-3 py-1.5 border border-[#D8C3B2] hover:bg-[#45141C] hover:text-white transition-colors cursor-pointer"
+                      >
+                        Next Plate
+                      </button>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setLookbookOpen(false);
+                        onOpenCustomRequest();
+                      }}
+                      className="w-full py-2.5 bg-[#45141C] hover:bg-[#5E1E28] text-[#FAF3EB] text-[9.5px] tracking-[0.2em] uppercase font-sans transition-colors cursor-pointer"
+                    >
+                      Commission This Silhouette
+                    </button>
+                  </div>
+                </div>
+              </motion.div>
             </motion.div>
           )}
         </AnimatePresence>
       </div>
-
-      {/* ======================================================== */}
-      {/* 2. CINEMATIC HERO SLIDER (4 Editorial Slides • 7s Timer) */}
-      {/* ======================================================== */}
-      <div className="relative">
-        <CinematicHeroSlider
-          onOpenLookbook={() => {
-            setLookbookIndex(0);
-            setLookbookOpen(true);
-          }}
-        />
-        {/* Continuous Satin Silk Wave Seam Across Bottom */}
-        <div className="absolute left-0 right-0 -bottom-px z-30 pointer-events-none">
-          <SatinSilkWaveSeam variant="hero-to-body" />
-        </div>
-      </div>
-
-      {/* ======================================================== */}
-      {/* 3. ATELIER BODY CANVAS (Sections 1 - 5)                  */}
-      {/* ======================================================== */}
-      <div
-        className="relative overflow-hidden pb-14 sm:pb-20 bg-[#FAF7F2]"
-        style={{
-          backgroundColor: "#FAF7F2"
-        }}
-      >
-        {/* Continuous Left & Right Billowing Satin Silk Margin Curtains with Golden Botanicals */}
-        <LeftSilkMarginCurtain className="hidden xl:block absolute left-0 top-0 bottom-0 w-[105px] 2xl:w-[145px] z-0 opacity-100 pointer-events-none" />
-        <RightSilkMarginCurtain className="hidden xl:block absolute right-0 top-0 bottom-0 w-[105px] 2xl:w-[145px] z-0 opacity-100 pointer-events-none" />
-
-        <div className="relative z-10 max-w-[1240px] mx-auto px-5 sm:px-8 pt-6 sm:pt-10 space-y-12 sm:space-y-14">
-          {/* ------------------------------------------------------------- */}
-          {/* SECTION 1: 3D Clustered Signature Collections (Hover to Unfold) */}
-          {/* ------------------------------------------------------------- */}
-          <SignatureCollectionsCluster />
-
-          {/* Subtle Divider Rule: — SHOP BY CATEGORY — + Inline MEN | WOMEN | KIDS */}
-          <div className="space-y-4">
-            <div className="flex flex-wrap items-center justify-center gap-4 py-1">
-              <span className="h-px flex-1 max-w-[140px] bg-[#D8C3B2]" />
-              <div className="flex items-center gap-4 text-[9px] tracking-[0.24em] uppercase text-[#8A6D63] font-sans">
-                <button
-                  type="button"
-                  onClick={() =>
-                    setInlineCategoryGender((prev) => (prev ? null : activeGender))
-                  }
-                  className="hover:text-[#45141C] transition-colors cursor-pointer"
-                >
-                  SHOP BY CATEGORY
-                </button>
-                <span className="text-[#D8C3B2]" aria-hidden="true">•</span>
-                {(["men", "women", "kids"] as const).map((g) => (
-                  <button
-                    key={g}
-                    type="button"
-                    onClick={() => {
-                      setActiveGender(g);
-                      setInlineCategoryGender((prev) => (prev === g ? null : g));
-                    }}
-                    className={`transition-colors cursor-pointer ${
-                      inlineCategoryGender === g
-                        ? "text-[#45141C] font-semibold underline underline-offset-4"
-                        : "hover:text-[#45141C]"
-                    }`}
-                  >
-                    {g.toUpperCase()}
-                  </button>
-                ))}
-              </div>
-              <span className="h-px flex-1 max-w-[140px] bg-[#D8C3B2]" />
-            </div>
-
-            <AnimatePresence>
-              {inlineCategoryGender && (
-                <motion.div
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: "auto" }}
-                  exit={{ opacity: 0, height: 0 }}
-                  transition={{ duration: 0.35, ease: EASE_LUXURY }}
-                  className="overflow-hidden"
-                >
-                  <div className="bg-[#FDF9F5] border-[1.5px] border-[#C59347]/65 p-4 sm:p-5 transition-all duration-500 hover:border-[#C59347] hover:shadow-md gold-lined-box">
-                    <div className="flex items-center justify-between mb-3.5 pb-2 border-b border-[#EFE3D7]">
-                      <span
-                        className="text-[15px] tracking-[0.08em] uppercase text-[#321218]"
-                        style={{ fontFamily: "var(--font-nevrada), 'Nevrada', var(--font-cormorant), 'Playfair Display', serif" }}
-                      >
-                        {inlineCategoryGender === "kids" ? "KIDS’ CATEGORY ARCHIVE" : `${inlineCategoryGender.toUpperCase()}’S CATEGORY ARCHIVE`}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => setInlineCategoryGender(null)}
-                        className="text-[9px] tracking-[0.18em] uppercase text-[#8A6D63] hover:text-[#45141C] cursor-pointer"
-                      >
-                        HIDE
-                      </button>
-                    </div>
-                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5">
-                      {getCategoryTiles(inlineCategoryGender).map((tile) => (
-                        <button
-                          key={tile.name}
-                          type="button"
-                          onClick={() => {
-                            handleCategorySelect(inlineCategoryGender, tile.name);
-                            showToast(`Exploring ${inlineCategoryGender.toUpperCase()}’s ${tile.name}`);
-                          }}
-                          className="group flex flex-col items-center text-center cursor-pointer"
-                        >
-                          <div className="w-full aspect-[4/3] bg-white border-[1.5px] border-[#C59347]/50 group-hover:border-[#C59347] group-hover:shadow-sm p-1.5 mb-1.5 flex items-center justify-center overflow-hidden transition-all duration-300">
-                            <img
-                              src={asset(tile.image)}
-                              alt={tile.name}
-                              className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500"
-                            />
-                          </div>
-                          <span
-                            className="text-[12px] text-[#321218] group-hover:text-[#6B1F2B] leading-snug"
-                            style={{ fontFamily: "var(--font-nevrada), 'Nevrada', var(--font-cormorant), 'Playfair Display', serif" }}
-                          >
-                            {tile.name}
-                          </span>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
-
-          {/* ------------------------------- */}
-          {/* SECTION 2: New Arrivals          */}
-          {/* ------------------------------- */}
-          <section id="new-arrivals">
-            <div className="flex items-baseline justify-between mb-4">
-              <h2
-                className="text-[22px] sm:text-[25px] text-[#321218] font-normal font-prata"
-                style={{ fontFamily: "var(--font-prata), 'Prata', Georgia, serif" }}
-              >
-                {activeGender === "kids" ? "New Arrivals • Kids’ Archival Collection" : "New Arrivals • Fresh from the ateliers"}
-              </h2>
-              <button
-                type="button"
-                onClick={() => {
-                  setActiveCategoryFilter(null);
-                  setCustomerSection("catalog");
-                  if (typeof window !== "undefined") {
-                    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-                  }
-                }}
-                className="inline-flex items-center gap-1 text-[8.5px] tracking-[0.18em] uppercase text-[#6D4F4B] hover:text-[#45141C] font-sans transition-colors cursor-pointer"
-              >
-                VIEW ALL COLLECTIONS <ArrowRight className="w-2.5 h-2.5" />
-              </button>
-            </div>
-
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5">
-              {(activeGender === "kids" ? KIDS_NEW_ARRIVALS : NEW_ARRIVALS).map((item, idx) =>
-                renderProductCard(item, idx, { showFooterBar: true, showRating: false })
-              )}
-            </div>
-          </section>
-
-          {/* ------------------------------- */}
-          {/* SECTION 3: Trending Designer     */}
-          {/* ------------------------------- */}
-          <section id="trending-outfits">
-            <div className="flex items-baseline justify-between mb-4">
-              <h2
-                className="text-[22px] sm:text-[25px] text-[#321218] font-normal font-prata"
-                style={{ fontFamily: "var(--font-prata), 'Prata', Georgia, serif" }}
-              >
-                {activeGender === "kids" ? "Trending Kids’ Designer Outfits" : "Trending Designer Outfits"}
-              </h2>
-              <button
-                type="button"
-                onClick={() => {
-                  setActiveCategoryFilter(null);
-                  setCustomerSection("catalog");
-                  if (typeof window !== "undefined") {
-                    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-                  }
-                }}
-                className="inline-flex items-center gap-1.5 text-[8.5px] tracking-[0.18em] uppercase font-medium text-[#3B171D] hover:text-[#6B1F2B] font-sans transition-colors cursor-pointer"
-              >
-                VIEW ALL COLLECTIONS <ArrowRight className="w-3 h-3" />
-              </button>
-            </div>
-
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5">
-              {(activeGender === "kids" ? KIDS_TRENDING : TRENDING_OUTFITS).map((item, idx) =>
-                renderProductCard(item, idx, { showFooterBar: false, showRating: false })
-              )}
-            </div>
-          </section>
-        </div>
-
-        {/* ------------------------------------------------------------- */}
-        {/* SECTION 4: Continuous Moving Designer Logos Trail Strip       */}
-        {/* Full-Bleed: Touching leftmost end to rightmost end of screen  */}
-        {/* ------------------------------------------------------------- */}
-        <section
-          id="designer-ateliers-trail"
-          aria-label="Haute Couture Designer Ateliers"
-          className="relative w-full my-12 sm:my-14 overflow-hidden"
-        >
-          <DesignerLogosMarquee />
-        </section>
-
-        {/* Lower Discovery Sections (Contained to 1240px) */}
-        <div className="relative z-10 max-w-[1240px] mx-auto px-5 sm:px-8 space-y-12 sm:space-y-14">
-          {/* ------------------------------- */}
-          {/* SECTION 5: Bestsellers           */}
-          {/* ------------------------------- */}
-          <section id="bestsellers">
-            <div className="flex items-baseline justify-between mb-4">
-              <h2
-                className="text-[22px] sm:text-[25px] text-[#321218] font-normal font-prata"
-                style={{ fontFamily: "var(--font-prata), 'Prata', Georgia, serif" }}
-              >
-                Bestsellers <span className="text-[#8A6D63] mx-1">•</span> Most Coveted Pieces
-              </h2>
-              <button
-                type="button"
-                onClick={() => {
-                  setActiveCategoryFilter(null);
-                  setCustomerSection("catalog");
-                  if (typeof window !== "undefined") {
-                    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-                  }
-                }}
-                className="inline-flex items-center gap-1 text-[8.5px] tracking-[0.18em] uppercase text-[#6D4F4B] hover:text-[#45141C] font-sans transition-colors cursor-pointer"
-              >
-                VIEW ALL COLLECTIONS <ArrowRight className="w-2.5 h-2.5" />
-              </button>
-            </div>
-
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5">
-              {BESTSELLERS.map((item, idx) =>
-                renderProductCard(item, idx, { showFooterBar: true, showRating: false })
-              )}
-            </div>
-          </section>
-        </div>
-      </div>
-
-      {/* ======================================================== */}
-      {/* 5. ARCHIVAL LOOKBOOK LIGHTBOX MODAL                      */}
-      <AnimatePresence>
-        {lookbookOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setLookbookOpen(false)}
-            className="fixed inset-0 z-[80] bg-[#1F070B]/85 backdrop-blur-sm flex items-center justify-center p-4"
-          >
-            <motion.div
-              initial={{ opacity: 0, scale: 0.96, y: 12 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.96, y: 12 }}
-              transition={{ duration: 0.35, ease: EASE_LUXURY }}
-              onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-[780px] bg-[#FAF2E8] border border-[#E0CEBC] shadow-2xl overflow-hidden grid grid-cols-1 md:grid-cols-12"
-            >
-              <div className="md:col-span-6 aspect-[4/4.6] bg-[#3E1017] overflow-hidden">
-                <img
-                  src={asset(LOOKBOOK_PLATES[lookbookIndex].image)}
-                  alt={LOOKBOOK_PLATES[lookbookIndex].title}
-                  className="w-full h-full object-cover object-top"
-                />
-              </div>
-
-              <div className="md:col-span-6 p-7 flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-[9px] tracking-[0.22em] uppercase text-[#8A6D63] font-sans">
-                      {LOOKBOOK_PLATES[lookbookIndex].plate}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setLookbookOpen(false)}
-                      className="p-1 text-[#6D4F4B] hover:text-[#321218] cursor-pointer"
-                    >
-                      <X className="w-4 h-4" />
-                    </button>
-                  </div>
-
-                  <h3
-                    className="mt-4 text-[24px] leading-snug text-[#321218] font-normal font-prata"
-                    style={{ fontFamily: "var(--font-prata), 'Prata', Georgia, serif" }}
-                  >
-                    {LOOKBOOK_PLATES[lookbookIndex].title}
-                  </h3>
-                  <p className="mt-1 text-[10px] tracking-[0.16em] uppercase text-[#7B524D] font-sans">
-                    {LOOKBOOK_PLATES[lookbookIndex].atelier}
-                  </p>
-                  <p className="mt-4 text-[11.5px] leading-[1.65] text-[#5B423E] font-sans">
-                    {LOOKBOOK_PLATES[lookbookIndex].note}
-                  </p>
-                </div>
-
-                <div className="pt-6 border-t border-[#E6D6C7] space-y-4">
-                  <div className="flex items-center justify-between text-[9px] tracking-[0.18em] uppercase font-sans">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setLookbookIndex(
-                          (prev) => (prev - 1 + LOOKBOOK_PLATES.length) % LOOKBOOK_PLATES.length
-                        )
-                      }
-                      className="px-3 py-1.5 border border-[#D8C3B2] hover:bg-[#45141C] hover:text-white transition-colors cursor-pointer"
-                    >
-                      Previous Plate
-                    </button>
-                    <span className="text-[#8A6D63]">
-                      0{lookbookIndex + 1} / 0{LOOKBOOK_PLATES.length}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setLookbookIndex((prev) => (prev + 1) % LOOKBOOK_PLATES.length)
-                      }
-                      className="px-3 py-1.5 border border-[#D8C3B2] hover:bg-[#45141C] hover:text-white transition-colors cursor-pointer"
-                    >
-                      Next Plate
-                    </button>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setLookbookOpen(false);
-                      onOpenCustomRequest();
-                    }}
-                    className="w-full py-2.5 bg-[#45141C] hover:bg-[#5E1E28] text-[#FAF3EB] text-[9.5px] tracking-[0.2em] uppercase font-sans transition-colors cursor-pointer"
-                  >
-                    Commission This Silhouette
-                  </button>
-                </div>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
     </MotionConfig>
   );
 };

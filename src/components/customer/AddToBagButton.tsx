@@ -134,8 +134,8 @@ export const AddToBagButton: React.FC<AddToBagButtonProps> = ({
         onClick={handleAdd}
         className={`px-3.5 py-1.5 rounded-full bg-gradient-to-b from-[#FCF7F0] to-[#F3E4D2] hover:from-[#3A0E1E] hover:to-[#542333] text-[#3A0E1E] hover:text-[#F6DFC4] border border-[#D4B07A]/70 hover:border-[#D4AF37] text-[11px] font-serif font-bold tracking-wider transition-all duration-200 cursor-pointer flex items-center gap-1.5 active:scale-95 shadow-xs select-none ${className}`}
       >
-        <LuxuryCartIcon variant="add" className="w-4 h-4 text-[#A67C37] group-hover:text-[#F6DFC4]" strokeWidth={1.6} />
-        <span>ADD TO BAG</span>
+        <LuxuryCartIcon variant="add" className="w-4 h-4 text-[#A67C37] group-hover:text-[#F6DFC4]" strokeWidth={1.65} />
+        <span>ADD TO SHOPPING CART</span>
       </button>
     );
   }
@@ -181,7 +181,7 @@ export const AddToBagButton: React.FC<AddToBagButtonProps> = ({
         className={`py-3.5 rounded-full bg-gradient-to-r from-[#2B0B17] to-[#3A0E1E] hover:from-[#3A0E1E] hover:to-[#542333] text-[#F6DFC4] border border-[#D4AF37]/50 font-serif font-bold text-xs uppercase tracking-wider shadow-lg transition-all text-center flex items-center justify-center gap-2 cursor-pointer select-none active:scale-[0.99] ${className}`}
       >
         <LuxuryCartIcon variant="add" className="w-4 h-4 text-[#D4AF37]" />
-        <span>Add to Shopping Bag</span>
+        <span>Add to Shopping Cart</span>
       </button>
     );
   }
@@ -273,7 +273,7 @@ export const AddToBagButton: React.FC<AddToBagButtonProps> = ({
         className={`w-full py-1.5 rounded-lg bg-gradient-to-r from-[#FDF6EE] to-[#F5E4D0] hover:from-[#3A0E1E] hover:to-[#542333] text-[#3A0E1E] hover:text-[#F6DFC4] text-[10px] font-semibold uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 border border-[#D4B07A]/70 hover:border-[#D4AF37] cursor-pointer select-none active:scale-[0.99] ${className}`}
       >
         <LuxuryCartIcon variant="add" className="w-3.5 h-3.5 text-[#A67C37]" />
-        <span>Add to Bag</span>
+        <span>Add to Shopping Cart</span>
       </button>
     );
   }
