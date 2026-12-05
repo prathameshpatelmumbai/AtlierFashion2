@@ -4,6 +4,7 @@ import React, { useState, useMemo, useEffect } from "react";
 import { useStudio } from "@/context/StudioContext";
 import { ListedProduct } from "@/types/studio";
 import { CATALOG_PRODUCTS, CatalogProduct } from "@/data/catalogProducts";
+import { searchCatalogProducts } from "@/lib/product-search";
 import { 
   Filter, 
   ChevronDown, 
@@ -64,8 +65,15 @@ export const CustomerCatalog: React.FC<CustomerCatalogProps> = ({
     setSelectedProductId,
     addToCart,
     showToast,
-    customerSearchQuery
+    customerSearchQuery,
+    setCustomerSearchQuery
   } = useStudio();
+
+  // Cross-department search scope when searching cleanly ("all" unless narrowed explicitly)
+  const [searchDepartmentScope, setSearchDepartmentScope] = useState<"all" | "men" | "women" | "kids">("all");
+  useEffect(() => {
+    setSearchDepartmentScope("all");
+  }, [customerSearchQuery]);
 
   // Active filter state - completely deselected by default
   const [selectedCollections, setSelectedCollections] = useState<string[]>(
@@ -123,6 +131,13 @@ export const CustomerCatalog: React.FC<CustomerCatalogProps> = ({
 
   const handleGenderSwitch = (gender: "men" | "women" | "kids") => {
     setActiveGender(gender);
+    if (customerSearchQuery.trim()) {
+      setSearchDepartmentScope((prev) => (prev === gender ? "all" : gender));
+      if (typeof window !== "undefined") {
+        window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+      }
+      return;
+    }
     setActiveCategoryFilter(null);
     setSelectedCategories([]);
     setSelectedFabrics([]);
@@ -166,6 +181,8 @@ export const CustomerCatalog: React.FC<CustomerCatalogProps> = ({
     setSelectedDesigners([]);
     setPriceRange("all");
     setActiveCategoryFilter(null);
+    setCustomerSearchQuery("");
+    setSearchDepartmentScope("all");
     showToast("Filters reset to all archival works");
   };
 
@@ -325,12 +342,33 @@ function matchCategory(selectedCat: string, product: CatalogProduct): boolean {
   // Curated Archival Catalog Products for Men, Women & Kids (36 pieces total)
   const catalogProducts: CatalogProduct[] = CATALOG_PRODUCTS;
 
-  // Filtered pieces based on active gender, categories, fabrics, sizes, designers, and price
+  // Filtered pieces based on accurate product search (all departments) or active gender + sidebar filters
+  const activeSearchMeta = useMemo(() => {
+    if (!customerSearchQuery || !customerSearchQuery.trim()) return null;
+    return searchCatalogProducts(customerSearchQuery.trim(), catalogProducts);
+  }, [customerSearchQuery, catalogProducts]);
+
   const filteredProducts = useMemo(() => {
-    return catalogProducts
+    const scoreMap = new Map<string, number>();
+    let baseList: CatalogProduct[];
+
+    if (activeSearchMeta) {
+      baseList = activeSearchMeta.hits.map((h) => {
+        scoreMap.set(h.product.id, h.score);
+        return h.product;
+      });
+    } else {
+      baseList = catalogProducts;
+    }
+
+    return baseList
       .filter((item) => {
-        // Department / Gender filter
-        if (item.gender !== activeGender) {
+        // Department filter: when searching, allow cross-department unless user explicitly picks a department
+        if (activeSearchMeta) {
+          if (searchDepartmentScope !== "all" && item.gender !== searchDepartmentScope) {
+            return false;
+          }
+        } else if (item.gender !== activeGender) {
           return false;
         }
 
@@ -386,28 +424,20 @@ function matchCategory(selectedCat: string, product: CatalogProduct): boolean {
         if (priceRange === "75k-100k" && (item.price < 75000 || item.price > 100000)) return false;
         if (priceRange === "above-100k" && item.price <= 100000) return false;
 
-        // Neural / text search filter if active
-        if (customerSearchQuery && customerSearchQuery.trim()) {
-          const q = customerSearchQuery.toLowerCase().trim();
-          const matches =
-            item.title.toLowerCase().includes(q) ||
-            item.designer.toLowerCase().includes(q) ||
-            item.fabric.toLowerCase().includes(q) ||
-            (item.category && item.category.toLowerCase().includes(q)) ||
-            (item.subcategory && item.subcategory.toLowerCase().includes(q)) ||
-            (item.tags && item.tags.some((t) => t.toLowerCase().includes(q)));
-          if (!matches) return false;
-        }
-
         return true;
       })
       .sort((a, b) => {
         if (sortBy === "price-low") return a.price - b.price;
         if (sortBy === "price-high") return b.price - a.price;
+        if (activeSearchMeta) {
+          return (scoreMap.get(b.id) || 0) - (scoreMap.get(a.id) || 0);
+        }
         return 0;
       });
   }, [
     catalogProducts,
+    activeSearchMeta,
+    searchDepartmentScope,
     activeGender,
     selectedCollections,
     selectedCategories,
@@ -415,8 +445,7 @@ function matchCategory(selectedCat: string, product: CatalogProduct): boolean {
     selectedSizes,
     selectedDesigners,
     priceRange,
-    sortBy,
-    customerSearchQuery
+    sortBy
   ]);
 
   return (
@@ -428,17 +457,27 @@ function matchCategory(selectedCat: string, product: CatalogProduct): boolean {
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
               <div className="text-[11px] uppercase tracking-[0.2em] text-[#8F8178] font-mono mb-1">
-                HAUTE CURATED REPOSITORY • {activeGender.toUpperCase()}&apos;S SALON
+                {activeSearchMeta
+                  ? `CATALOG SEARCH RESULTS • ${
+                      searchDepartmentScope === "all"
+                        ? "ALL COLLECTIONS"
+                        : `${searchDepartmentScope.toUpperCase()}'S SALON`
+                    }`
+                  : `HAUTE CURATED REPOSITORY • ${activeGender.toUpperCase()}'S SALON`}
               </div>
               <div className="flex flex-wrap items-center gap-3 sm:gap-4 mt-0.5">
                 <h1 className="font-serif text-3xl sm:text-4xl text-[#231820]">
-                  {activeGender === "men"
+                  {activeSearchMeta
+                    ? `Results for “${activeSearchMeta.query}”`
+                    : activeGender === "men"
                     ? "Men's Clothing"
                     : activeGender === "women"
                     ? "Women's Couture"
                     : "Kids' Archival"}
-                  <span className="text-sm font-sans font-normal text-[#8F8178] ml-3 tracking-normal">
-                    ({activeGender === "kids" ? "842" : activeGender === "women" ? "1,420" : "1,248"} PIECES)
+                  <span className="font-numerals text-sm font-sans font-normal text-[#8F8178] ml-3 tracking-normal">
+                    ({activeSearchMeta
+                      ? `${filteredProducts.length} ${filteredProducts.length === 1 ? "PIECE" : "PIECES"} MATCHED`
+                      : `${activeGender === "kids" ? "842" : activeGender === "women" ? "1,420" : "1,248"} PIECES`})
                   </span>
                 </h1>
               </div>
@@ -494,12 +533,30 @@ function matchCategory(selectedCat: string, product: CatalogProduct): boolean {
       <div className="w-full bg-white pt-6 pb-20">
         <div className="max-w-[1520px] mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
           {/* Active Filter Chips Bar (Photo 2) */}
-          {(selectedCollections.length > 0 ||
+          {(Boolean(activeSearchMeta) ||
+            selectedCollections.length > 0 ||
             selectedCategories.length > 0 ||
             selectedFabrics.length > 0 ||
             selectedSizes.length > 0 ||
             selectedDesigners.length > 0) && (
             <div className="flex flex-wrap items-center gap-2">
+              {activeSearchMeta && (
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#3A0E1E] text-[#F6DFC4] border border-[#D4AF37]/60 text-xs font-sans tracking-wide shadow-xs">
+                  <span>Search: “{activeSearchMeta.query}”</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCustomerSearchQuery("");
+                      setSearchDepartmentScope("all");
+                    }}
+                    className="hover:text-rose-300 transition-colors cursor-pointer"
+                    title="Clear search query"
+                    aria-label="Clear search query"
+                  >
+                    <X className="w-3 h-3" />
+                  </button>
+                </span>
+              )}
               {selectedCollections.map((col) => (
                 <span
                   key={col}
@@ -621,7 +678,7 @@ function matchCategory(selectedCat: string, product: CatalogProduct): boolean {
             </div>
             <div className="grid grid-cols-3 gap-1.5">
               {GENDER_LOOP.map((g) => {
-                const isActive = g.key === activeGender;
+                const isActive = activeSearchMeta ? searchDepartmentScope === g.key : g.key === activeGender;
                 return (
                   <button
                     key={g.key}

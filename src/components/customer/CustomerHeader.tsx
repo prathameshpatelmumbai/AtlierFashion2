@@ -9,8 +9,6 @@ import {
   Search,
   User,
   LogOut,
-  Sparkles,
-  Wand2,
   ArrowRight,
   X,
   ChevronRight,
@@ -20,12 +18,14 @@ import {
   Heart,
   MapPin,
   CreditCard,
-  HelpCircle
+  HelpCircle,
+  TrendingUp,
+  Sparkles
 } from "lucide-react";
 import { StytellLogo } from "@/components/common/AltierLogo";
 import { LuxuryCartIcon } from "@/components/common/LuxuryCartIcon";
-import { rankGarmentsByQuery } from "@/lib/uvibe-search";
-import { parseFashionQuery } from "@/lib/uvibe-ai-engine";
+import { CATALOG_PRODUCTS, CatalogProduct } from "@/data/catalogProducts";
+import { POPULAR_PRODUCT_SEARCHES, searchCatalogProducts } from "@/lib/product-search";
 
 const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? (process.env.NODE_ENV === "production" ? "/AtlierFashion2" : "");
 const asset = (p: string) => {
@@ -34,14 +34,6 @@ const asset = (p: string) => {
   return `${BASE_PATH}${p.startsWith("/") ? "" : "/"}${p}`;
 };
 
-const CURATED_SYNTHESIS_PROMPTS = [
-  "Crimson velvet kalidar lehenga with zardozi",
-  "Burgundy cashmere architectural overcoat",
-  "Emerald raw silk sherwani with bullion embroidery",
-  "Organza silk pleated evening trench",
-  "Gold brocade bridal saree with heritage border"
-];
-
 export const CustomerHeader: React.FC = () => {
   const {
     customerSection,
@@ -49,6 +41,8 @@ export const CustomerHeader: React.FC = () => {
     heroSlideIndex,
     activeGender,
     setActiveGender,
+    setActiveCategoryFilter,
+    setActiveCollectionFilter,
     openGenderDrawer,
     setOpenGenderDrawer,
     customerSearchQuery,
@@ -61,7 +55,6 @@ export const CustomerHeader: React.FC = () => {
     customerProfile,
     logoutCustomer,
     listedProducts,
-    setUvibePrompt,
     showToast
   } = useStudio();
 
@@ -70,6 +63,7 @@ export const CustomerHeader: React.FC = () => {
   const userMenuRef = useRef<HTMLDivElement>(null);
 
   const [searchDropdownOpen, setSearchDropdownOpen] = useState(false);
+  const [highlightedIdx, setHighlightedIdx] = useState<number>(-1);
   const searchContainerRef = useRef<HTMLDivElement>(null);
   const [isScrolled, setIsScrolled] = useState(false);
 
@@ -95,34 +89,84 @@ export const CustomerHeader: React.FC = () => {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  // Real-time Text Synthesis ranking on the query
-  const ranking = useMemo(() => {
-    if (!customerSearchQuery || customerSearchQuery.trim().length < 2) return null;
-    return rankGarmentsByQuery(customerSearchQuery.trim(), {}, listedProducts);
-  }, [customerSearchQuery, listedProducts]);
+  // Merge authoritative Catalog repository + any extra studio listings without duplicates
+  const searchableProducts = useMemo<CatalogProduct[]>(() => {
+    const existingIds = new Set(CATALOG_PRODUCTS.map((p) => p.id));
+    const extras: CatalogProduct[] = (listedProducts || [])
+      .filter((lp) => lp.status === "ACTIVE" && !existingIds.has(lp.id))
+      .map((lp) => ({
+        id: lp.id,
+        title: lp.title,
+        designer: lp.designerName,
+        designerName: lp.designerName,
+        brandName: lp.brandName,
+        designerId: lp.designerId,
+        isPro: true,
+        collection: "Limited Editions",
+        badge: lp.category || "ATELIER EDITION",
+        category: lp.category,
+        subcategory: lp.subcategory,
+        tags: lp.tags,
+        fabric: lp.materials || lp.category,
+        price: lp.price,
+        originalPrice: lp.originalPrice || lp.price,
+        currency: lp.currency || "INR",
+        image: lp.images?.[0] || "",
+        images: lp.images || [],
+        sizes: lp.sizes || ["M", "L"],
+        gender: "women",
+        fitType: lp.fitType || "Tailored",
+        stretchability: lp.stretchability || "Standard",
+        materials: lp.materials || "",
+        lining: lp.lining || "",
+        careInstructions: lp.careInstructions || "",
+        shippingMode: lp.shippingMode || "Free Shipping",
+        packageDimensions: lp.packageDimensions || "",
+        packageWeight: lp.packageWeight || "",
+        status: lp.status === "ACTIVE" ? "ACTIVE" : "DELISTED",
+        availableStock: lp.availableStock,
+        initialStock: lp.initialStock,
+        isOneOfOne: lp.isOneOfOne,
+        viewsCount: lp.viewsCount,
+        orderCount: lp.orderCount,
+        createdAt: lp.createdAt,
+        description: lp.description || "",
+        dossier: [],
+      }));
+    return [...CATALOG_PRODUCTS, ...extras];
+  }, [listedProducts]);
 
-  // Real-time fashion attribute parsing (silhouettes, fabrics, colors, crafts)
-  const parsed = useMemo(() => {
-    if (!customerSearchQuery || customerSearchQuery.trim().length < 2) return null;
-    return parseFashionQuery(customerSearchQuery.trim());
-  }, [customerSearchQuery]);
+  // Real-time accurate multi-field catalog search
+  const searchResult = useMemo(() => {
+    if (!customerSearchQuery || customerSearchQuery.trim().length < 1) return null;
+    return searchCatalogProducts(customerSearchQuery.trim(), searchableProducts);
+  }, [customerSearchQuery, searchableProducts]);
 
-  const handleTriggerSynthesis = (overridePrompt?: string) => {
-    const query = (overridePrompt ?? customerSearchQuery).trim();
-    if (!query) {
-      setCustomerSection("uvibe");
-      setSelectedProductId(null);
-      setSearchDropdownOpen(false);
-      window.scrollTo({ top: 0, behavior: "smooth" });
-      return;
+  const handleProductSearch = (
+    overrideQuery?: string,
+    opts?: { gender?: "men" | "women" | "kids"; category?: string }
+  ) => {
+    const query = (overrideQuery ?? customerSearchQuery).trim();
+    setSelectedProductId(null);
+    setOpenGenderDrawer(null);
+    setActiveCollectionFilter(null);
+    setActiveCategoryFilter(opts?.category ?? null);
+    setCustomerSearchQuery(query);
+
+    if (opts?.gender) {
+      setActiveGender(opts.gender);
+    } else if (query) {
+      const res = searchCatalogProducts(query, searchableProducts);
+      if (res.detectedGender) {
+        setActiveGender(res.detectedGender);
+      } else if (res.suggestedDepartments.length === 1) {
+        setActiveGender(res.suggestedDepartments[0].gender);
+      }
     }
 
-    setCustomerSearchQuery(query);
-    setUvibePrompt(query);
-    setSelectedProductId(null);
-    setCustomerSection("uvibe");
+    setCustomerSection("catalog");
     setSearchDropdownOpen(false);
-    showToast(`✨ Synthesizing "${query}" in UVIBE Studio...`);
+    setHighlightedIdx(-1);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -356,18 +400,40 @@ export const CustomerHeader: React.FC = () => {
               onFocus={() => setSearchDropdownOpen(true)}
               onChange={(e) => {
                 setCustomerSearchQuery(e.target.value);
+                setHighlightedIdx(-1);
                 setSearchDropdownOpen(true);
               }}
               onKeyDown={(e) => {
+                const topList = searchResult?.hits.slice(0, 5) || [];
+                if (e.key === "ArrowDown" && topList.length > 0) {
+                  e.preventDefault();
+                  setSearchDropdownOpen(true);
+                  setHighlightedIdx((prev) => (prev + 1) % topList.length);
+                  return;
+                }
+                if (e.key === "ArrowUp" && topList.length > 0) {
+                  e.preventDefault();
+                  setSearchDropdownOpen(true);
+                  setHighlightedIdx((prev) => (prev <= 0 ? topList.length - 1 : prev - 1));
+                  return;
+                }
                 if (e.key === "Enter") {
                   e.preventDefault();
-                  handleTriggerSynthesis();
+                  if (highlightedIdx >= 0 && topList[highlightedIdx]) {
+                    setSelectedProductId(topList[highlightedIdx].product.id);
+                    setSearchDropdownOpen(false);
+                    setHighlightedIdx(-1);
+                  } else {
+                    handleProductSearch();
+                  }
                 }
                 if (e.key === "Escape") {
                   setSearchDropdownOpen(false);
+                  setHighlightedIdx(-1);
                 }
               }}
               placeholder="What are you looking for?"
+              aria-label="Search products"
               className="w-full h-9 pl-4 sm:pl-5 pr-12 rounded-full bg-[#F7F4F0]/95 hover:bg-[#FAF8F5] focus:bg-white text-[12px] text-[#231820] placeholder:text-[#6E6762] border border-[#E5DDD3] focus:border-[#C5A059]/60 shadow-[0_2px_12px_rgba(0,0,0,0.08),inset_0_1px_1px_rgba(255,255,255,0.85)] focus:outline-none transition-all font-sans"
             />
 
@@ -377,180 +443,201 @@ export const CustomerHeader: React.FC = () => {
                   type="button"
                   onClick={() => {
                     setCustomerSearchQuery("");
+                    setHighlightedIdx(-1);
                   }}
                   className="p-1 text-[#7A716A] hover:text-[#231820] transition-colors cursor-pointer"
                   title="Clear search"
+                  aria-label="Clear search"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
               )}
               <button
                 type="button"
-                onClick={() => handleTriggerSynthesis()}
+                onClick={() => handleProductSearch()}
                 className="p-1 text-[#5A534E] hover:text-[#231820] rounded-full transition-colors cursor-pointer"
-                title="Synthesize query in UVIBE"
-                aria-label="Synthesize query"
+                title="Search products"
+                aria-label="Search products"
               >
                 <Search className="w-4 h-4" strokeWidth={1.75} />
               </button>
             </div>
           </div>
 
-          {/* Text Synthesis Real-Time Dropdown */}
+          {/* Standard Real-Time Catalog Search Dropdown */}
           {searchDropdownOpen && (
-            <div className="absolute right-0 top-full mt-2 w-[390px] sm:w-[430px] rounded-xl bg-[#240812] border border-[#C59347]/40 shadow-[0_12px_45px_rgba(0,0,0,0.85),0_0_25px_rgba(197,147,71,0.25)] py-2 z-50 text-left backdrop-blur-md overflow-hidden">
-              {/* Header Badge */}
-              <div className="flex items-center justify-between px-3.5 py-2 border-b border-[#C59347]/20 bg-[#1A050D]">
-                <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wider text-[#C59347] font-semibold">
-                  <Wand2 className="w-3.5 h-3.5 text-[#D4AF37]" />
-                  <span>Text Synthesis Engine</span>
+            <div
+              role="listbox"
+              aria-label="Product search results"
+              className="absolute right-0 top-full mt-2 w-[380px] sm:w-[440px] rounded-2xl bg-[#FAF6F1] border border-[#DFCBB5] shadow-[0_20px_50px_-12px_rgba(32,16,20,0.24)] z-50 text-left overflow-hidden"
+            >
+              {/* Header Strip */}
+              <div className="flex items-center justify-between px-4 py-2.5 border-b border-[#EADBC9] bg-[#F3EAE0]">
+                <div className="flex items-center gap-2 text-[10.5px] font-sans uppercase tracking-[0.14em] text-[#5B4535] font-semibold">
+                  <Search className="w-3.5 h-3.5 text-[#8C6D46]" />
+                  <span>{searchResult ? "Search Results" : "Popular Searches"}</span>
                 </div>
-                {ranking?.overallConfidence ? (
-                  <span className="text-[9.5px] font-mono px-2 py-0.5 rounded-[2px] bg-[#3B1218] text-[#F7E7CE] font-bold border border-[#C59347]/30">
-                    Match {ranking.overallConfidence}%
+                {searchResult ? (
+                  <span className="font-numerals text-[11px] px-2.5 py-0.5 rounded-full bg-white text-[#3A0E1E] font-semibold border border-[#DFCBB5]">
+                    {searchResult.totalCount} {searchResult.totalCount === 1 ? "item" : "items"}
                   </span>
                 ) : (
-                  <span className="text-[9px] font-mono text-[#E8D2B7]/60">
-                    Press Enter to Synthesize
+                  <span className="text-[10.5px] font-sans text-[#7E6959]">
+                    Press Enter to search catalog
                   </span>
                 )}
               </div>
 
-              {/* Parsed Attributes Strip if detected */}
-              {parsed && (parsed.detectedSilhouettes.length > 0 || parsed.detectedFabrics.length > 0 || parsed.detectedColors.length > 0 || parsed.detectedCrafts.length > 0) && (
-                <div className="flex flex-wrap items-center gap-1 px-3.5 py-1.5 border-b border-[#C59347]/15 bg-[#2B0A15]/80">
-                  <span className="text-[9px] font-mono uppercase tracking-wider text-[#C59347]/70 mr-1">Parsed:</span>
-                  {parsed.detectedSilhouettes.map((c: string) => (
-                    <span key={c} className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-[#3B1218] text-[#FAF4ED] border border-[#C59347]/30">
-                      {c}
-                    </span>
-                  ))}
-                  {parsed.detectedFabrics.map((f: string) => (
-                    <span key={f} className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-[#3B1218] text-[#FAF4ED] border border-[#C59347]/30">
-                      {f}
-                    </span>
-                  ))}
-                  {parsed.detectedColors.map((col: string) => (
-                    <span key={col} className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-[#3B1218] text-[#FAF4ED] border border-[#C59347]/30">
-                      {col}
-                    </span>
-                  ))}
-                  {parsed.detectedCrafts.map((cr: string) => (
-                    <span key={cr} className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-[#3B1218] text-[#FAF4ED] border border-[#C59347]/30">
-                      {cr}
-                    </span>
-                  ))}
-                </div>
-              )}
+              {searchResult ? (
+                searchResult.hits.length > 0 ? (
+                  <div>
+                    {/* Optional spelling notice when typo recovery matched */}
+                    {searchResult.isFuzzyFallback && (
+                      <div className="px-4 py-1.5 bg-[#FDF4E7] border-b border-[#EADBC9] text-[11px] font-sans text-[#6E5133]">
+                        Showing closest spelling matches for “{searchResult.query}”
+                      </div>
+                    )}
 
-              {/* If ranking has topMatch */}
-              {ranking?.topMatch ? (
-                <div className="p-3 border-b border-[#C59347]/15 space-y-2">
-                  <div className="text-[9.5px] font-mono uppercase tracking-wider text-[#E8D2B7]/70 flex items-center justify-between">
-                    <span>Top Synthesized Match</span>
-                    <span className="text-[#C59347] font-semibold">{ranking.topMatch.matchScore}% Neural Match</span>
-                  </div>
-
-                  <div
-                    onClick={() => {
-                      if (ranking.topMatch?.id) {
-                        setSelectedProductId(ranking.topMatch.id);
-                        setSearchDropdownOpen(false);
-                      } else {
-                        handleTriggerSynthesis();
-                      }
-                    }}
-                    className="flex items-center gap-3 p-2 rounded-lg bg-[#320C18]/90 hover:bg-[#3D101E] border border-[#C59347]/25 transition-all cursor-pointer group"
-                  >
-                    <img
-                      src={asset(ranking.topMatch.image)}
-                      alt={ranking.topMatch.title}
-                      className="w-12 h-16 rounded object-cover object-top border border-[#C59347]/30 shrink-0"
-                    />
-                    <div className="flex-1 min-w-0">
-                      <div className="text-[12px] font-serif font-bold text-[#FAF4ED] truncate group-hover:text-[#E8D2B7] transition-colors">
-                        {ranking.topMatch.title}
-                      </div>
-                      <div className="text-[10px] text-[#C59347] font-mono truncate">
-                        {ranking.topMatch.silhouette} • {ranking.topMatch.fabrics?.join(", ") || "Artisan weave"}
-                      </div>
-                      <div className="text-[11px] font-mono text-[#FAF4ED]/90 mt-1 font-semibold">
-                        ₹{ranking.topMatch.price.toLocaleString("en-IN")}
-                      </div>
-                    </div>
-                    <ChevronRight className="w-4 h-4 text-[#C59347]/70 group-hover:text-[#FAF4ED] transition-colors shrink-0" />
-                  </div>
-
-                  {/* Secondary matches preview */}
-                  {ranking.similarSuggestions.length > 0 && (
-                    <div className="pt-1 space-y-1.5">
-                      <div className="text-[9px] font-mono uppercase tracking-wider text-[#E8D2B7]/60">
-                        Related Neural Recommendations
-                      </div>
-                      <div className="grid grid-cols-2 gap-2">
-                        {ranking.similarSuggestions.slice(0, 2).map((item) => (
-                          <div
-                            key={item.id}
-                            onClick={() => {
-                              setSelectedProductId(item.id);
-                              setSearchDropdownOpen(false);
-                            }}
-                            className="flex items-center gap-2 p-1.5 rounded bg-[#2B0A15]/80 hover:bg-[#3A0F1D] border border-[#C59347]/20 transition-all cursor-pointer group"
+                    {/* Quick matching department/category narrow pills */}
+                    {(searchResult.suggestedDepartments.length > 1 || searchResult.suggestedCategories.length > 0) && (
+                      <div className="flex flex-wrap items-center gap-1.5 px-3.5 py-2 border-b border-[#EFE3D5] bg-[#FAF6F1]">
+                        {searchResult.suggestedDepartments.length > 1 &&
+                          searchResult.suggestedDepartments.map((dept) => (
+                            <button
+                              key={dept.gender}
+                              type="button"
+                              onClick={() => handleProductSearch(searchResult.query, { gender: dept.gender })}
+                              className="font-numerals text-[10.5px] px-2.5 py-1 rounded-full bg-white hover:bg-[#3A0E1E] hover:text-[#FAF6F1] text-[#3B2A20] border border-[#DECBB7] transition-colors cursor-pointer capitalize"
+                            >
+                              {dept.gender} ({dept.count})
+                            </button>
+                          ))}
+                        {searchResult.suggestedCategories.slice(0, 3).map((cat) => (
+                          <button
+                            key={cat.category}
+                            type="button"
+                            onClick={() => handleProductSearch(searchResult.query, { category: cat.category })}
+                            className="font-numerals text-[10.5px] px-2.5 py-1 rounded-full bg-white hover:bg-[#3A0E1E] hover:text-[#FAF6F1] text-[#5B4535] border border-[#DECBB7] transition-colors cursor-pointer"
                           >
-                            <img
-                              src={asset(item.image)}
-                              alt={item.title}
-                              className="w-8 h-10 rounded object-cover object-top shrink-0 border border-[#C59347]/20"
-                            />
-                            <div className="min-w-0 flex-1">
-                              <div className="text-[10px] font-sans font-medium text-[#FAF4ED] truncate group-hover:text-[#E8D2B7]">
-                                {item.title}
-                              </div>
-                              <div className="text-[9px] font-mono text-[#C59347]">
-                                ₹{item.price.toLocaleString("en-IN")}
-                              </div>
-                            </div>
-                          </div>
+                            {cat.category}
+                          </button>
                         ))}
                       </div>
+                    )}
+
+                    {/* Ranked Real Product List */}
+                    <div className="divide-y divide-[#EFE3D5] max-h-[340px] overflow-y-auto">
+                      {searchResult.hits.slice(0, 5).map(({ product }, idx) => {
+                        const isHighlighted = idx === highlightedIdx;
+                        return (
+                          <button
+                            key={product.id}
+                            type="button"
+                            onClick={() => {
+                              setSelectedProductId(product.id);
+                              setSearchDropdownOpen(false);
+                              setHighlightedIdx(-1);
+                            }}
+                            onMouseEnter={() => setHighlightedIdx(idx)}
+                            className={`w-full flex items-center gap-3 px-3.5 py-2.5 text-left transition-colors cursor-pointer ${
+                              isHighlighted ? "bg-[#F1E6D9]" : "hover:bg-[#F5ECE2]"
+                            }`}
+                          >
+                            <img
+                              src={asset(product.images?.[0] || product.image)}
+                              alt={product.title}
+                              className="w-11 h-14 rounded-lg object-cover object-top shrink-0 border border-[#DFCBB5] bg-white"
+                            />
+                            <div className="min-w-0 flex-1">
+                              <div className="text-[13px] font-serif font-semibold text-[#231820] truncate">
+                                {product.title}
+                              </div>
+                              <div className="text-[11px] font-sans text-[#705D50] truncate mt-0.5">
+                                {product.designer} • <span className="capitalize">{product.gender}</span> • {product.fabric}
+                              </div>
+                              <div className="font-numerals flex items-baseline gap-2 mt-1">
+                                <span className="text-[12.5px] font-bold text-[#231820]">
+                                  ₹{product.price.toLocaleString("en-IN")}
+                                </span>
+                                {product.originalPrice > product.price && (
+                                  <span className="text-[11px] text-[#9A8A7E] line-through">
+                                    ₹{product.originalPrice.toLocaleString("en-IN")}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                            <ChevronRight className="w-4 h-4 text-[#8C6D46] shrink-0" />
+                          </button>
+                        );
+                      })}
                     </div>
-                  )}
-                </div>
-              ) : (
-                /* Curated Synthesis Prompts when empty or no matches */
-                <div className="p-3.5 space-y-2.5">
-                  <div className="text-[9.5px] font-mono uppercase tracking-wider text-[#C59347] font-semibold flex items-center gap-1.5">
-                    <Sparkles className="w-3 h-3 text-[#D4AF37]" />
-                    <span>Curated Natural Text Prompts</span>
+
+                    {/* View All Results CTA */}
+                    <button
+                      type="button"
+                      onClick={() => handleProductSearch()}
+                      className="w-full py-2.5 px-4 bg-[#3A0E1E] hover:bg-[#52162B] text-[#FAF6F1] text-[11px] font-sans uppercase tracking-[0.14em] flex items-center justify-center gap-2 font-semibold transition-colors cursor-pointer"
+                    >
+                      <span className="font-numerals">
+                        View All {searchResult.totalCount} Matching {searchResult.totalCount === 1 ? "Product" : "Products"}
+                      </span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
                   </div>
-                  <div className="flex flex-col gap-1.5">
-                    {CURATED_SYNTHESIS_PROMPTS.map((prompt) => (
+                ) : (
+                  <div className="p-5 text-center space-y-3">
+                    <p className="text-[13px] font-serif text-[#231820]">
+                      No products found for “{searchResult.query}”
+                    </p>
+                    <p className="text-[11.5px] font-sans text-[#705D50]">
+                      Try searching by garment name, fabric, designer, or browse popular items below:
+                    </p>
+                    <div className="flex flex-wrap justify-center gap-1.5 pt-1">
+                      {POPULAR_PRODUCT_SEARCHES.slice(0, 4).map((term) => (
+                        <button
+                          key={term}
+                          type="button"
+                          onClick={() => handleProductSearch(term)}
+                          className="text-[11px] px-3 py-1 rounded-full bg-white hover:bg-[#3A0E1E] hover:text-[#FAF6F1] text-[#3B2A20] border border-[#DECBB7] transition-colors cursor-pointer"
+                        >
+                          {term}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )
+              ) : (
+                <div className="p-4 space-y-3.5">
+                  <div className="flex flex-wrap gap-1.5">
+                    {POPULAR_PRODUCT_SEARCHES.map((term) => (
                       <button
-                        key={prompt}
+                        key={term}
                         type="button"
-                        onClick={() => handleTriggerSynthesis(prompt)}
-                        className="text-left text-[11px] font-sans text-[#FAF4ED]/85 hover:text-[#FAF4ED] hover:bg-[#380E1C] px-2.5 py-1.5 rounded border border-[#C59347]/15 hover:border-[#C59347]/50 transition-all cursor-pointer flex items-center justify-between group"
+                        onClick={() => handleProductSearch(term)}
+                        className="inline-flex items-center gap-1.5 text-[11.5px] font-sans px-3 py-1.5 rounded-full bg-white hover:bg-[#3A0E1E] hover:text-[#FAF6F1] text-[#2B1B14] border border-[#DFCBB5] transition-colors cursor-pointer"
                       >
-                        <span className="truncate">{prompt}</span>
-                        <ArrowRight className="w-3 h-3 text-[#C59347]/50 group-hover:text-[#D4AF37] group-hover:translate-x-0.5 transition-all shrink-0 ml-2" />
+                        <TrendingUp className="w-3 h-3 opacity-60" />
+                        <span>{term}</span>
                       </button>
                     ))}
                   </div>
+                  <div className="pt-2 border-t border-[#EADBC9] flex items-center justify-between gap-2 text-[11px] font-sans text-[#6E5B4E]">
+                    <span>Browse department:</span>
+                    <div className="flex items-center gap-1.5">
+                      {(["women", "men", "kids"] as const).map((g) => (
+                        <button
+                          key={g}
+                          type="button"
+                          onClick={() => handleProductSearch("", { gender: g })}
+                          className="px-2.5 py-1 rounded-full bg-[#EFE4D7] hover:bg-[#3A0E1E] hover:text-[#FAF6F1] text-[#2B1B14] font-medium capitalize transition-colors cursor-pointer"
+                        >
+                          {g}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
                 </div>
               )}
-
-              {/* Direct UVIBE Synthesis CTA */}
-              <button
-                type="button"
-                onClick={() => handleTriggerSynthesis()}
-                className="w-full py-2.5 px-3.5 bg-[#3B1218] hover:bg-[#4E1821] text-[#FAF4ED] text-[10px] uppercase tracking-[0.16em] flex items-center justify-center gap-2 border-t border-[#C59347]/20 font-semibold transition-colors cursor-pointer"
-              >
-                <Wand2 className="w-3.5 h-3.5 text-[#E2B43B]" />
-                <span>
-                  {customerSearchQuery ? `Synthesize "${customerSearchQuery}" in UVIBE` : "Open Text Synthesis Studio"}
-                </span>
-                <ArrowRight className="w-3.5 h-3.5 text-[#E2B43B]" />
-              </button>
             </div>
           )}
         </div>
