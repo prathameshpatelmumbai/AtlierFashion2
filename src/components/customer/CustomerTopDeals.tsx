@@ -7,6 +7,7 @@ import { useStudio } from "@/context/StudioContext";
 import { ListedProduct } from "@/types/studio";
 import { CATALOG_PRODUCTS, CatalogProduct } from "@/data/catalogProducts";
 import { LuxuryCartIcon } from "@/components/common/LuxuryCartIcon";
+import { VerifiedSealIcon, isVerifiedFeaturedProduct } from "@/components/common/VerifiedSealIcon";
 import "./CustomerTopDeals.css";
 
 const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? (process.env.NODE_ENV === "production" ? "/AtlierFashion2" : "");
@@ -353,13 +354,18 @@ export const CustomerTopDeals: React.FC<CustomerTopDealsProps> = ({ onOpenCustom
                     </button>
                   </div>
 
-                  {/* Bottom: Title, Price & Circular Bag Action matching reference */}
+                  {/* Bottom: Title, Verified Seal, Price & Circular Bag Action matching reference */}
                   <div className="p-3 sm:p-4 flex items-center justify-between gap-2.5 bg-white">
                     {/* Left: Title & Pricing */}
                     <div className="min-w-0 flex-1">
-                      <h3 className="text-[13px] sm:text-[14.5px] font-medium text-[#1A0B10] font-sans truncate mb-1 group-hover:text-[#5B1D27] transition-colors">
-                        {product.title}
-                      </h3>
+                      <div className="flex items-center gap-1.5 min-w-0 mb-1">
+                        <h3 className="text-[13px] sm:text-[14.5px] font-medium text-[#1A0B10] font-sans truncate group-hover:text-[#5B1D27] transition-colors">
+                          {product.title}
+                        </h3>
+                        {isVerifiedFeaturedProduct(product.id) && (
+                          <VerifiedSealIcon className="w-[15px] h-[15px] sm:w-4 sm:h-4 shrink-0" />
+                        )}
+                      </div>
                       <div className="flex items-baseline gap-1.5 sm:gap-2 font-sans flex-wrap">
                         <span className="text-[14.5px] sm:text-[17px] font-bold text-[#1A0B10]">
                           {money(product.price)}

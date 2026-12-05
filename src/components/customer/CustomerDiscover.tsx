@@ -28,6 +28,7 @@ import SignatureCollectionsCluster from "./SignatureCollectionsCluster";
 import DesignerLogosMarquee from "./DesignerLogosMarquee";
 import { AddToBagButton } from "./AddToBagButton";
 import { LuxuryCartIcon } from "@/components/common/LuxuryCartIcon";
+import { VerifiedSealIcon } from "@/components/common/VerifiedSealIcon";
 
 const BASE_PATH =
   process.env.NEXT_PUBLIC_BASE_PATH ??
@@ -197,7 +198,7 @@ const NEW_ARRIVALS: SalonShowcaseItem[] = [
     originalPrice: 255000,
     image: "/images/salon/arrival-4.jpg",
     category: "Couture & Gowns",
-    verifiedBadge: "gold-pro"
+    verifiedBadge: "blue-tick"
   }
 ];
 
@@ -678,13 +679,18 @@ export const CustomerDiscover: React.FC<CustomerDiscoverProps> = ({
           </button>
         </div>
 
-        {/* Bottom: Title, Price & Circular Soft-Peach Shopping Cart Button */}
+        {/* Bottom: Title, Verified Seal, Price & Circular Soft-Peach Shopping Cart Button */}
         <div className="p-3 sm:p-4 flex items-center justify-between gap-2.5 bg-white">
           {/* Left: Title & Pricing */}
           <div className="min-w-0 flex-1">
-            <h3 className="text-[13px] sm:text-[14.5px] font-medium text-[#1A0B10] font-sans truncate mb-1 group-hover:text-[#5B1D27] transition-colors">
-              {item.title}
-            </h3>
+            <div className="flex items-center gap-1.5 min-w-0 mb-1">
+              <h3 className="text-[13px] sm:text-[14.5px] font-medium text-[#1A0B10] font-sans truncate group-hover:text-[#5B1D27] transition-colors">
+                {item.title}
+              </h3>
+              {item.verifiedBadge === "blue-tick" && (
+                <VerifiedSealIcon className="w-[15px] h-[15px] sm:w-4 sm:h-4 shrink-0" />
+              )}
+            </div>
             <div className="flex items-baseline gap-1.5 sm:gap-2 font-sans flex-wrap">
               <span className="text-[14.5px] sm:text-[17px] font-bold text-[#1A0B10]">
                 {formatINR(item.price)}
