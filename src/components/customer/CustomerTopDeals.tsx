@@ -330,8 +330,8 @@ export const CustomerTopDeals: React.FC<CustomerTopDealsProps> = ({ onOpenCustom
                       decoding="async"
                     />
 
-                    {/* Top-Left: Wine Pill Discount Badge matching reference */}
-                    <span className="absolute top-2.5 sm:top-3 left-2.5 sm:left-3 bg-[#541424] text-white text-[9.5px] sm:text-[11px] font-bold tracking-wider uppercase font-sans px-2.5 sm:px-3 py-1 rounded-full shadow-sm select-none">
+                    {/* Top-Left: Warm Blush-Cream Pill Discount Badge matching reference */}
+                    <span className="font-numerals absolute top-2.5 sm:top-3 left-2.5 sm:left-3 bg-[#FDE6CF] text-[#3A170D] text-[10px] sm:text-[11.5px] font-bold tracking-[0.03em] uppercase px-3 sm:px-3.5 py-1 sm:py-1.5 rounded-full shadow-xs select-none">
                       {discount}% OFF
                     </span>
 
@@ -366,11 +366,11 @@ export const CustomerTopDeals: React.FC<CustomerTopDealsProps> = ({ onOpenCustom
                           <VerifiedSealIcon className="w-[15px] h-[15px] sm:w-4 sm:h-4 shrink-0" />
                         )}
                       </div>
-                      <div className="flex items-baseline gap-1.5 sm:gap-2 font-sans flex-wrap">
-                        <span className="text-[14.5px] sm:text-[17px] font-bold text-[#1A0B10]">
+                      <div className="font-numerals flex items-baseline gap-1.5 sm:gap-2 flex-wrap">
+                        <span className="font-numerals text-[15px] sm:text-[17.5px] font-extrabold text-[#151515] tracking-tight">
                           {money(product.price)}
                         </span>
-                        <span className="text-[11px] sm:text-[13px] text-[#8E7E7A] line-through font-normal">
+                        <span className="font-numerals text-[11.5px] sm:text-[13.5px] text-[#9D8C88] line-through font-medium">
                           {money(product.originalPrice)}
                         </span>
                       </div>
