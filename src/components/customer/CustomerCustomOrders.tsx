@@ -21,7 +21,8 @@ import {
   Image as ImageIcon,
   BadgeCheck,
   Star,
-  X
+  X,
+  Hourglass
 } from "lucide-react";
 
 interface CustomerCustomOrdersProps {
@@ -923,15 +924,15 @@ export const CustomerCustomOrders: React.FC<CustomerCustomOrdersProps> = ({
   // LIST VIEW ("Your Custom Enquiries")
   // =========================================================
   return (
-    <div className="space-y-7 pb-16">
+    <div className="space-y-6 pt-12 sm:pt-2 pb-16">
       {/* Header Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#E8D2B7]/60 pb-6">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-1">
         <div>
-          <h1 className="font-serif text-3xl sm:text-4xl text-[#231820] font-light tracking-tight">
-            Your Custom Enquiries
+          <h1 className="font-serif text-3xl sm:text-[42px] text-[#3A0E1E] font-light tracking-tight leading-tight">
+            Custom Enquiries
           </h1>
-          <p className="text-xs sm:text-sm text-[#8F8178] mt-1.5 max-w-xl font-sans">
-            This is the view for different product enquiries
+          <p className="text-xs sm:text-sm text-[#4E3D37] mt-1 max-w-xl font-sans">
+            Track your custom orders and their progress.
           </p>
         </div>
 
@@ -945,13 +946,13 @@ export const CustomerCustomOrders: React.FC<CustomerCustomOrdersProps> = ({
       </div>
 
       {/* Filter Tabs */}
-      <div className="flex items-center gap-3 overflow-x-auto pb-1 scrollbar-none">
+      <div className="flex items-center gap-2.5 sm:gap-3 overflow-x-auto pb-1 scrollbar-none">
         <button
           onClick={() => setActiveTab("enquiries")}
-          className={`px-5 py-2.5 rounded-full text-xs font-medium tracking-wide transition-all cursor-pointer ${
+          className={`px-4 sm:px-5 py-2.5 rounded-full text-xs font-medium tracking-wide transition-all cursor-pointer font-numerals whitespace-nowrap shrink-0 ${
             activeTab === "enquiries"
-              ? "bg-[#3A0E1E] text-white border border-[#D4AF37]/50 shadow-sm"
-              : "bg-white text-[#8F8178] hover:text-[#231820] border border-[#E8D2B7]/70"
+              ? "bg-[#4A1120] text-white shadow-sm"
+              : "bg-[#FAF6F0] text-[#4E3D37] hover:text-[#231820] border border-[#E5D7C9]"
           }`}
         >
           Your Custom Enquiries ({enquiriesOrders.length})
@@ -959,10 +960,10 @@ export const CustomerCustomOrders: React.FC<CustomerCustomOrdersProps> = ({
 
         <button
           onClick={() => setActiveTab("in-progress")}
-          className={`px-5 py-2.5 rounded-full text-xs font-medium tracking-wide transition-all cursor-pointer ${
+          className={`px-4 sm:px-5 py-2.5 rounded-full text-xs font-medium tracking-wide transition-all cursor-pointer font-numerals whitespace-nowrap shrink-0 ${
             activeTab === "in-progress"
-              ? "bg-[#3A0E1E] text-white border border-[#D4AF37]/50 shadow-sm"
-              : "bg-white text-[#8F8178] hover:text-[#231820] border border-[#E8D2B7]/70"
+              ? "bg-[#4A1120] text-white shadow-sm"
+              : "bg-[#FAF6F0] text-[#4E3D37] hover:text-[#231820] border border-[#E5D7C9]"
           }`}
         >
           In Progress ({inProgressOrders.length})
@@ -970,10 +971,10 @@ export const CustomerCustomOrders: React.FC<CustomerCustomOrdersProps> = ({
 
         <button
           onClick={() => setActiveTab("completed")}
-          className={`px-5 py-2.5 rounded-full text-xs font-medium tracking-wide transition-all cursor-pointer ${
+          className={`px-4 sm:px-5 py-2.5 rounded-full text-xs font-medium tracking-wide transition-all cursor-pointer font-numerals whitespace-nowrap shrink-0 ${
             activeTab === "completed"
-              ? "bg-[#3A0E1E] text-white border border-[#D4AF37]/50 shadow-sm"
-              : "bg-white text-[#8F8178] hover:text-[#231820] border border-[#E8D2B7]/70"
+              ? "bg-[#4A1120] text-white shadow-sm"
+              : "bg-[#FAF6F0] text-[#4E3D37] hover:text-[#231820] border border-[#E5D7C9]"
           }`}
         >
           Completed Pieces ({completedOrders.length})
@@ -996,10 +997,11 @@ export const CustomerCustomOrders: React.FC<CustomerCustomOrdersProps> = ({
           </button>
         </div>
       ) : (
-        <div className="space-y-4">
+        <div className="space-y-5">
           {filteredOrders.map((order) => {
             const statusInfo = getStatusBadge(order.lifecycleStatus);
             const formattedDate = getOrderDate(order);
+            const formattedTime = getOrderTime(order);
             const quotationPillText = getQuotationPill(order);
 
             const garmentImage =
@@ -1011,6 +1013,261 @@ export const CustomerCustomOrders: React.FC<CustomerCustomOrdersProps> = ({
               order.baseProduct?.title ||
               order.newGarmentReference?.requestedDesign ||
               "Bespoke Garment Creation";
+
+            if (activeTab === "in-progress") {
+              const totalPrice = order.quotation?.finalPrice || order.baseProduct?.originalPrice || 52000;
+              const paidAmount = order.advancePaymentAmount || Math.round(totalPrice * 0.5);
+              const deliveryDays = order.quotation?.estimatedCompletionDays || 14;
+              const atelierTitle = order.brandName || order.designerName || "STYTELL Atelier";
+              const atelierInitial = atelierTitle.charAt(0).toUpperCase();
+              const cityLabel = order.customerCity?.split(",")[0] || "New Delhi";
+              const isActivelyCrafting =
+                order.lifecycleStatus === "IN_PROGRESS" || order.lifecycleStatus === "ORDER_STARTED";
+
+              const paymentEvent = [...(order.orderHistory || [])]
+                .reverse()
+                .find((h) => h.stage.toLowerCase().includes("payment"));
+              const paymentTimestamp =
+                paymentEvent?.timestamp.replace(",", " •") || `${formattedDate} • 11:24 AM`;
+
+              const steps = [
+                { num: 1, line1: "Quotation", line2: "Selected", state: "done" as const },
+                {
+                  num: 2,
+                  line1: paidAmount < totalPrice ? "Payment" : "Escrow",
+                  line2: paidAmount < totalPrice ? "Pending" : "Confirmed",
+                  state: isActivelyCrafting ? ("done" as const) : ("active" as const),
+                },
+                {
+                  num: 3,
+                  line1: "In",
+                  line2: "Production",
+                  state: isActivelyCrafting ? ("active" as const) : ("pending" as const),
+                },
+                { num: 4, line1: "Ready to", line2: "Ship", state: "pending" as const },
+              ];
+
+              return (
+                <div
+                  key={order.id}
+                  onClick={() => openEnquiryDetail(order.id)}
+                  className="bg-white rounded-2xl sm:rounded-[26px] border border-[#E5D4C3] p-5 sm:p-7 shadow-[0_4px_24px_rgba(45,15,25,0.04)] hover:border-[#C5A059]/75 transition-all duration-300 cursor-pointer"
+                >
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-7 items-center">
+                    {/* LEFT COLUMN: Product Thumbnail + Meta + Atelier + Quotation Details */}
+                    <div className="lg:col-span-6 flex flex-col sm:flex-row gap-5 items-stretch lg:border-r lg:border-[#EFE4D8] lg:pr-7">
+                      {/* Image Box with Floating Cream In-Progress Pill */}
+                      <div className="relative w-full sm:w-52 md:w-56 aspect-[4/4.4] rounded-2xl overflow-hidden bg-[#F7EEE5] border border-[#EDE0D3] shrink-0">
+                        <img
+                          src={garmentImage}
+                          alt={garmentTitle}
+                          className="w-full h-full object-cover object-top"
+                        />
+                        <span className="font-numerals absolute top-3 left-3 inline-flex items-center gap-1.5 bg-[#FDE6CF]/95 text-[#3A170D] text-[11px] font-semibold px-3 py-1 rounded-full shadow-xs">
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#4A1120]" />
+                          In Progress
+                        </span>
+                      </div>
+
+                      {/* Details Stack */}
+                      <div className="flex-1 min-w-0 flex flex-col justify-between space-y-3.5">
+                        <div>
+                          <h3 className="font-serif text-lg sm:text-[21px] text-[#231820] font-normal leading-snug line-clamp-2">
+                            {garmentTitle}
+                          </h3>
+                          <p className="font-numerals text-[11.5px] sm:text-xs text-[#6E5C54] mt-1">
+                            Enquiry #{order.orderNumber || order.id} • {formattedDate} • {formattedTime}
+                          </p>
+                        </div>
+
+                        <div className="border-t border-[#F0E5DA]" />
+
+                        {/* Atelier Attribution */}
+                        <div className="flex items-center gap-3">
+                          <div className="w-10 h-10 rounded-full bg-[#4A1120] text-[#F7E8D8] font-serif text-lg flex items-center justify-center shrink-0">
+                            {atelierInitial}
+                          </div>
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-1.5">
+                              <span className="font-serif text-[15px] text-[#231820] truncate">
+                                {atelierTitle}
+                              </span>
+                              <span
+                                className="w-4 h-4 rounded-full bg-[#4A1120] text-white inline-flex items-center justify-center shrink-0"
+                                title="Verified Maison Atelier"
+                              >
+                                <Check className="w-2.5 h-2.5" strokeWidth={3} />
+                              </span>
+                            </div>
+                            <div className="flex items-center gap-1 text-[11.5px] text-[#7A6860] mt-0.5">
+                              <MapPin className="w-3 h-3 shrink-0" />
+                              <span>{cityLabel}</span>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Warm Peach Quotation Details Summary Box */}
+                        <div className="bg-[#FCEFE4] border border-[#F3DFCD] rounded-xl px-4 py-3">
+                          <div className="flex items-center justify-between gap-3">
+                            <div>
+                              <div className="text-[11px] font-medium text-[#5A463E]">
+                                Quotation Details
+                              </div>
+                              <div className="font-numerals text-lg sm:text-[21px] font-bold text-[#3A121C] leading-tight mt-0.5">
+                                ₹{totalPrice.toLocaleString("en-IN")}
+                              </div>
+                            </div>
+                            <div className="w-px h-9 bg-[#E6CFC0] shrink-0" />
+                            <div className="text-left">
+                              <div className="text-[11px] text-[#6E5950]">Estimated Delivery</div>
+                              <div className="font-numerals text-xs font-semibold text-[#2B1B14] mt-0.5">
+                                {deliveryDays} Days
+                              </div>
+                            </div>
+                          </div>
+                          <div className="mt-2 pt-1.5 border-t border-[#EEDBC9]/70 text-center">
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                openEnquiryDetail(order.id);
+                              }}
+                              className="text-[11.5px] font-medium text-[#3A121C] hover:underline inline-flex items-center gap-1 cursor-pointer"
+                            >
+                              <span>View Quotation</span>
+                              <ArrowRight className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* RIGHT COLUMN: 4-Stage Stepper + Payment Escrow Card + Status + Track CTA */}
+                    <div className="lg:col-span-6 flex flex-col justify-between space-y-5">
+                      {/* 4-Step Horizontal Production Stepper */}
+                      <div className="relative px-2 pt-1">
+                        <div className="grid grid-cols-4 relative">
+                          {steps.map((step, sIdx) => {
+                            const prevDone = sIdx > 0 && steps[sIdx - 1].state === "done";
+                            const nextActiveOrDone =
+                              sIdx < steps.length - 1 &&
+                              (step.state === "done" || step.state === "active");
+
+                            return (
+                              <div key={step.num} className="relative flex flex-col items-center text-center">
+                                {/* Left connecting segment */}
+                                {sIdx > 0 && (
+                                  <span
+                                    className={`absolute top-[14px] right-1/2 w-1/2 h-[1.5px] ${
+                                      prevDone ? "bg-[#4A1120]" : "bg-[#E2DBD4]"
+                                    }`}
+                                  />
+                                )}
+                                {/* Right connecting segment */}
+                                {sIdx < steps.length - 1 && (
+                                  <span
+                                    className={`absolute top-[14px] left-1/2 w-1/2 h-[1.5px] ${
+                                      nextActiveOrDone ? "bg-[#4A1120]/75" : "bg-[#E2DBD4]"
+                                    }`}
+                                  />
+                                )}
+
+                                {/* Step Node Circle */}
+                                <div className="relative z-10 flex items-center justify-center mb-2">
+                                  {step.state === "done" ? (
+                                    <span className="w-7 h-7 rounded-full bg-[#4A1120] text-white flex items-center justify-center shadow-xs">
+                                      <Check className="w-3.5 h-3.5" strokeWidth={2.5} />
+                                    </span>
+                                  ) : step.state === "active" ? (
+                                    <span className="w-7 h-7 rounded-full bg-[#4A1120] text-white ring-2 ring-white outline outline-2 outline-[#4A1120] flex items-center justify-center shadow-xs">
+                                      <span className="w-1.5 h-2.5 rounded-full bg-[#FAF2E8]" />
+                                    </span>
+                                  ) : (
+                                    <span className="font-numerals w-7 h-7 rounded-full bg-[#E6E0DA] text-[#6E635C] text-xs font-medium flex items-center justify-center">
+                                      {step.num}
+                                    </span>
+                                  )}
+                                </div>
+
+                                <span
+                                  className={`text-[11px] leading-tight ${
+                                    step.state === "active"
+                                      ? "font-semibold text-[#231820]"
+                                      : step.state === "done"
+                                      ? "font-medium text-[#3A2B24]"
+                                      : "text-[#6E5F57]"
+                                  }`}
+                                >
+                                  {step.line1}
+                                  <br />
+                                  {step.line2}
+                                </span>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      {/* Payment Confirmation Highlight Bar */}
+                      <div className="bg-[#FCEFE4] border border-[#F3DFCD] rounded-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                        <div className="flex items-center gap-3">
+                          <CreditCard className="w-5 h-5 text-[#4A1120] shrink-0" strokeWidth={1.6} />
+                          <div>
+                            <div className="text-[12.5px] sm:text-[13px] font-medium text-[#231820]">
+                              {paidAmount < totalPrice ? "Half Payment Received" : "Advance Escrow Received"}
+                            </div>
+                            <div className="font-numerals text-[11px] sm:text-[11.5px] text-[#6B5850]">
+                              ₹{paidAmount.toLocaleString("en-IN")} of ₹{totalPrice.toLocaleString("en-IN")}
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="hidden sm:block w-px h-8 bg-[#E6CFC0]" />
+
+                        <div className="flex items-center gap-2 shrink-0">
+                          <span className="w-4 h-4 rounded-full bg-[#87A86A] text-white inline-flex items-center justify-center shrink-0">
+                            <Check className="w-2.5 h-2.5" strokeWidth={3} />
+                          </span>
+                          <span className="font-numerals text-[11px] sm:text-[11.5px] text-[#3B2B24]">
+                            {paymentTimestamp}
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Concierge Status Note & Wide Pill Outline CTA */}
+                      <div className="space-y-4 text-center pt-1">
+                        <p className="text-xs text-[#4A3830] leading-relaxed">
+                          <Hourglass className="w-3.5 h-3.5 text-[#8C705E] inline mr-1.5 -mt-0.5" />
+                          <span className="font-medium text-[#231820]">
+                            {isActivelyCrafting
+                              ? "Your bespoke piece is actively in atelier production."
+                              : "Your order is now with the designer."}
+                          </span>
+                          <br />
+                          <span className="text-[#6B5A53]">
+                            {isActivelyCrafting
+                              ? "We'll notify you as each crafting milestone is completed."
+                              : "We'll notify you once the piece is in production."}
+                          </span>
+                        </p>
+
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            openEnquiryDetail(order.id);
+                          }}
+                          className="w-full max-w-[300px] mx-auto py-2.5 px-6 rounded-full border border-[#8E766E] hover:border-[#3A0E1E] hover:bg-[#3A0E1E] text-[#2B191C] hover:text-white text-[13px] font-medium transition-all duration-200 inline-flex items-center justify-center gap-2 cursor-pointer"
+                        >
+                          <span>Track Progress</span>
+                          <ArrowRight className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              );
+            }
 
             return (
               <div
