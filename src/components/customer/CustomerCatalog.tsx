@@ -962,10 +962,10 @@ function matchCategory(selectedCat: string, product: CatalogProduct): boolean {
                           });
                           confetti({ particleCount: 30, spread: 50, origin: { y: 0.8 } });
                         }}
-                        className="p-1.5 rounded-lg bg-[#3A0E1E] text-[#F6DFC4] hover:bg-[#542333] shadow-md text-center cursor-pointer"
-                        title="Add to Shopping Cart"
+                        className="w-8 h-8 rounded-full bg-gradient-to-br from-[#3A0E1E] to-[#542333] text-[#F6DFC4] border border-[#D4AF37]/60 hover:border-[#D4AF37] shadow-md flex items-center justify-center cursor-pointer transition-all hover:scale-105"
+                        title="Add to Atelier Bag"
                       >
-                        <LuxuryCartIcon className="w-3.5 h-3.5" />
+                        <LuxuryCartIcon variant="add" className="w-4 h-4" strokeWidth={1.65} />
                       </button>
                     </div>
                   </div>

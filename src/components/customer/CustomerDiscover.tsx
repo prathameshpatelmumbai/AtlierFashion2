@@ -645,7 +645,7 @@ export const CustomerDiscover: React.FC<CustomerDiscoverProps> = ({
         viewport={{ once: true, amount: 0.12 }}
         transition={{ duration: 0.4, delay: (index % 4) * 0.04, ease: EASE_LUXURY }}
         onClick={() => handleInspectProduct(item)}
-        className="group bg-white rounded-2xl sm:rounded-[22px] overflow-hidden border border-[#ECE0D4]/80 shadow-[0_4px_20px_rgba(45,15,25,0.05)] hover:shadow-[0_12px_32px_rgba(45,15,25,0.1)] hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between cursor-pointer"
+        className="group bg-white rounded-2xl sm:rounded-[22px] overflow-hidden border border-[#E6D4C0]/90 hover:border-[#C59B5F] shadow-[0_6px_22px_-8px_rgba(45,18,22,0.08)] hover:shadow-[0_18px_40px_-10px_rgba(45,18,22,0.16)] hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between cursor-pointer"
       >
         {/* Top: Product Image with Floating Pill & Wishlist Heart */}
         <div className="relative aspect-square sm:aspect-[4/4.2] w-full overflow-hidden bg-[#F6EFE8]">
@@ -657,7 +657,7 @@ export const CustomerDiscover: React.FC<CustomerDiscoverProps> = ({
 
           {/* Top-Left: Warm Blush-Cream Pill Badge matching reference */}
           {pillLabel && (
-            <span className="font-numerals absolute top-2.5 sm:top-3 left-2.5 sm:left-3 bg-[#FDE6CF] text-[#3A170D] text-[10px] sm:text-[11.5px] font-bold tracking-[0.03em] uppercase px-3 sm:px-3.5 py-1 sm:py-1.5 rounded-full shadow-xs select-none">
+            <span className="font-numerals absolute top-2.5 sm:top-3 left-2.5 sm:left-3 bg-[#FDE6CF] text-[#3A170D] border border-[#E8C5A0]/70 text-[10px] sm:text-[11.5px] font-bold tracking-[0.03em] uppercase px-3 sm:px-3.5 py-1 sm:py-1.5 rounded-full shadow-xs select-none">
               {pillLabel}
             </span>
           )}
@@ -679,8 +679,8 @@ export const CustomerDiscover: React.FC<CustomerDiscoverProps> = ({
           </button>
         </div>
 
-        {/* Bottom: Title, Verified Seal, Price & Circular Soft-Peach Shopping Cart Button */}
-        <div className="p-3 sm:p-4 flex items-center justify-between gap-2.5 bg-white">
+        {/* Bottom: Title, Verified Seal, Price & Gilded Medallion Couture Bag Button */}
+        <div className="p-3 sm:p-4 flex items-center justify-between gap-2.5 bg-gradient-to-b from-white to-[#FCF8F3] border-t border-[#F2E7DB]">
           {/* Left: Title & Pricing */}
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5 min-w-0 mb-1">
@@ -703,17 +703,18 @@ export const CustomerDiscover: React.FC<CustomerDiscoverProps> = ({
             </div>
           </div>
 
-          {/* Right: Circular Soft-Peach Shopping Cart Button */}
+          {/* Right: Gilded Champagne Medallion Add-to-Bag Button */}
           <button
             type="button"
             onClick={(e) => handleHomeCartClick(e, item)}
-            aria-label={`Add ${item.title} to shopping cart`}
-            title="Add to shopping cart"
-            className="w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-[#F6E3D1] hover:bg-[#EED5BF] active:scale-95 text-[#2E0B16] flex items-center justify-center shrink-0 transition-all duration-200 shadow-xs cursor-pointer group/bag"
+            aria-label={`Add ${item.title} to shopping bag`}
+            title="Add to Atelier Bag"
+            className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-gradient-to-br from-[#FDF5EB] via-[#F5E0C8] to-[#EAD0B3] hover:from-[#3A0E1E] hover:via-[#4F162B] hover:to-[#290813] border border-[#D4B07A]/80 hover:border-[#D4AF37] active:scale-95 text-[#2B0E16] hover:text-[#F6DFC4] flex items-center justify-center shrink-0 transition-all duration-250 shadow-[0_3px_12px_-3px_rgba(88,52,20,0.2),inset_0_1px_0_rgba(255,255,255,0.85)] hover:shadow-[0_8px_18px_-4px_rgba(58,14,30,0.4)] cursor-pointer group/bag"
           >
             <LuxuryCartIcon
-              className="w-4 h-4 sm:w-5 sm:h-5 text-[#2E0B16] group-hover/bag:scale-110 transition-transform duration-200"
-              strokeWidth={1.7}
+              variant="add"
+              className="w-[18px] h-[18px] sm:w-[20px] sm:h-[20px] group-hover/bag:scale-110 transition-transform duration-200"
+              strokeWidth={1.65}
             />
           </button>
         </div>
