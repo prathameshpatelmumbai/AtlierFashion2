@@ -341,16 +341,13 @@ export default function CinematicHeroSlider({
               </span>
             </div>
 
-            {/* Monumental Translucent Display Wordmark passing cleanly behind the ivory couture silhouettes */}
-            <div
-              className="font-semibold uppercase leading-[0.86] tracking-[0.015em] text-[#4B3629]/[0.24] select-none"
-              style={{
-                fontFamily: "var(--font-playfair), 'Playfair Display', Georgia, serif",
-                fontSize: "clamp(60px, 15.8vw, 238px)",
-              }}
-            >
-              STYTELL
-            </div>
+            {/* Monumental Translucent Brush-Script Wordmark passing cleanly behind the ivory couture silhouettes */}
+            <img
+              src={asset("/images/hero/stytell-script-wordmark.svg")}
+              alt=""
+              loading="eager"
+              className="w-[min(100%,310px)] sm:w-[min(100%,620px)] md:w-[min(100%,820px)] lg:w-[980px] xl:w-[1060px] h-auto select-none pointer-events-none"
+            />
           </div>
           <div className="h-10" />
         </div>
@@ -440,17 +437,11 @@ export default function CinematicHeroSlider({
                       </h1>
                     </div>
 
-                    {/* Invisible Structural Spacer matching the z-[12] STYTELL wordmark band + generous gap below */}
+                    {/* Invisible Structural Spacer matching the z-[12] STYTELL script wordmark band + generous gap below */}
                     <div
                       aria-hidden="true"
-                      className="font-semibold uppercase leading-[0.86] tracking-[0.015em] select-none invisible pointer-events-none mb-8 sm:mb-14 md:mb-20"
-                      style={{
-                        fontFamily: "var(--font-playfair), 'Playfair Display', Georgia, serif",
-                        fontSize: "clamp(60px, 15.8vw, 238px)",
-                      }}
-                    >
-                      STYTELL
-                    </div>
+                      className="w-[min(100%,310px)] sm:w-[min(100%,620px)] md:w-[min(100%,820px)] lg:w-[980px] xl:w-[1060px] aspect-[4/1] select-none invisible pointer-events-none mb-8 sm:mb-14 md:mb-20"
+                    />
 
                     {/* Pill Outline CTA Button (Car 2) */}
                     <div style={popStyle(260)}>
