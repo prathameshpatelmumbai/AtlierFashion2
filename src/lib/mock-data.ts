@@ -1367,7 +1367,7 @@ export const INITIAL_CUSTOM_ORDERS: CustomOrder[] = [
     designerName: "Rohit K. Balaji",
     brandName: "Rohit Balaji Haute Couture",
     newGarmentReference: {
-      referenceImage: "https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?q=80&w=600&auto=format&fit=crop",
+      referenceImage: "/images/salon/bestseller-3.jpg",
       requestedDesign: "Kanjivaram silk cape overlay over structured floor-length drape.",
       measurements: "Bust 36 in, Waist 28 in, Length 56 in",
       colour: "Temple Maroon & Pure Gold Zari",

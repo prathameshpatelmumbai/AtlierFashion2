@@ -22,12 +22,24 @@ import {
   BadgeCheck,
   Star,
   X,
-  Hourglass
+  Hourglass,
+  Package,
+  Truck
 } from "lucide-react";
 
 interface CustomerCustomOrdersProps {
   onOpenNewCommission: () => void;
 }
+
+const BASE_PATH =
+  process.env.NEXT_PUBLIC_BASE_PATH ??
+  (process.env.NODE_ENV === "production" ? "/AtlierFashion2" : "");
+const assetPath = (path: string) =>
+  /^https?:\/\//.test(path)
+    ? path
+    : path.startsWith(`${BASE_PATH}/`) && BASE_PATH
+    ? path
+    : `${BASE_PATH}${path}`;
 
 interface DesignerQuoteOption {
   id: string;
@@ -207,7 +219,8 @@ export const CustomerCustomOrders: React.FC<CustomerCustomOrdersProps> = ({
     customerAcceptQuotation,
     customerDeclineQuotation,
     customerPayAdvancePayment,
-    setCustomerSection
+    setCustomerSection,
+    showToast
   } = useStudio();
 
   // Tabs: "enquiries" (Your Custom Enquiries), "in-progress" (In Progress), "completed" (Completed Pieces)
@@ -216,6 +229,7 @@ export const CustomerCustomOrders: React.FC<CustomerCustomOrdersProps> = ({
   const [selectedPayOrderId, setSelectedPayOrderId] = useState<string | null>(null);
   const [profilePreviewQuote, setProfilePreviewQuote] = useState<DesignerQuoteOption | null>(null);
   const [previewRefImage, setPreviewRefImage] = useState<{ src: string; title: string } | null>(null);
+  const [paidShippingIds, setPaidShippingIds] = useState<Record<string, boolean>>({});
 
   // Groupings for counts
   const enquiriesOrders = customOrders.filter((order) => {
@@ -346,10 +360,11 @@ export const CustomerCustomOrders: React.FC<CustomerCustomOrdersProps> = ({
   // DETAIL INTERFACE (SHOWN WHEN CLICKING THE > ARROW)
   // =========================================================
   if (selectedOrder) {
-    const garmentImage =
+    const garmentImage = assetPath(
       selectedOrder.baseProduct?.thumbnail ||
-      selectedOrder.newGarmentReference?.referenceImage ||
-      "https://images.unsplash.com/photo-1558769132-cb1aea458c5e?w=800&auto=format&fit=crop&q=80";
+        selectedOrder.newGarmentReference?.referenceImage ||
+        "/images/salon/arrival-1.jpg"
+    );
 
     const garmentTitle =
       selectedOrder.baseProduct?.title ||
@@ -929,10 +944,12 @@ export const CustomerCustomOrders: React.FC<CustomerCustomOrdersProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-1">
         <div>
           <h1 className="font-serif text-3xl sm:text-[42px] text-[#3A0E1E] font-light tracking-tight leading-tight">
-            Custom Enquiries
+            {activeTab === "completed" ? "Completed Pieces" : "Custom Enquiries"}
           </h1>
           <p className="text-xs sm:text-sm text-[#4E3D37] mt-1 max-w-xl font-sans">
-            Track your custom orders and their progress.
+            {activeTab === "completed"
+              ? "Your custom pieces are ready. Complete the final payment for shipping."
+              : "Track your custom orders and their progress."}
           </p>
         </div>
 
@@ -1004,10 +1021,11 @@ export const CustomerCustomOrders: React.FC<CustomerCustomOrdersProps> = ({
             const formattedTime = getOrderTime(order);
             const quotationPillText = getQuotationPill(order);
 
-            const garmentImage =
+            const garmentImage = assetPath(
               order.baseProduct?.thumbnail ||
-              order.newGarmentReference?.referenceImage ||
-              "https://images.unsplash.com/photo-1558769132-cb1aea458c5e?w=800&auto=format&fit=crop&q=80";
+                order.newGarmentReference?.referenceImage ||
+                "/images/salon/arrival-1.jpg"
+            );
 
             const garmentTitle =
               order.baseProduct?.title ||
@@ -1262,6 +1280,257 @@ export const CustomerCustomOrders: React.FC<CustomerCustomOrdersProps> = ({
                           <span>Track Progress</span>
                           <ArrowRight className="w-4 h-4" />
                         </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              );
+            }
+
+            if (activeTab === "completed") {
+              const totalPrice = order.quotation?.finalPrice || order.baseProduct?.originalPrice || 48000;
+              const advancePaid = order.advancePaymentAmount || Math.round(totalPrice * 0.5);
+              const advancePct = Math.round((advancePaid / Math.max(1, totalPrice)) * 100);
+              const shippingFee = 1000;
+              const atelierTitle = order.brandName || order.designerName || "STYTELL Atelier";
+              const atelierInitial = atelierTitle.charAt(0).toUpperCase();
+              const cityLabel = order.customerCity?.split(",")[0] || "Mumbai";
+              const isShippingPaid = !!paidShippingIds[order.id];
+
+              const completedSteps = [
+                { num: 1, line1: "Quotation", line2: "Selected", state: "done" as const },
+                { num: 2, line1: "Payment", line2: "Completed", state: "done" as const },
+                {
+                  num: 3,
+                  line1: "Product",
+                  line2: "Ready",
+                  state: isShippingPaid ? ("done" as const) : ("active" as const),
+                },
+                {
+                  num: 4,
+                  line1: isShippingPaid ? "Dispatch" : "Shipment",
+                  line2: isShippingPaid ? "Scheduled" : "Pending",
+                  state: isShippingPaid ? ("active" as const) : ("pending" as const),
+                },
+              ];
+
+              return (
+                <div
+                  key={order.id}
+                  onClick={() => openEnquiryDetail(order.id)}
+                  className="bg-white rounded-2xl sm:rounded-[26px] border border-[#E5D4C3] p-5 sm:p-7 shadow-[0_4px_24px_rgba(45,15,25,0.04)] hover:border-[#C5A059]/75 transition-all duration-300 cursor-pointer"
+                >
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-7 items-center">
+                    {/* LEFT COLUMN: Garment Preview + Metadata + Order Summary */}
+                    <div className="lg:col-span-6 lg:border-r lg:border-[#EFE4D8] lg:pr-7 flex flex-col justify-between space-y-5">
+                      <div className="flex flex-col sm:flex-row gap-5 items-stretch">
+                        <div className="relative w-full sm:w-48 md:w-52 aspect-[4/4.2] rounded-2xl overflow-hidden bg-[#F7EEE5] border border-[#EDE0D3] shrink-0">
+                          <img
+                            src={garmentImage}
+                            alt={garmentTitle}
+                            className="w-full h-full object-cover object-top"
+                          />
+                        </div>
+
+                        <div className="flex-1 min-w-0 flex flex-col justify-between space-y-3">
+                          <div>
+                            <h3 className="font-serif text-lg sm:text-[21px] text-[#231820] font-normal leading-snug line-clamp-2">
+                              {garmentTitle}
+                            </h3>
+                            <p className="font-numerals text-[11.5px] sm:text-xs text-[#6E5C54] mt-1">
+                              Enquiry #{order.orderNumber || order.id} • {formattedDate}
+                            </p>
+                          </div>
+
+                          <div className="border-t border-[#F0E5DA]" />
+
+                          {/* Atelier Attribution */}
+                          <div className="flex items-center gap-3">
+                            <div className="w-10 h-10 rounded-full bg-[#4A1120] text-[#F7E8D8] font-serif text-lg flex items-center justify-center shrink-0">
+                              {atelierInitial}
+                            </div>
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-1.5">
+                                <span className="font-serif text-[15px] text-[#231820] truncate">
+                                  {atelierTitle}
+                                </span>
+                                <span
+                                  className="w-4 h-4 rounded-full bg-[#4A1120] text-white inline-flex items-center justify-center shrink-0"
+                                  title="Verified Maison Atelier"
+                                >
+                                  <Check className="w-2.5 h-2.5" strokeWidth={3} />
+                                </span>
+                              </div>
+                              <div className="flex items-center gap-1 text-[11.5px] text-[#7A6860] mt-0.5">
+                                <MapPin className="w-3 h-3 shrink-0" />
+                                <span>{cityLabel}</span>
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="pt-0.5">
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                openEnquiryDetail(order.id);
+                              }}
+                              className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full border border-[#D8C5B4] hover:border-[#4A1120] hover:bg-[#4A1120] text-[#3A121C] hover:text-white text-xs font-medium transition-colors cursor-pointer"
+                            >
+                              <span>View Quotation</span>
+                              <ArrowRight className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Order Summary 3-Metric Strip */}
+                      <div className="border-t border-[#F0E5DA] pt-4">
+                        <h4 className="font-serif text-[15px] sm:text-base text-[#231820] font-normal mb-2.5">
+                          Order Summary
+                        </h4>
+                        <div className="grid grid-cols-3 divide-x divide-[#EADDD0]">
+                          <div className="pr-2 sm:pr-3">
+                            <div className="text-[11px] text-[#6E5C54]">Quotation Amount</div>
+                            <div className="font-numerals text-base sm:text-lg font-bold text-[#231820] mt-0.5">
+                              ₹{totalPrice.toLocaleString("en-IN")}
+                            </div>
+                          </div>
+                          <div className="px-2.5 sm:px-4">
+                            <div className="text-[11px] text-[#6E5C54]">
+                              Advance Paid ({advancePct}%)
+                            </div>
+                            <div className="font-numerals text-base sm:text-lg font-bold text-[#231820] mt-0.5">
+                              ₹{advancePaid.toLocaleString("en-IN")}
+                            </div>
+                          </div>
+                          <div className="pl-2.5 sm:pl-4">
+                            <div className="text-[11px] text-[#6E5C54]">Remaining for Shipping</div>
+                            <div className="font-numerals text-base sm:text-lg font-bold text-[#231820] mt-0.5">
+                              ₹{shippingFee.toLocaleString("en-IN")}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* RIGHT COLUMN: 4-Stage Ready Stepper + Celebration Check + Shipping Payment Box */}
+                    <div className="lg:col-span-6 flex flex-col justify-between space-y-5">
+                      {/* 4-Step Horizontal Completion Stepper */}
+                      <div className="relative px-2 pt-1">
+                        <div className="grid grid-cols-4 relative">
+                          {completedSteps.map((step, sIdx) => {
+                            const prevDone = sIdx > 0 && completedSteps[sIdx - 1].state === "done";
+                            const nextActiveOrDone =
+                              sIdx < completedSteps.length - 1 &&
+                              (step.state === "done" || step.state === "active");
+
+                            return (
+                              <div key={step.num} className="relative flex flex-col items-center text-center">
+                                {sIdx > 0 && (
+                                  <span
+                                    className={`absolute top-[14px] right-1/2 w-1/2 h-[1.5px] ${
+                                      prevDone ? "bg-[#4A1120]" : "bg-[#E2DBD4]"
+                                    }`}
+                                  />
+                                )}
+                                {sIdx < completedSteps.length - 1 && (
+                                  <span
+                                    className={`absolute top-[14px] left-1/2 w-1/2 h-[1.5px] ${
+                                      nextActiveOrDone ? "bg-[#4A1120]/75" : "bg-[#E2DBD4]"
+                                    }`}
+                                  />
+                                )}
+
+                                <div className="relative z-10 flex items-center justify-center mb-2">
+                                  {step.state === "done" ? (
+                                    <span className="w-7 h-7 rounded-full bg-[#4A1120] text-white flex items-center justify-center shadow-xs">
+                                      <Check className="w-3.5 h-3.5" strokeWidth={2.5} />
+                                    </span>
+                                  ) : step.state === "active" ? (
+                                    <span className="w-7 h-7 rounded-full bg-[#4A1120] text-white ring-2 ring-white outline outline-2 outline-[#4A1120] shadow-[0_0_16px_rgba(212,175,55,0.4)] flex items-center justify-center">
+                                      <Package className="w-3.5 h-3.5 text-[#FAF2E8]" />
+                                    </span>
+                                  ) : (
+                                    <span className="w-7 h-7 rounded-full bg-[#FAF6F0] border border-[#D4C5B6] text-[#6E635C] flex items-center justify-center">
+                                      <Truck className="w-3.5 h-3.5" />
+                                    </span>
+                                  )}
+                                </div>
+
+                                <span
+                                  className={`text-[11px] leading-tight ${
+                                    step.state === "active"
+                                      ? "font-semibold text-[#231820]"
+                                      : step.state === "done"
+                                      ? "font-medium text-[#3A2B24]"
+                                      : "text-[#6E5F57]"
+                                  }`}
+                                >
+                                  {step.line1}
+                                  <br />
+                                  {step.line2}
+                                </span>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      {/* Centered Gold Seal + Your Piece is Ready */}
+                      <div className="text-center space-y-2 py-1">
+                        <div className="w-11 h-11 rounded-full border-[1.5px] border-[#D4AF37] bg-[#FFFDF8] flex items-center justify-center mx-auto shadow-xs">
+                          <Check className="w-5 h-5 text-[#C59B38]" strokeWidth={2.2} />
+                        </div>
+                        <h4 className="font-serif text-xl sm:text-[23px] text-[#231820] font-normal">
+                          {isShippingPaid ? "Shipment Scheduled!" : "Your Piece is Ready!"}
+                        </h4>
+                        <p className="text-xs sm:text-[12.5px] text-[#6B5A53] leading-relaxed max-w-md mx-auto">
+                          {isShippingPaid
+                            ? "Final shipping settlement is complete. Your insured white-glove courier dispatch is underway."
+                            : "Your custom piece has been prepared and is ready for shipment. Please complete the full payment for shipping to dispatch your order."}
+                        </p>
+                      </div>
+
+                      {/* Warm Peach Shipping Charges & Full Payment Banner */}
+                      <div className="bg-[#FCEFE4] border border-[#F3DFCD] rounded-2xl px-4 sm:px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div className="flex items-center gap-3">
+                          <Truck className="w-6 h-6 text-[#3A170D] shrink-0" strokeWidth={1.6} />
+                          <div>
+                            <div className="text-[11.5px] text-[#5A463E]">Shipping Charges</div>
+                            <div className="font-numerals text-base sm:text-lg font-bold text-[#231820] mt-0.5">
+                              ₹{shippingFee.toLocaleString("en-IN")}
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="flex flex-col items-center gap-1.5 shrink-0">
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              if (!isShippingPaid) {
+                                setPaidShippingIds((prev) => ({ ...prev, [order.id]: true }));
+                                showToast(
+                                  `Shipping payment of ₹${shippingFee.toLocaleString("en-IN")} confirmed! Dispatch scheduled.`
+                                );
+                              } else {
+                                openEnquiryDetail(order.id);
+                              }
+                            }}
+                            className={`w-full sm:w-auto px-6 py-2.5 rounded-full text-xs sm:text-[13px] font-medium tracking-wide transition-all shadow-sm inline-flex items-center justify-center gap-2 cursor-pointer ${
+                              isShippingPaid
+                                ? "bg-[#2E7D32] hover:bg-[#256628] text-white"
+                                : "bg-[#4A1120] hover:bg-[#5E182B] text-white"
+                            }`}
+                          >
+                            <span>{isShippingPaid ? "Shipping Paid" : "Make Full Payment"}</span>
+                            {isShippingPaid ? <Check className="w-4 h-4" /> : <ArrowRight className="w-4 h-4" />}
+                          </button>
+                          <span className="text-[10px] text-[#6B5A53]">
+                            Secure &amp; Encrypted Payment
+                          </span>
+                        </div>
                       </div>
                     </div>
                   </div>
