@@ -27,7 +27,10 @@ import {
   Zap,
   Check,
   Sliders,
-  Info
+  Info,
+  Calendar,
+  Palette,
+  Star
 } from "lucide-react";
 import confetti from "canvas-confetti";
 import { AddToBagButton } from "./AddToBagButton";
@@ -238,116 +241,82 @@ export const CustomerUvibe: React.FC<CustomerUvibeProps> = ({
   };
 
   return (
-    <div className="relative w-full bg-[#FAF2E8] text-[#2C0D12] overflow-x-hidden min-h-screen">
-      {/* 3D Satin Silk Margin Drapery Curtains (Desktop) */}
+    <div className="relative w-full bg-[#FAF2E8] text-[#2B1419] overflow-x-hidden min-h-screen">
+      {/* Subtle Couture Drapery & Botanical Margin Accents */}
       <aside
         aria-hidden="true"
-        className="hidden 2xl:block fixed left-0 top-[58px] bottom-0 w-[80px] pointer-events-none z-30 opacity-75"
+        className="hidden xl:block fixed left-0 top-[58px] bottom-0 w-[72px] pointer-events-none z-10 opacity-45"
       >
         <LeftSilkMarginCurtain className="h-full w-full" />
       </aside>
       <aside
         aria-hidden="true"
-        className="hidden 2xl:block fixed right-0 top-[58px] bottom-0 w-[80px] pointer-events-none z-30 opacity-75"
+        className="hidden xl:block fixed right-0 top-[58px] bottom-0 w-[72px] pointer-events-none z-10 opacity-45"
       >
         <RightSilkMarginCurtain className="h-full w-full" />
       </aside>
 
-      {/* =========================================================================
-          1. HAUTE COUTURE STUDIO HERO (Deep Burgundy Atelier Studio)
-          ========================================================================= */}
-      <section
-        id="uvibe-hero"
-        className="relative w-full bg-[#3B1218] text-[#FAF4ED] pt-12 sm:pt-16 pb-16 sm:pb-20 overflow-hidden border-b border-[#E8D2B7]/25"
-      >
-        {/* Soft Ambient Radial Illumination */}
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            background:
-              "radial-gradient(ellipse 60% 80% at 20% 40%, rgba(184, 115, 110, 0.22), transparent 70%), radial-gradient(circle at 85% 30%, rgba(212, 175, 55, 0.12), transparent 60%)"
-          }}
-        />
-
-        <div className="max-w-[1240px] mx-auto px-5 sm:px-8 relative z-10">
-          {/* Eyebrow Ornament */}
-          <div className="text-center mb-6">
-            <div className="inline-flex items-center justify-center gap-3 mb-3">
-              <div className="h-[1px] w-12 sm:w-20 bg-gradient-to-r from-transparent to-[#C59347]" />
-              <svg width="48" height="24" viewBox="0 0 48 24" fill="none" className="text-[#C59347]">
-                <circle cx="24" cy="12" r="2.5" fill="currentColor" />
-                <circle cx="8" cy="12" r="1.5" />
-                <circle cx="40" cy="12" r="1.5" />
-                <path d="M12 12c3-4 6-4 9-2" stroke="currentColor" strokeWidth="1" fill="none" />
-                <path d="M36 12c-3-4-6-4-9-2" stroke="currentColor" strokeWidth="1" fill="none" />
-              </svg>
-              <div className="h-[1px] w-12 sm:w-20 bg-gradient-to-l from-transparent to-[#C59347]" />
-            </div>
-
-            <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#25090E]/85 border border-[#C59347]/40 rounded-[2px] mb-3">
-              <Sparkles className="w-3.5 h-3.5 text-[#E2B43B] animate-pulse" />
-              <span className="text-[9px] sm:text-[10px] tracking-[0.24em] uppercase font-sans font-semibold text-[#F7E7CE]">
-                STYTELL • UVIBE AI STUDIO • NEURAL HAUTE DISCOVERY
-              </span>
-            </div>
-
-            <h1
-              className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-normal tracking-tight text-[#FAF4ED] leading-[1.08] mb-3"
-              style={{ fontFamily: "var(--font-nevrada), 'Nevrada', var(--font-cormorant), 'Playfair Display', serif" }}
-            >
-              Imagination to Your Wardrobe
+      {/* Main Centered Studio Workspace */}
+      <div className="relative z-20 max-w-[1320px] mx-auto px-5 sm:px-8 pt-24 sm:pt-28 pb-16">
+        {/* Centered Header Flanked by Fine Gold Rules */}
+        <header className="text-center max-w-4xl mx-auto mb-8 sm:mb-10">
+          <div className="flex items-center justify-center gap-4 sm:gap-6">
+            <span className="hidden sm:block h-px w-20 md:w-32 bg-[#D6BEA4]" />
+            <h1 className="font-serif text-3xl sm:text-[42px] md:text-[46px] font-normal tracking-tight text-[#2B1419] leading-[1.12]">
+              UVIBE:{" "}
+              <span className="italic text-[#6A162B]">Imagination to Your Wardrobe</span>
             </h1>
-            <p className="max-w-2xl mx-auto text-[13px] sm:text-[14.5px] text-[#E8D4C3] font-sans font-light leading-relaxed">
-              <strong className="font-semibold text-[#FAF4ED]">Describe it. Envision it. Wear it.</strong> An intelligent neural atelier translating your moods, silhouettes, and fabric desires into verified archival masterworks, bespoke pattern draftings, and direct artisan commissions.
-            </p>
+            <span className="hidden sm:block h-px w-20 md:w-32 bg-[#D6BEA4]" />
           </div>
+          <p className="mt-2.5 text-xs sm:text-[14px] text-[#66524B] font-sans max-w-2xl mx-auto leading-relaxed">
+            Describe your dream outfit and let AI craft the closest match, from ready designs to custom creations.
+          </p>
+        </header>
 
-          {/* Main Hero Grid: Left Prompt Synthesis Studio | Right Live Neural Canvas */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start mt-10">
-            {/* Left Column: Semantic Input & Controls (7 Cols) */}
-            <div className="lg:col-span-7 space-y-5">
-              {/* 2 Mode Switcher Tabs */}
-              <div className="flex flex-wrap items-center gap-2">
-                {[
-                  { id: "text", label: "Text Synthesis", icon: Wand2 },
-                  { id: "lens", label: "Visual Lens", icon: Camera }
-                ].map((tab) => {
-                  const Icon = tab.icon;
-                  const isActive = activeTab === tab.id;
-                  return (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      onClick={() => setActiveTab(tab.id as any)}
-                      className={`flex items-center gap-2 px-4 py-2 rounded-[2px] text-[10px] sm:text-[11px] font-sans tracking-[0.16em] uppercase transition-all cursor-pointer ${isActive
-                        ? "bg-[#FAF4ED] text-[#3B1218] font-bold shadow-md border border-[#D4AF37]"
-                        : "bg-[#270A10]/80 text-[#E8D4C3]/80 border border-[#D9BFA4]/25 hover:bg-[#340E16] hover:text-[#FAF4ED]"
-                        }`}
-                    >
-                      <Icon className={`w-3.5 h-3.5 ${isActive ? "text-[#C59347]" : "text-[#D9BFA4]/70"}`} />
-                      <span>{tab.label}</span>
-                    </button>
-                  );
-                })}
+        {/* 3-Column Editorial Studio Workbench */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          {/* COLUMN 1: Synthesis & Visual Lens Input Panel */}
+          <div className="lg:col-span-4 rounded-[24px] bg-[#FCF7F1] border border-[#E7D8C9] shadow-[0_8px_30px_rgba(64,20,30,0.06)] p-5 sm:p-6 flex flex-col justify-between">
+            <div>
+              {/* Segmented Pill Mode Switcher */}
+              <div className="grid grid-cols-2 p-1 rounded-full bg-[#F2E6D9] border border-[#E5D4C3]">
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("text")}
+                  className={`py-2 px-3 rounded-full text-xs font-medium inline-flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                    activeTab === "text"
+                      ? "bg-[#5E1125] text-white shadow-sm"
+                      : "text-[#4E3831] hover:text-[#2B1419]"
+                  }`}
+                >
+                  <Sparkles className={`w-3.5 h-3.5 ${activeTab === "text" ? "text-[#F3D7B6]" : "text-[#8A6D5E]"}`} />
+                  <span>Synthesis</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("lens")}
+                  className={`py-2 px-3 rounded-full text-xs font-medium inline-flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                    activeTab === "lens"
+                      ? "bg-[#5E1125] text-white shadow-sm"
+                      : "text-[#4E3831] hover:text-[#2B1419]"
+                  }`}
+                >
+                  <Camera className={`w-3.5 h-3.5 ${activeTab === "lens" ? "text-[#F3D7B6]" : "text-[#8A6D5E]"}`} />
+                  <span>Visual Lens</span>
+                </button>
               </div>
 
-              {/* Mode 1: TEXT SYNTHESIS */}
-              {activeTab === "text" && (
-                <div className="bg-[#FAF4ED] rounded-[3px] p-5 border border-[#D9BFA4]/60 shadow-xl space-y-4 text-[#2C0D12]">
-                  <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.18em] font-sans text-[#8C6D53]">
-                    <span className="flex items-center gap-1.5 font-semibold text-[#44141C]">
-                      <Wand2 className="w-3.5 h-3.5 text-[#C59347]" />
-                      Mode: Natural Text Synthesis
-                    </span>
-                    <span className="px-2 py-0.5 rounded-[2px] bg-[#3B1218] text-[#F7E7CE] font-mono text-[9.5px] font-bold tracking-wider">
-                      Semantic Match {semanticConfidence}%
-                    </span>
-                  </div>
+              {activeTab === "text" ? (
+                <div className="mt-5 space-y-4">
+                  <h2 className="font-serif text-xl sm:text-[22px] text-[#2B1419] font-normal">
+                    Describe Your Outfit
+                  </h2>
 
-                  {/* Textarea Input */}
-                  <div className="relative">
+                  {/* Textarea Input with 0/200 Counter */}
+                  <div className="relative rounded-2xl bg-[#F6EDE3] border border-[#E6D6C6] focus-within:border-[#7B283C] focus-within:bg-[#FFFBF6] transition-colors p-3.5 pb-7">
                     <textarea
-                      rows={3}
+                      rows={4}
+                      maxLength={200}
                       value={promptInput}
                       onChange={(e) => setPromptInput(e.target.value)}
                       onKeyDown={(e) => {
@@ -356,836 +325,349 @@ export const CustomerUvibe: React.FC<CustomerUvibeProps> = ({
                           handleSynthesize();
                         }
                       }}
-                      placeholder="Describe any design, clothing, silhouette, fabric (e.g. Mulberry silk, velvet, brocade), embroidery craft, or occasion..."
-                      className="w-full p-3.5 pr-36 rounded-[2px] bg-[#FFFFFF] border border-[#D9BFA4] text-[13px] text-[#2C0D12] placeholder-[#9E8B7F] focus:outline-none focus:border-[#C59347] focus:ring-1 focus:ring-[#C59347] transition-all resize-none font-sans leading-relaxed"
+                      placeholder="E.g., An elegant burgundy velvet gown with gold embroidery"
+                      className="w-full bg-transparent text-[13px] text-[#2B1419] placeholder-[#8E7C74] italic placeholder:italic not-italic focus:outline-none resize-none font-sans leading-relaxed"
                     />
-
-                    <button
-                      type="button"
-                      onClick={() => handleSynthesize()}
-                      disabled={isSynthesizing}
-                      className="absolute bottom-3 right-3 px-4 py-2.5 rounded-[2px] bg-[#3B1218] hover:bg-[#4E1821] text-[#FAF4ED] text-[10.5px] font-sans font-semibold tracking-[0.16em] uppercase shadow-md flex items-center gap-2 border border-[#C59347]/50 transition-colors disabled:opacity-60 cursor-pointer"
-                    >
-                      {isSynthesizing ? (
-                        <>
-                          <RefreshCw className="w-3.5 h-3.5 animate-spin text-[#E2B43B]" />
-                          <span>Synthesizing...</span>
-                        </>
-                      ) : (
-                        <>
-                          <span>Find My Style</span>
-                          <ArrowRight className="w-3.5 h-3.5 text-[#E2B43B]" />
-                        </>
-                      )}
-                    </button>
+                    <span className="font-numerals absolute bottom-2.5 right-3.5 text-[11px] text-[#8E7C74]">
+                      {promptInput.length}/200
+                    </span>
                   </div>
 
-                  {/* Curated Quick Inspiration Prompts */}
-                  <div className="space-y-1.5 pt-1">
-                    <span className="text-[9.5px] uppercase font-bold tracking-[0.14em] text-[#8C6D53]">
-                      Curated Atelier Inspirations:
-                    </span>
-                    <div className="flex flex-wrap gap-1.5">
-                      {INSPIRATION_PROMPTS.map((samplePrompt, idx) => (
+                  {/* Quick Suggestions */}
+                  <div>
+                    <p className="text-xs font-medium text-[#5A463E] mb-2.5">
+                      Quick Suggestions
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {[
+                        {
+                          label: "Evening Gown",
+                          query: "Burgundy velvet embroidered couture evening gown with gold filigree",
+                        },
+                        {
+                          label: "Embroidered Dress",
+                          query: "Crimson silk velvet kalidar lehenga with antique gold bullion zardozi",
+                        },
+                        {
+                          label: "Royal Sherwani",
+                          query: "Ivory raw silk sherwani with Kashmiri tilla needlework",
+                        },
+                        {
+                          label: "Heritage Saree",
+                          query: "Aubergine Kanjivaram silk sari with interlocked gold zari borders",
+                        },
+                      ].map((chip) => (
                         <button
-                          key={idx}
+                          key={chip.label}
                           type="button"
                           onClick={() => {
-                            setPromptInput(samplePrompt);
-                            handleSynthesize(samplePrompt);
+                            setPromptInput(chip.query);
+                            handleSynthesize(chip.query);
                           }}
-                          className="text-left text-[11px] font-sans px-2.5 py-1 bg-[#F5ECE1] hover:bg-[#EBDDCF] text-[#44141C] border border-[#D9BFA4]/40 rounded-[2px] transition-colors line-clamp-1 cursor-pointer"
+                          className="px-3.5 py-1.5 rounded-full bg-[#FBF6F0] hover:bg-[#F3E5D7] border border-[#E3D1BF] text-xs text-[#2B1419] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                         >
-                          &ldquo;{samplePrompt}&rdquo;
+                          <Scissors className="w-3 h-3 text-[#9B7760]" />
+                          <span>{chip.label}</span>
                         </button>
                       ))}
                     </div>
                   </div>
-
-                  {/* Atelier Parameter Tags */}
-                  <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-[#D9BFA4]/40 text-[#44141C]">
-                    <span className="text-[9.5px] uppercase font-bold tracking-[0.14em] text-[#8C6D53]">
-                      Tags:
-                    </span>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const nextSil = selectedSilhouette === "Kalidar & Basque" ? "Structured Sherwani" : "Kalidar & Basque";
-                        setSelectedSilhouette(nextSil);
-                        runSynthesis(promptInput, { silhouette: nextSil });
-                      }}
-                      className="px-2.5 py-1 rounded-[2px] text-[10px] font-sans font-medium border border-[#C59347]/50 bg-[#F5ECE1] hover:bg-[#FAF4ED] transition-colors cursor-pointer"
-                    >
-                      Silhouette: {selectedSilhouette}
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const nextFab = selectedFabric === "Silk Velvet" ? "Mulberry Silk" : "Silk Velvet";
-                        setSelectedFabric(nextFab);
-                        runSynthesis(promptInput, { fabric: nextFab });
-                      }}
-                      className="px-2.5 py-1 rounded-[2px] text-[10px] font-sans font-medium border border-[#C59347]/50 bg-[#F5ECE1] hover:bg-[#FAF4ED] transition-colors cursor-pointer"
-                    >
-                      Fabric: {selectedFabric}
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const nextEra = selectedEra === "Belle Époque Guild" ? "Mughal Renaissance" : "Belle Époque Guild";
-                        setSelectedEra(nextEra);
-                        runSynthesis(promptInput, { era: nextEra });
-                      }}
-                      className="px-2.5 py-1 rounded-[2px] text-[10px] font-sans font-medium border border-[#C59347]/50 bg-[#F5ECE1] hover:bg-[#FAF4ED] transition-colors cursor-pointer"
-                    >
-                      Era: {selectedEra}
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const defaultQuery = "Crimson silk velvet kalidar lehenga with antique gold bullion zardozi";
-                        setPromptInput(defaultQuery);
-                        setSelectedSilhouette("Kalidar & Basque");
-                        setSelectedFabric("Silk Velvet");
-                        setSelectedEra("Belle Époque Guild");
-                        runSynthesis(defaultQuery, {
-                          silhouette: "Kalidar & Basque",
-                          fabric: "Silk Velvet",
-                          era: "Belle Époque Guild"
-                        });
-                      }}
-                      className="text-[9px] text-[#8C6D53] hover:text-[#3B1218] underline ml-auto tracking-wider uppercase font-sans cursor-pointer"
-                    >
-                      Reset
-                    </button>
-                  </div>
                 </div>
-              )}
+              ) : (
+                <div className="mt-5 space-y-4">
+                  <h2 className="font-serif text-xl sm:text-[22px] text-[#2B1419] font-normal">
+                    Scan Visual Reference
+                  </h2>
 
-              {/* Mode 2: VISUAL LENS */}
-              {activeTab === "lens" && (
-                <div className="bg-[#FAF4ED] rounded-[3px] p-5 border border-[#D9BFA4]/60 shadow-xl space-y-4 text-[#2C0D12]">
-                  <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.18em] font-sans text-[#8C6D53]">
-                    <span className="flex items-center gap-1.5 font-semibold text-[#44141C]">
-                      <Camera className="w-3.5 h-3.5 text-[#C59347]" />
-                      Mode: Neural Visual Lens Scanner
-                    </span>
-                    <span className="px-2 py-0.5 rounded-[2px] bg-[#3B1218] text-[#F7E7CE] font-mono text-[9.5px] font-bold tracking-wider">
-                      Computer Vision 98.8%
-                    </span>
-                  </div>
-
-                  {/* Drag & Drop Upload Zone + Runway Preset References */}
-                  <div className="grid grid-cols-1 sm:grid-cols-12 gap-3.5">
-                    {/* Upload Drop Target */}
-                    <label className="sm:col-span-5 relative border-2 border-dashed border-[#C59347]/60 hover:border-[#44141C] bg-[#FFFBF7] rounded-[3px] p-4 flex flex-col items-center justify-center text-center cursor-pointer transition-colors group">
-                      <input
-                        type="file"
-                        accept="image/*"
-                        onChange={handleFileUpload}
-                        className="sr-only"
-                      />
-                      <UploadCloud className="w-7 h-7 text-[#C59347] group-hover:scale-110 transition-transform mb-1.5" />
-                      <span className="text-[11px] font-sans font-semibold text-[#3B1218] uppercase tracking-wider">
-                        Upload Reference Photo
-                      </span>
-                      <span className="text-[9px] text-[#8C6D53] mt-0.5 font-sans">
-                        PNG, JPG, WEBP up to 25MB
-                      </span>
-                    </label>
-
-                    {/* 4 Curated Runway Reference Snapshots */}
-                    <div className="sm:col-span-7 space-y-1.5">
-                      <span className="text-[9.5px] uppercase font-bold tracking-[0.14em] text-[#8C6D53]">
-                        Or Scan Archival Reference:
-                      </span>
-                      <div className="grid grid-cols-2 gap-2">
-                        {[
-                          { title: "Velvet Zardozi", img: "/images/salon/arrival-2.jpg", sil: "Kalidar & Basque", fab: "Silk Velvet" },
-                          { title: "Ivory Sherwani", img: "/images/salon/bestseller-2.jpg", sil: "Structured Sherwani", fab: "Mulberry Raw Silk" },
-                          { title: "Aubergine Sari", img: "/images/salon/bestseller-3.jpg", sil: "Temple Drape Saree", fab: "Kanjivaram Brocade" },
-                          { title: "Molten Gown", img: "/images/salon/bestseller-4.jpg", sil: "Corseted Gown", fab: "French Charmeuse" }
-                        ].map((ref, i) => (
-                          <button
-                            key={i}
-                            type="button"
-                            onClick={() => handleLensSelect(ref.img, ref.title, ref.sil, ref.fab)}
-                            className={`flex items-center gap-2 p-1.5 bg-[#FFFBF7] border rounded-[2px] text-left transition-all cursor-pointer ${lensImage === ref.img ? "border-[#44141C] ring-1 ring-[#44141C] bg-[#F7ECE1]" : "border-[#D9BFA4]/60 hover:border-[#C59347]"
-                              }`}
-                          >
-                            <img src={asset(ref.img)} alt={ref.title} className="w-8 h-8 rounded-[1px] object-cover" />
-                            <span className="text-[10px] font-sans font-medium text-[#3B1218] truncate leading-tight">
-                              {ref.title}
-                            </span>
-                          </button>
-                        ))}
-                      </div>
+                  <label className="block border border-dashed border-[#CBB39C] hover:border-[#5E1125] bg-[#F6EDE3] hover:bg-[#FAF2EA] rounded-2xl p-4 text-center cursor-pointer transition-colors group">
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      onChange={handleFileUpload}
+                      className="sr-only"
+                    />
+                    <UploadCloud className="w-6 h-6 text-[#6A162B] mx-auto mb-1.5 group-hover:scale-105 transition-transform" />
+                    <div className="text-xs font-medium text-[#2B1419]">
+                      Upload Reference Photo
                     </div>
-                  </div>
-
-                  {/* Scanned Analysis Attributes Card */}
-                  <div className="bg-[#FFF8F0] border border-[#E3D1BE] p-3 rounded-[2px] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div className="flex items-center gap-3">
-                      <div className="relative w-12 h-14 rounded-[2px] overflow-hidden bg-[#24080D] shrink-0 border border-[#C59347]/50">
-                        <img src={asset(lensImage)} alt="Visual Lens Input" className="w-full h-full object-cover object-top" />
-                        {isLensScanning && (
-                          <motion.div
-                            animate={{ y: [0, 56, 0] }}
-                            transition={{ duration: 1.2, repeat: Infinity, ease: "linear" }}
-                            className="absolute inset-x-0 h-[2px] bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.9)]"
-                          />
-                        )}
-                      </div>
-                      <div className="text-[11px] font-sans space-y-0.5">
-                        <div className="font-semibold text-[#3B1218]">{lensTitle}</div>
-                        <div className="text-[10px] text-[#7A6356]">
-                          Silhouette: <strong className="text-[#3B1218]">{selectedSilhouette}</strong> • Textile: <strong className="text-[#3B1218]">{selectedFabric}</strong>
-                        </div>
-                        <div className="text-[9.5px] font-mono text-[#8C6D53]">
-                          Extracted Feature Vectors: 1,024 High-Dim Embeddings
-                        </div>
-                      </div>
+                    <div className="text-[11px] text-[#8A766E] mt-0.5">
+                      JPEG, PNG, WEBP up to 4 MB
                     </div>
+                  </label>
 
-                    <button
-                      type="button"
-                      onClick={() => handleLensSelect(lensImage, lensTitle, selectedSilhouette, selectedFabric)}
-                      disabled={isLensScanning}
-                      className="px-4 py-2.5 bg-[#44141C] hover:bg-[#5C1A26] text-[#FAF4ED] text-[10px] font-sans font-semibold tracking-[0.16em] uppercase rounded-[2px] shadow-sm flex items-center justify-center gap-2 border border-[#C59347]/40 transition-colors shrink-0 cursor-pointer"
-                    >
-                      {isLensScanning ? (
-                        <>
-                          <RefreshCw className="w-3.5 h-3.5 animate-spin text-[#E2B43B]" />
-                          <span>Scanning...</span>
-                        </>
-                      ) : (
-                        <>
-                          <Camera className="w-3.5 h-3.5 text-[#E2B43B]" />
-                          <span>Scan & Match Vault</span>
-                        </>
-                      )}
-                    </button>
+                  <div>
+                    <p className="text-xs font-medium text-[#5A463E] mb-2">
+                      Or Select Atelier Preset
+                    </p>
+                    <div className="grid grid-cols-2 gap-2">
+                      {[
+                        { title: "Velvet Zardozi", img: "/images/salon/arrival-2.jpg", sil: "Kalidar & Basque", fab: "Silk Velvet" },
+                        { title: "Ivory Sherwani", img: "/images/salon/bestseller-2.jpg", sil: "Structured Sherwani", fab: "Mulberry Raw Silk" },
+                        { title: "Aubergine Sari", img: "/images/salon/bestseller-3.jpg", sil: "Temple Drape Saree", fab: "Kanjivaram Brocade" },
+                        { title: "Molten Gown", img: "/images/salon/bestseller-4.jpg", sil: "Corseted Gown", fab: "French Charmeuse" },
+                      ].map((ref) => (
+                        <button
+                          key={ref.title}
+                          type="button"
+                          onClick={() => handleLensSelect(ref.img, ref.title, ref.sil, ref.fab)}
+                          className={`flex items-center gap-2 p-1.5 rounded-xl border text-left transition-all cursor-pointer ${
+                            lensImage === ref.img
+                              ? "bg-[#F3E5D7] border-[#5E1125]"
+                              : "bg-[#FBF6F0] border-[#E3D1BF] hover:border-[#C59347]"
+                          }`}
+                        >
+                          <img src={asset(ref.img)} alt={ref.title} className="w-8 h-8 rounded-lg object-cover shrink-0" />
+                          <span className="text-[11px] font-medium text-[#2B1419] truncate">{ref.title}</span>
+                        </button>
+                      ))}
+                    </div>
                   </div>
                 </div>
               )}
             </div>
 
-            {/* Right Column: LIVE NEURAL CANVAS (5 Cols) */}
-            <div className="lg:col-span-5">
-              <div className="relative rounded-[3px] overflow-hidden bg-[#24080D] border-2 border-[#C59347]/60 shadow-2xl p-3">
-                {/* Header Bar */}
-                <div className="flex items-center justify-between px-3 py-1.5 text-[9.5px] font-mono tracking-widest text-[#F7E7CE] border-b border-[#C59347]/25 pb-2 mb-2">
-                  <span className="flex items-center gap-1.5 font-bold">
-                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                    LIVE NEURAL CANVAS
-                  </span>
-                  <span className="text-[#E2B43B]">0.4S DYNAMIC RENDER</span>
-                </div>
+            {/* Bottom Primary Wine CTA */}
+            <button
+              type="button"
+              onClick={() =>
+                activeTab === "lens"
+                  ? handleLensSelect(lensImage, lensTitle, selectedSilhouette, selectedFabric)
+                  : handleSynthesize()
+              }
+              disabled={isSynthesizing || isLensScanning}
+              className="mt-6 w-full py-3.5 px-6 rounded-full bg-gradient-to-r from-[#5E1125] via-[#6E162D] to-[#560F22] hover:from-[#4A0D1D] hover:to-[#631227] text-white text-sm font-medium shadow-[0_8px_20px_rgba(94,17,37,0.28)] inline-flex items-center justify-center gap-2.5 transition-all disabled:opacity-65 cursor-pointer"
+            >
+              {isSynthesizing || isLensScanning ? (
+                <>
+                  <RefreshCw className="w-4 h-4 animate-spin text-[#F3D7B6]" />
+                  <span>Synthesizing...</span>
+                </>
+              ) : (
+                <>
+                  <Sparkles className="w-4 h-4 text-[#F3D7B6]" />
+                  <span>{activeTab === "lens" ? "Match Visual Lens" : "Find My Style"}</span>
+                  <ArrowRight className="w-4 h-4" />
+                </>
+              )}
+            </button>
+          </div>
 
-                {/* Render Image Container */}
-                <div className="relative aspect-[3/4] rounded-[2px] overflow-hidden bg-black/60">
-                  <img
-                    src={asset(canvasImage)}
-                    alt={topMatch.badge || "Neural Haute Couture Render"}
-                    className="w-full h-full object-cover object-top hover:scale-105 transition-transform duration-700 ease-out"
-                  />
+          {/* COLUMN 2: Center Hero Portrait Showcase */}
+          <div className="lg:col-span-4 rounded-[24px] bg-[#FCF7F1] border border-[#E7D8C9] shadow-[0_8px_30px_rgba(64,20,30,0.06)] p-2.5 sm:p-3 flex flex-col">
+            <div className="relative w-full h-full min-h-[380px] sm:min-h-[440px] rounded-[18px] overflow-hidden bg-[#2E0F16]">
+              <AnimatePresence mode="wait">
+                <motion.img
+                  key={topMatch.id || canvasImage}
+                  src={asset(canvasImage)}
+                  alt={topMatch.badge || topMatch.title || "Matched Couture Piece"}
+                  initial={{ opacity: 0.72, scale: 1.03 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0.7 }}
+                  transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                  className="w-full h-full object-cover object-top"
+                />
+              </AnimatePresence>
+              {isLensScanning && (
+                <motion.div
+                  animate={{ top: ["5%", "92%", "5%"] }}
+                  transition={{ duration: 1.4, repeat: Infinity, ease: "linear" }}
+                  className="absolute inset-x-0 h-[2px] bg-[#F3D7B6] shadow-[0_0_12px_rgba(243,215,182,0.9)]"
+                />
+              )}
+            </div>
+          </div>
 
-                  {/* Badges Overlay */}
-                  <div className="absolute top-3 left-3 flex flex-col gap-1.5">
-                    <span className="px-2.5 py-0.5 rounded-[2px] text-[9.5px] font-mono font-bold bg-[#3B1218]/95 text-[#FAF4ED] border border-[#C59347]/60 shadow-md">
-                      {topMatch.matchScore || semanticConfidence}% DRAPE SYNTHESIS
-                    </span>
-                    <span className="px-2.5 py-0.5 rounded-[2px] text-[9px] uppercase font-bold tracking-wider bg-black/75 text-white/95 border border-white/20">
-                      {topMatch.fabrics?.[0] || selectedFabric} & {topMatch.crafts?.[0] || selectedEmbellishment}
-                    </span>
-                  </div>
+          {/* COLUMN 3: AI Match Score, Dossier & 4 Attribute Progress Bars */}
+          <div className="lg:col-span-4 rounded-[24px] bg-[#FCF7F1] border border-[#E7D8C9] shadow-[0_8px_30px_rgba(64,20,30,0.06)] p-5 sm:p-6 flex flex-col justify-between">
+            <div>
+              {/* Dual AI Match Pill Header */}
+              <div className="flex items-center gap-2.5">
+                <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F4E7D9] border border-[#E8D5C2] text-xs font-medium text-[#3B1820]">
+                  <Sparkles className="w-3.5 h-3.5 text-[#C59347]" />
+                  <span>AI Match</span>
+                </span>
+                <span className="font-numerals inline-flex items-center px-3.5 py-1 rounded-full bg-[#F4E7D9]/75 text-lg sm:text-xl font-bold text-[#6A162B]">
+                  {semanticConfidence || topMatch.matchScore || 98}%
+                </span>
+              </div>
 
-                  <div className="absolute top-3 right-3">
-                    <span className="px-2 py-0.5 rounded-[2px] text-[9px] font-mono bg-black/80 text-amber-300 border border-amber-300/40">
-                      4K PRO-VIEW
-                    </span>
-                  </div>
+              {/* Matched Title & Summary */}
+              <h3 className="font-serif text-2xl sm:text-[26px] text-[#231217] font-normal leading-snug mt-4">
+                {topMatch.badge || topMatch.title}
+              </h3>
+              <p className="text-xs sm:text-[13px] text-[#66524B] leading-relaxed mt-2 line-clamp-3">
+                {topMatch.justification?.summary || topMatch.desc}
+              </p>
 
-                  {/* Bottom Overlay Spec */}
-                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/85 to-transparent p-4 pt-8 text-white space-y-2.5">
-                    <div className="text-[11px] font-mono text-[#E8D4C3]">
-                      <div className="font-semibold text-white leading-tight">{topMatch.badge}</div>
-                      <div className="text-[10px] text-[#C5B3A6] mt-0.5">
-                        {topMatch.silhouette} • {topMatch.era} • ₹{topMatch.price.toLocaleString("en-IN")}
+              {/* 4 Match Breakdown Progress Bars */}
+              <div className="space-y-3.5 mt-5">
+                {[
+                  {
+                    label: "Style Match",
+                    value: topMatch.scoreBreakdown?.clothes ?? 98,
+                    icon: Scissors,
+                  },
+                  {
+                    label: "Fabric Match",
+                    value: topMatch.scoreBreakdown?.fabric ?? 97,
+                    icon: Layers,
+                  },
+                  {
+                    label: "Occasion Match",
+                    value: topMatch.scoreBreakdown?.designing ?? 95,
+                    icon: Calendar,
+                  },
+                  {
+                    label: "Color Harmony",
+                    value: topMatch.scoreBreakdown?.color ?? 98,
+                    icon: Palette,
+                  },
+                ].map((metric) => {
+                  const Icon = metric.icon;
+                  const pct = Math.max(0, Math.min(100, Math.round(metric.value)));
+                  return (
+                    <div key={metric.label} className="flex items-center gap-3">
+                      <span className="w-[122px] shrink-0 text-xs text-[#3D2B26] inline-flex items-center gap-2">
+                        <Icon className="w-3.5 h-3.5 text-[#8A7063] shrink-0" strokeWidth={1.6} />
+                        <span>{metric.label}</span>
+                      </span>
+                      <div className="flex-1 h-2 rounded-full bg-[#EAE0D5] overflow-hidden">
+                        <div
+                          className="h-full rounded-full bg-[#6B1228] transition-all duration-700 ease-out"
+                          style={{ width: `${pct}%` }}
+                        />
                       </div>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => handleExportToCustom(topMatch.badge, topMatch)}
-                      className="w-full py-2.5 rounded-[2px] bg-gradient-to-r from-[#D4AF37] to-[#AA7C11] hover:from-[#E2B43B] hover:to-[#C59347] text-[#24080D] font-sans font-bold text-[11px] uppercase tracking-[0.16em] shadow-lg flex items-center justify-center gap-2 transition-all cursor-pointer"
-                    >
-                      <Scissors className="w-3.5 h-3.5 text-[#24080D]" />
-                      <span>Export to Custom Orders</span>
-                    </button>
-                  </div>
-                </div>
-
-                {/* 5-Dimensional AI Accuracy Justification Panel */}
-                <div className="mt-3 bg-[#190508] border border-[#C59347]/40 rounded-[2px] p-3 text-[#FAF4ED] space-y-2.5">
-                  <div className="flex items-center justify-between border-b border-[#C59347]/25 pb-1.5">
-                    <div className="flex items-center gap-1.5">
-                      <Sparkles className="w-3.5 h-3.5 text-[#E2B43B]" />
-                      <span className="text-[10px] uppercase font-mono tracking-wider font-bold text-[#E2B43B]">
-                        5-Dimensional Accuracy Vector
+                      <span className="font-numerals w-9 text-right text-xs font-semibold text-[#3D2B26] shrink-0">
+                        {pct}%
                       </span>
                     </div>
-                    <span className="font-mono text-[10.5px] font-bold text-[#FAF4ED] bg-[#3B1218] px-2 py-0.5 rounded-[2px] border border-[#C59347]/50 shadow-xs">
-                      {topMatch.matchScore || semanticConfidence}% Attribute Match
-                    </span>
-                  </div>
-
-                  {/* 5 Metric Dimensions */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[9px] font-sans">
-                    <div>
-                      <div className="flex justify-between text-[#D9BFA4]">
-                        <span>Clothes Silhouette (30%)</span>
-                        <span className="font-mono font-bold text-white">{topMatch.scoreBreakdown?.clothes ?? 0}%</span>
-                      </div>
-                      <div className="w-full h-1 bg-black/50 rounded-full overflow-hidden mt-0.5">
-                        <div className="h-full bg-gradient-to-r from-[#D4AF37] to-[#F59E0B]" style={{ width: `${topMatch.scoreBreakdown?.clothes ?? 0}%` }} />
-                      </div>
-                    </div>
-
-                    <div>
-                      <div className="flex justify-between text-[#D9BFA4]">
-                        <span>Color & Hue Harmony (30%)</span>
-                        <span className="font-mono font-bold text-white">{topMatch.scoreBreakdown?.color ?? 0}%</span>
-                      </div>
-                      <div className="w-full h-1 bg-black/50 rounded-full overflow-hidden mt-0.5">
-                        <div className="h-full bg-gradient-to-r from-[#38BDF8] to-[#60A5FA]" style={{ width: `${topMatch.scoreBreakdown?.color ?? 0}%` }} />
-                      </div>
-                    </div>
-
-                    <div>
-                      <div className="flex justify-between text-[#D9BFA4]">
-                        <span>Designing & Structure (15%)</span>
-                        <span className="font-mono font-bold text-white">{topMatch.scoreBreakdown?.designing ?? 0}%</span>
-                      </div>
-                      <div className="w-full h-1 bg-black/50 rounded-full overflow-hidden mt-0.5">
-                        <div className="h-full bg-gradient-to-r from-[#E2B43B] to-[#C59347]" style={{ width: `${topMatch.scoreBreakdown?.designing ?? 0}%` }} />
-                      </div>
-                    </div>
-
-                    <div>
-                      <div className="flex justify-between text-[#D9BFA4]">
-                        <span>Fabric Physics & Weave (15%)</span>
-                        <span className="font-mono font-bold text-white">{topMatch.scoreBreakdown?.fabric ?? 0}%</span>
-                      </div>
-                      <div className="w-full h-1 bg-black/50 rounded-full overflow-hidden mt-0.5">
-                        <div className="h-full bg-gradient-to-r from-[#C084FC] to-[#A855F7]" style={{ width: `${topMatch.scoreBreakdown?.fabric ?? 0}%` }} />
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Artisanal Craft */}
-                  <div className="text-[9px] font-sans">
-                    <div className="flex justify-between text-[#D9BFA4]">
-                      <span>Artisanal Embellishment & Craft (10%)</span>
-                      <span className="font-mono font-bold text-white">{topMatch.scoreBreakdown?.craft ?? 0}%</span>
-                    </div>
-                    <div className="w-full h-1 bg-black/50 rounded-full overflow-hidden mt-0.5">
-                      <div className="h-full bg-gradient-to-r from-[#34D399] to-[#10B981]" style={{ width: `${topMatch.scoreBreakdown?.craft ?? 0}%` }} />
-                    </div>
-                  </div>
-
-                  {/* Summary Rationale */}
-                  <div className="pt-2 border-t border-[#C59347]/20 text-[10px] text-[#F7E7CE] leading-relaxed font-sans">
-                    <p className="italic">
-                      "{topMatch.justification?.summary || `Mathematical affinity verified across silhouette architecture, chromatic harmony, and fabric physics.`}"
-                    </p>
-                  </div>
-
-                  {/* Key Strengths Tags */}
-                  {topMatch.justification?.keyStrengths && topMatch.justification.keyStrengths.length > 0 && (
-                    <div className="flex flex-wrap gap-1 pt-0.5">
-                      {topMatch.justification.keyStrengths.map((str, i) => (
-                        <span key={i} className="text-[8.5px] px-1.5 py-0.5 bg-[#3B1218] border border-[#C59347]/40 text-[#F7E7CE] rounded-[2px] font-mono">
-                          ✓ {str}
-                        </span>
-                      ))}
-                    </div>
-                  )}
-                </div>
+                  );
+                })}
               </div>
+            </div>
+
+            {/* Bottom Action Buttons */}
+            <div className="mt-6 space-y-2">
+              <button
+                type="button"
+                onClick={() =>
+                  topMatch.id
+                    ? setSelectedProductId(topMatch.linkedProductId || topMatch.id)
+                    : onOpenCustomRequest(undefined, promptInput)
+                }
+                className="w-full py-3 px-5 rounded-full bg-[#FBF5EC] hover:bg-[#5E1125] border border-[#D4BFA9] hover:border-[#5E1125] text-[#2B1419] hover:text-white text-[13px] font-medium inline-flex items-center justify-center gap-2 transition-all cursor-pointer"
+              >
+                <span>{topMatch.id ? "View Product" : "Commission Bespoke Piece"}</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+
+              {topMatch.id && (
+                <button
+                  type="button"
+                  onClick={() => handleExportToCustom(topMatch.badge || topMatch.title, topMatch)}
+                  className="w-full text-center text-[11.5px] font-medium text-[#6A162B] hover:underline py-1 cursor-pointer"
+                >
+                  Customize &amp; Commission Bespoke →
+                </button>
+              )}
             </div>
           </div>
         </div>
-      </section>
 
-      {/* =========================================================================
-          2. CURATED ARCHIVAL MATCHES (Matching Home / Top Deals Card Vibe)
-          ========================================================================= */}
-      <section className="relative w-full py-14 sm:py-16">
-        <div className="max-w-[1240px] mx-auto px-5 sm:px-8">
-          {/* Section Header */}
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6 pb-4 border-b border-[#EAE0D5]">
-            <div>
-              <div className="inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.24em] font-sans font-semibold text-[#8C2C3E] mb-1">
-                <FileCheck2 className="w-3.5 h-3.5 text-[#C59347]" />
-                <span>VERIFIED ARCHIVAL VAULT • {semanticConfidence}%+ AFFINITY</span>
-              </div>
-              <h2
-                className="text-2xl sm:text-3xl lg:text-4xl font-normal text-[#2C0D12] leading-tight"
-                style={{ fontFamily: "var(--font-nevrada), 'Nevrada', var(--font-cormorant), 'Playfair Display', serif" }}
-              >
-                Similar Suggestions for Your Interest
+        {/* BOTTOM SECTION: More Matches for You */}
+        <section aria-label="More Matches for You" className="mt-10 sm:mt-12">
+          <div className="flex flex-wrap items-center justify-between gap-4 mb-5">
+            <div className="flex items-center gap-3">
+              <span className="w-[3px] h-6 rounded-full bg-[#6A162B]" />
+              <h2 className="font-serif text-xl sm:text-2xl text-[#231217] font-normal">
+                More Matches for You
               </h2>
-              <p className="text-[12px] sm:text-[13px] text-[#7A6356] font-sans font-light mt-1">
-                Archival garments retrieved from private salon vaults matching your silhouette and textile query. Ready for immediate acquisition or bespoke re-tailoring.
-              </p>
             </div>
 
-            <div className="flex items-center gap-3 text-[11px] font-sans text-[#7A6356] shrink-0">
-              <span className="px-3 py-1 rounded-[2px] bg-[#FAF4ED] border border-[#D9BFA4] font-mono text-[10.5px] text-[#44141C] font-semibold">
-                {filteredSuggestions.length} of {suggestions.length} Curated Masterpieces
-              </span>
-            </div>
-          </div>
-
-          {/* Dimension Filter Tabs */}
-          <div className="flex flex-wrap items-center gap-2 mb-6">
-            <span className="text-[10px] uppercase font-mono tracking-wider text-[#8C6D53] mr-1">
-              Filter By Dimension:
-            </span>
-            {[
-              { id: "all", label: `All Curated (${suggestions.length})` },
-              { id: "silhouette", label: "Exact Silhouette" },
-              { id: "color", label: "Color Harmonious" },
-              { id: "craft", label: "Artisanal Craft" }
-            ].map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setSuggestionsFilter(tab.id as any)}
-                className={`px-3 py-1 rounded-[2px] text-[10px] font-sans uppercase tracking-wider font-semibold transition-all cursor-pointer ${suggestionsFilter === tab.id
-                  ? "bg-[#3B1218] text-[#FAF4ED] border border-[#C59347] shadow-sm"
-                  : "bg-[#FAF4ED] text-[#7A6356] border border-[#D9BFA4]/60 hover:border-[#3B1218]"
+            {/* Optional subtle attribute filter pills */}
+            <div className="flex items-center gap-2 overflow-x-auto scrollbar-none">
+              {[
+                { id: "all", label: "All Matches" },
+                { id: "silhouette", label: "Silhouette" },
+                { id: "color", label: "Color Harmony" },
+                { id: "craft", label: "Artisan Craft" },
+              ].map((f) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  onClick={() => setSuggestionsFilter(f.id as "all" | "silhouette" | "color" | "craft")}
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all whitespace-nowrap cursor-pointer ${
+                    suggestionsFilter === f.id
+                      ? "bg-[#5E1125] text-white"
+                      : "bg-[#F6EDE3] text-[#5A463E] hover:text-[#2B1419] border border-[#E5D4C3]"
                   }`}
-              >
-                {tab.label}
-              </button>
-            ))}
+                >
+                  {f.label}
+                </button>
+              ))}
+            </div>
           </div>
 
-          {/* Archival Match Cards Grid */}
           {filteredSuggestions.length === 0 ? (
-            <div className="p-8 text-center bg-[#FAF4ED] border border-[#D9BFA4]/60 rounded-[3px] space-y-3">
-              <p className="text-sm font-sans text-[#44141C]">
-                No suggestions directly matched this specific dimension filter.
+            <div className="rounded-2xl bg-[#FCF7F1] border border-[#E7D8C9] p-8 text-center">
+              <p className="text-sm text-[#66524B] mb-4">
+                No curated vault silhouettes matched that narrow attribute filter.
               </p>
               <button
                 type="button"
-                onClick={() => setSuggestionsFilter("all")}
-                className="px-4 py-1.5 bg-[#44141C] text-[#FAF4ED] text-[10px] font-sans font-semibold uppercase tracking-wider rounded-[2px]"
+                onClick={() => {
+                  setSuggestionsFilter("all");
+                  onOpenCustomRequest(undefined, promptInput);
+                }}
+                className="px-6 py-2.5 rounded-full bg-[#5E1125] text-white text-xs font-medium cursor-pointer"
               >
-                Reset to All Curated
+                Request Custom Atelier Creation
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {filteredSuggestions.map((item) => (
-                <div
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+              {filteredSuggestions.slice(0, 6).map((item) => (
+                <article
                   key={item.id}
-                  className="group bg-[#FAF4ED] border border-[#E8D7C8] hover:border-[#C59347] rounded-[2px] overflow-hidden shadow-xs hover:shadow-md transition-all duration-500 flex flex-col justify-between relative"
+                  onClick={() => setSelectedProductId(item.linkedProductId || item.id)}
+                  className="group rounded-2xl bg-[#FCF7F1] border border-[#E7D8C9] hover:border-[#C59347]/80 p-3 flex items-center gap-4 shadow-[0_4px_20px_rgba(64,20,30,0.04)] hover:-translate-y-0.5 transition-all cursor-pointer"
                 >
-                  <div>
-                    {/* Image Box */}
-                    <div className="relative aspect-[3/4] overflow-hidden bg-[#F5ECE1]">
-                      <img
-                        src={asset(item.image)}
-                        alt={item.badge}
-                        className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-700 ease-out"
-                      />
-
-                      {/* Affinity Badge + Interactive "Why X%?" toggle */}
-                      <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5 z-10">
-                        <span className="px-2 py-0.5 rounded-[2px] text-[9.5px] font-mono font-bold bg-[#3B1218]/90 text-[#FAF4ED] border border-[#C59347]/50 shadow-md flex items-center gap-1">
-                          <Sparkles className="w-3 h-3 text-[#E2B43B]" />
-                          {item.matchScore}% Match
-                        </span>
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setExpandedJustificationId(expandedJustificationId === item.id ? null : item.id);
-                          }}
-                          className="px-1.5 py-0.5 rounded-[2px] text-[8.5px] font-mono font-medium bg-black/80 hover:bg-[#3B1218] text-[#F7E7CE] border border-[#C59347]/40 shadow-sm flex items-center gap-1 cursor-pointer transition-colors"
-                          title="Inspect accuracy scoring justification"
-                        >
-                          <Info className="w-2.5 h-2.5 text-[#E2B43B]" />
-                          <span>{expandedJustificationId === item.id ? "Close" : "Why?"}</span>
-                        </button>
-                      </div>
-
-                      {/* Top Right Tag */}
-                      <div className="absolute bottom-2.5 left-2.5 right-2.5">
-                        <span className="px-2 py-0.5 rounded-[1px] bg-black/75 text-white/95 text-[8.5px] uppercase tracking-wider font-mono">
-                          {item.tag}
-                        </span>
-                      </div>
-
-                      {/* Accuracy Score Breakdown Overlay Drawer */}
-                      <AnimatePresence>
-                        {expandedJustificationId === item.id && (
-                          <motion.div
-                            initial={{ opacity: 0, y: 15 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            exit={{ opacity: 0, y: 15 }}
-                            transition={{ duration: 0.2 }}
-                            className="absolute inset-0 bg-[#24080D]/95 backdrop-blur-sm p-3 z-20 flex flex-col justify-between text-[#FAF4ED] text-[10px]"
-                          >
-                            <div>
-                              <div className="flex items-center justify-between border-b border-[#C59347]/30 pb-1 mb-2">
-                                <span className="font-mono text-[9px] uppercase tracking-wider text-[#E2B43B] font-bold">
-                                  Score Justification
-                                </span>
-                                <button
-                                  type="button"
-                                  onClick={() => setExpandedJustificationId(null)}
-                                  className="text-[9px] text-[#D9BFA4] hover:text-white px-1"
-                                >
-                                  ✕
-                                </button>
-                              </div>
-
-                              {/* 5-Dimensional Mini Progress Bars */}
-                              <div className="space-y-1.5 font-sans">
-                                <div>
-                                  <div className="flex justify-between text-[8.5px] text-[#D9BFA4]">
-                                    <span>Clothes Silhouette (30%)</span>
-                                    <span className="font-mono font-bold text-white">{item.scoreBreakdown?.clothes ?? item.matchScore}%</span>
-                                  </div>
-                                  <div className="w-full h-1 bg-black/50 rounded-full overflow-hidden mt-0.5">
-                                    <div className="h-full bg-[#E2B43B]" style={{ width: `${item.scoreBreakdown?.clothes ?? item.matchScore}%` }} />
-                                  </div>
-                                </div>
-
-                                <div>
-                                  <div className="flex justify-between text-[8.5px] text-[#D9BFA4]">
-                                    <span>Color Harmony (30%)</span>
-                                    <span className="font-mono font-bold text-white">{item.scoreBreakdown?.color ?? item.matchScore}%</span>
-                                  </div>
-                                  <div className="w-full h-1 bg-black/50 rounded-full overflow-hidden mt-0.5">
-                                    <div className="h-full bg-[#38BDF8]" style={{ width: `${item.scoreBreakdown?.color ?? item.matchScore}%` }} />
-                                  </div>
-                                </div>
-
-                                <div>
-                                  <div className="flex justify-between text-[8.5px] text-[#D9BFA4]">
-                                    <span>Design Structure (15%)</span>
-                                    <span className="font-mono font-bold text-white">{item.scoreBreakdown?.designing ?? item.matchScore}%</span>
-                                  </div>
-                                  <div className="w-full h-1 bg-black/50 rounded-full overflow-hidden mt-0.5">
-                                    <div className="h-full bg-[#C59347]" style={{ width: `${item.scoreBreakdown?.designing ?? item.matchScore}%` }} />
-                                  </div>
-                                </div>
-
-                                <div>
-                                  <div className="flex justify-between text-[8.5px] text-[#D9BFA4]">
-                                    <span>Fabric & Weave (15%)</span>
-                                    <span className="font-mono font-bold text-white">{item.scoreBreakdown?.fabric ?? item.matchScore}%</span>
-                                  </div>
-                                  <div className="w-full h-1 bg-black/50 rounded-full overflow-hidden mt-0.5">
-                                    <div className="h-full bg-[#C084FC]" style={{ width: `${item.scoreBreakdown?.fabric ?? item.matchScore}%` }} />
-                                  </div>
-                                </div>
-
-                                <div>
-                                  <div className="flex justify-between text-[8.5px] text-[#D9BFA4]">
-                                    <span>Artisanal Craft (10%)</span>
-                                    <span className="font-mono font-bold text-white">{item.scoreBreakdown?.craft ?? item.matchScore}%</span>
-                                  </div>
-                                  <div className="w-full h-1 bg-black/50 rounded-full overflow-hidden mt-0.5">
-                                    <div className="h-full bg-[#34D399]" style={{ width: `${item.scoreBreakdown?.craft ?? item.matchScore}%` }} />
-                                  </div>
-                                </div>
-                              </div>
-
-                              {/* Summary */}
-                              <p className="mt-2 text-[9px] text-[#F7E7CE] leading-tight italic line-clamp-3">
-                                "{item.justification?.summary || item.desc}"
-                              </p>
-
-                              {/* Strengths & Divergences */}
-                              {item.justification?.keyStrengths && item.justification.keyStrengths.length > 0 && (
-                                <div className="mt-1.5 flex flex-wrap gap-1">
-                                  {item.justification.keyStrengths.slice(0, 2).map((st, i) => (
-                                    <span key={i} className="text-[7.5px] px-1 py-0.5 bg-emerald-950/80 border border-emerald-500/40 text-emerald-300 rounded-[1px]">
-                                      ✓ {st}
-                                    </span>
-                                  ))}
-                                </div>
-                              )}
-                              {item.justification?.divergences && item.justification.divergences.length > 0 && (
-                                <div className="mt-1 flex flex-wrap gap-1">
-                                  {item.justification.divergences.slice(0, 1).map((div, i) => (
-                                    <span key={i} className="text-[7.5px] px-1 py-0.5 bg-amber-950/80 border border-amber-500/40 text-amber-300 rounded-[1px]">
-                                      ⚠ {div}
-                                    </span>
-                                  ))}
-                                </div>
-                              )}
-                            </div>
-
-                            <div className="pt-1.5 border-t border-[#C59347]/20 flex justify-between items-center text-[8px] font-mono text-[#D9BFA4]">
-                              <span>Overall: {item.matchScore}%</span>
-                              <button
-                                type="button"
-                                onClick={() => setExpandedJustificationId(null)}
-                                className="text-[#E2B43B] underline hover:text-white"
-                              >
-                                View Photo
-                              </button>
-                            </div>
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
-                    </div>
-
-                    {/* Card Content */}
-                    <div className="p-4 space-y-2">
-                      <h3
-                        className="text-[16px] font-normal text-[#2C0D12] group-hover:text-[#44141C] transition-colors leading-snug line-clamp-1"
-                        style={{ fontFamily: "var(--font-nevrada), 'Nevrada', var(--font-cormorant), 'Playfair Display', serif" }}
-                      >
-                        {item.badge}
-                      </h3>
-                      <p className="text-[11px] text-[#7A6356] font-sans line-clamp-2 leading-relaxed">
-                        {item.desc}
-                      </p>
-
-                      {/* Price Line with Blue Tick / Gold PRO at Rightmost Position */}
-                      <div className="flex items-center justify-between pt-2.5 border-t border-[#E8D7C8]">
-                        <div className="flex items-baseline gap-2">
-                          <span className="font-serif text-[17px] font-bold text-[#44141C]">
-                            ₹{item.price.toLocaleString("en-IN")}
-                          </span>
-                          {item.originalPrice && (
-                            <span className="text-[11px] text-[#9E8B7F] line-through font-sans">
-                              ₹{item.originalPrice.toLocaleString("en-IN")}
-                            </span>
-                          )}
-                        </div>
-
-                        {/* Rightmost Verified Tick or Golden PRO Logo (Aligned on price line, ZERO HEARTS) */}
-                        {item.verifiedBadge === "blue-tick" && (
-                          <span title="Maison Verified Design" className="inline-flex items-center text-[#2563EB]">
-                            <CheckCircle2 className="w-4 h-4 fill-[#2563EB] text-white" />
-                          </span>
-                        )}
-                        {item.verifiedBadge === "gold-pro" && (
-                          <span className="inline-flex items-center px-1.5 py-0.5 rounded-[2px] bg-gradient-to-r from-[#D4AF37] to-[#AA7C11] text-[#24080D] font-sans font-black text-[9px] tracking-wider uppercase shadow-xs">
-                            PRO
-                          </span>
-                        )}
-                      </div>
-                    </div>
+                  <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-xl overflow-hidden bg-[#EFE3D7] shrink-0">
+                    <img
+                      src={asset(item.image)}
+                      alt={item.badge || item.title}
+                      className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
+                    />
                   </div>
 
-                  {/* Card Actions */}
-                  <div className="p-4 pt-0 space-y-2">
-                    <div className="grid grid-cols-2 gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setSelectedProductId(item.linkedProductId || item.id)}
-                        className="py-2 px-2.5 rounded-[2px] border border-[#D9BFA4] hover:border-[#44141C] bg-[#FFFFFF] text-[#2C0D12] text-[10px] font-sans font-semibold tracking-wider uppercase hover:bg-[#FAF4ED] transition-colors text-center cursor-pointer"
-                      >
-                        View Details
-                      </button>
-                      <AddToBagButton
-                        product={{
-                          id: item.linkedProductId || item.id,
-                          title: item.badge,
-                          price: item.price,
-                          image: item.image,
-                          size: "Bespoke",
-                          color: item.colors?.[0] || "Archival"
-                        }}
-                        variant="uvibe"
-                      />
+                  <div className="flex-1 min-w-0 flex flex-col justify-between space-y-2">
+                    <h3 className="font-serif text-[16px] text-[#231217] font-normal leading-snug line-clamp-1">
+                      {item.badge || item.title}
+                    </h3>
+
+                    <div className="font-numerals text-xs text-[#6B564E] inline-flex items-center gap-1.5">
+                      <Star className="w-3.5 h-3.5 text-[#C59347]" strokeWidth={1.7} />
+                      <span>{item.matchScore || 92}% Match</span>
                     </div>
 
                     <button
                       type="button"
-                      onClick={() => handleExportToCustom(item.badge, item)}
-                      className="w-full py-1.5 rounded-[2px] bg-[#F5ECE1] hover:bg-[#EBDDCF] text-[#44141C] text-[9.5px] font-sans font-semibold uppercase tracking-[0.14em] transition-colors flex items-center justify-center gap-1.5 border border-[#D9BFA4]/60 cursor-pointer"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setSelectedProductId(item.linkedProductId || item.id);
+                      }}
+                      className="inline-flex items-center justify-center gap-1.5 px-4 py-1.5 rounded-full bg-[#FBF5EC] group-hover:bg-[#5E1125] border border-[#D4BFA9] group-hover:border-[#5E1125] text-[#2B1419] group-hover:text-white text-xs font-medium transition-all self-start cursor-pointer"
                     >
-                      <Scissors className="w-3 h-3 text-[#C59347]" />
-                      <span>Commission Custom Tailoring</span>
+                      <span>View Product</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
                     </button>
                   </div>
-                </div>
+                </article>
               ))}
             </div>
           )}
-        </div>
-      </section>
-
-      {/* =========================================================================
-          3. BESPOKE CONCIERGE & TOILE DRAPE LAB BANNER
-          ========================================================================= */}
-      <section className="relative w-full py-10">
-        <div className="max-w-[1240px] mx-auto px-5 sm:px-8">
-          <div className="relative rounded-[3px] p-8 lg:p-12 bg-gradient-to-r from-[#3B1218] via-[#481822] to-[#3B1218] border border-[#C59347]/40 shadow-2xl overflow-hidden text-[#FAF4ED]">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-              {/* Left Visual Illustration */}
-              <div className="lg:col-span-4">
-                <div className="relative aspect-[4/3] rounded-[2px] overflow-hidden border border-[#D9BFA4]/40 shadow-lg">
-                  <img
-                    src="https://images.unsplash.com/photo-1558769132-cb1aea458c5e?q=80&w=800&auto=format&fit=crop"
-                    alt="Toile Drape Lab"
-                    className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
-                  />
-                  <div className="absolute top-2.5 left-2.5">
-                    <span className="px-2 py-0.5 rounded-[2px] text-[8.5px] font-mono uppercase bg-black/80 text-[#FAF4ED] border border-[#C59347]/50">
-                      Toile Drape Lab
-                    </span>
-                  </div>
-                  <div className="absolute bottom-2.5 left-2.5 right-2.5 text-center">
-                    <span className="px-2 py-0.5 rounded-[1px] text-[8.5px] font-mono bg-white/95 text-[#3B1218] border border-[#D9BFA4] font-semibold">
-                      SPEC REF: UVIBE-TOILE-2026
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Right Copy & CTA */}
-              <div className="lg:col-span-8 space-y-3.5">
-                <div className="inline-flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-[0.2em] text-[#E2B43B]">
-                  <Sparkles className="w-3 h-3 text-[#E2B43B]" />
-                  <span>Maison Privée Bespoke Concierge</span>
-                </div>
-
-                <h3
-                  className="text-2xl sm:text-3xl lg:text-4xl font-normal text-[#FAF4ED] leading-snug"
-                  style={{ fontFamily: "var(--font-nevrada), 'Nevrada', var(--font-cormorant), 'Playfair Display', serif" }}
-                >
-                  Can&apos;t find your exact silhouette?{" "}
-                  <span className="italic text-[#E8D4C3]">
-                    Let our master artisans craft it for you.
-                  </span>
-                </h3>
-
-                <p className="text-[12px] sm:text-[13.5px] text-[#E8D4C3] font-sans font-light leading-relaxed max-w-2xl">
-                  Our master patternmakers and heritage artisans hand-draft individualized muslin toiles, source rare archival fabrics from Varanasi to Lyon, and translate your AI discovery prompt or reference sketch into a finished bespoke silhouette. Includes private salon fittings in London, Paris, and Mumbai.
-                </p>
-
-                <div className="flex flex-wrap items-center gap-4 pt-2">
-                  <button
-                    type="button"
-                    onClick={() => onOpenCustomRequest(undefined, promptInput)}
-                    className="px-6 py-3 rounded-[2px] bg-[#FAF4ED] hover:bg-white text-[#3B1218] font-sans text-[11px] font-bold uppercase tracking-[0.16em] shadow-lg flex items-center gap-2 border border-[#C59347] transition-all cursor-pointer"
-                  >
-                    <span>Send Custom Atelier Enquiry</span>
-                    <ArrowRight className="w-3.5 h-3.5 text-[#C59347]" />
-                  </button>
-
-                  <span className="text-[11px] text-[#E8D4C3] font-mono flex items-center gap-1.5">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                    Direct AI reference inside the atelier dossier enabled
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* =========================================================================
-          4. SEAMLESS MARIANA VOSS EDITORIAL FOOTER (Master Panoramic Artwork)
-          ========================================================================= */}
-      <footer
-        id="atelier-footer"
-        className="relative w-full overflow-hidden bg-[#5C0D15] text-[#FAF3EB] min-h-[380px] sm:min-h-[440px] lg:min-h-[480px] flex items-center mt-12"
-      >
-        {/* Master Panoramic Artwork Backdrop (Provided 100% exact editorial photo with ample headroom) */}
-        <div className="absolute inset-0 z-0">
-          <img
-            src={asset("/images/salon/footer-banner-master.jpg")}
-            alt="Mariana Voss Atelier"
-            className="w-full h-full object-cover object-top md:object-[center_top] pointer-events-none select-none"
-          />
-        </div>
-
-        <div className="relative z-10 w-full max-w-[1240px] mx-auto px-5 sm:px-8 py-14 sm:py-16 lg:py-20 grid grid-cols-1 md:grid-cols-12 items-center gap-8">
-          {/* Left Column Spacer: Leaves full view for Mariana Voss in the photo */}
-          <div className="hidden md:block md:col-span-4 lg:col-span-4 h-full pointer-events-none min-h-[160px]" />
-
-          {/* Center Contact Rows */}
-          <div className="md:col-span-4 lg:col-span-4 bg-[#5C0D15]/80 md:bg-transparent p-4 md:p-0 rounded-[2px] backdrop-blur-[2px] md:backdrop-blur-none border border-[#E5D0C3]/15 md:border-none">
-            <p className="text-[10px] tracking-[0.22em] uppercase text-[#E8D5C7] font-sans mb-4">
-              LET’S CREATE SOMETHING EXTRAORDINARY
-            </p>
-            <ul className="space-y-2.5 text-[11px] font-sans text-[#E8D5C7]/95">
-              <li className="flex items-center gap-3">
-                <span className="w-6 h-6 rounded-full border border-[#E5D0C3]/40 flex items-center justify-center shrink-0">
-                  <Mail className="w-3 h-3 text-[#E5D0C3]" strokeWidth={1.6} />
-                </span>
-                hello@marianavoss.com
-              </li>
-              <li className="flex items-center gap-3">
-                <span className="w-6 h-6 rounded-full border border-[#E5D0C3]/40 flex items-center justify-center shrink-0">
-                  <Globe className="w-3 h-3 text-[#E5D0C3]" strokeWidth={1.6} />
-                </span>
-                www.marianavoss.com
-              </li>
-              <li className="flex items-center gap-3">
-                <span className="w-6 h-6 rounded-full border border-[#E5D0C3]/40 flex items-center justify-center shrink-0">
-                  <MapPin className="w-3 h-3 text-[#E5D0C3]" strokeWidth={1.6} />
-                </span>
-                Milan, Italy
-              </li>
-              <li className="flex items-center gap-3">
-                <span className="w-6 h-6 rounded-full border border-[#E5D0C3]/40 flex items-center justify-center shrink-0">
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="#E5D0C3"
-                    strokeWidth="1.6"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className="w-3 h-3"
-                  >
-                    <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
-                    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-                    <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
-                  </svg>
-                </span>
-                @marianavoss.design
-              </li>
-            </ul>
-          </div>
-
-          {/* Right Creative Director Quote */}
-          <div className="md:col-span-4 lg:col-span-4 md:border-l border-[#E5D0C3]/25 md:pl-7 pr-4 sm:pr-8 lg:pr-14 relative bg-[#5C0D15]/80 md:bg-transparent p-4 md:p-0 rounded-[2px] backdrop-blur-[2px] md:backdrop-blur-none border border-[#E5D0C3]/15 md:border-none">
-            <span
-              className="block text-[38px] leading-none text-[#D9BFA4]/60 select-none mb-1"
-              style={{ fontFamily: "var(--font-nevrada), 'Nevrada', var(--font-cormorant), 'Playfair Display', serif" }}
-            >
-              “
-            </span>
-            <blockquote
-              className="text-[14.5px] sm:text-[15.5px] leading-[1.6] text-[#F7ECE2] font-normal"
-              style={{ fontFamily: "var(--font-nevrada), 'Nevrada', var(--font-cormorant), 'Playfair Display', serif" }}
-            >
-              Design is not just what it looks like and feels like. Design is how it works.
-            </blockquote>
-            <p className="mt-3 text-[9px] tracking-[0.24em] uppercase text-[#D9BFA4] font-sans">
-              — MARIANA VOSS
-            </p>
-          </div>
-        </div>
-      </footer>
+        </section>
+      </div>
     </div>
   );
 };

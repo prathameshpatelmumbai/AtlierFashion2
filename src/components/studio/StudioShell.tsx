@@ -36,6 +36,7 @@ import { CustomerProfile } from "@/components/customer/CustomerProfile";
 import { CustomerLogin } from "@/components/customer/CustomerLogin";
 import { AltierLogo } from "@/components/common/AltierLogo";
 import { CustomerNotificationsModal } from "@/components/customer/CustomerNotificationsModal";
+import { SiteFooter } from "@/components/customer/SiteFooter";
 import { AiChatbot } from "@/components/chat/AiChatbot";
 import { CookieConsentBanner } from "@/components/security/CookieConsentBanner";
 import { VaultPasskeyModal } from "@/components/security/VaultPasskeyModal";
@@ -343,17 +344,17 @@ export function StudioShell() {
         onOpenCookieSettings={() => setIsCookieModalOpen(true)}
       />
 
-      {/* STYTELL Curated Footer (Hidden on customer discover where dedicated gold foil footer renders) */}
-      {!(portalMode === "customer" && customerSection === "discover" && selectedProductId === null) && (
-        <footer className={`w-full bg-[#3a0e1e] border-t border-[#d5c2c5]/20 py-8 text-white/90 ${customerSection === "catalog" ? "mt-0" : "mt-16"}`}>
+      {/* STYTELL New Editorial Silk Footer across all Customer views */}
+      {portalMode === "customer" ? (
+        <SiteFooter onOpenCookieSettings={() => setIsCookieModalOpen(true)} />
+      ) : (
+        <footer className="w-full bg-[#3a0e1e] border-t border-[#d5c2c5]/20 py-8 text-white/90 mt-16">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-6">
             <div className="flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left">
               <AltierLogo height={32} variant="horizontal" theme="dark" />
               <span className="hidden sm:inline text-white/20">•</span>
               <span className="text-xs text-white/60 tracking-wider">
-                {portalMode === "designer"
-                  ? "Haute Couture Designer Collective & Atelier"
-                  : "Curated Haute Couture & Bespoke Commissioning Boutique"}
+                Haute Couture Designer Collective &amp; Atelier
               </span>
             </div>
             <div className="text-[11px] tracking-widest uppercase text-white/50">
